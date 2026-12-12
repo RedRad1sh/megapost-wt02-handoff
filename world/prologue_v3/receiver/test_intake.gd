@@ -18,7 +18,11 @@ func _ok(cond: bool, msg: String) -> void:
 
 
 func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
 	_t_pose()
+	_t_visual()
 	_t_contract()
 	_t_resume()
 	if _fail == 0:
@@ -74,6 +78,7 @@ func _t_contract() -> void:
 	var ad2 := Adapter.new(); ad2.use_autoload = false; ad2._cached = g2
 	_ok(ad2.place_at_receiver(&"9-Z") == false, "чужой id -> коробки нет")
 
+	for n in [ad_bad,bad,ad,good,ad2,g2]: n.free()
 
 # 3. Уход/возврат на 2, 5, 9 с восстанавливают нужную фазу (тик — на контроллере).
 func _t_resume() -> void:
@@ -89,6 +94,8 @@ func _t_resume() -> void:
 		var pose := IntakeVisual.compute_pose(t)
 		var want := _phase_at(probe)
 		_ok(pose["phase"] == want, "возврат на %.0fs -> фаза %s" % [probe, want])
+		ad.free()
+		o.free()
 	# после done время не растёт
 	var od := Stub.new(); od._ready()
 	var add := Adapter.new(); add.use_autoload = false; add._cached = od
@@ -97,6 +104,8 @@ func _t_resume() -> void:
 	_ok(String(add.snapshot()["state"]) == "done", "после 10s -> done")
 	_ok(float(add.snapshot()["intake_elapsed_s"]) <= 10.0 + 1e-5, "elapsed не больше 10s")
 
+	add.free()
+	od.free()
 
 func _tick_to(ad: Adapter, target: float) -> void:
 	# фиксированный шаг, как у контроллера уровня
@@ -109,3 +118,27 @@ func _tick_to(ad: Adapter, target: float) -> void:
 
 func _phase_at(t: float) -> String:
 	return String(IntakeVisual.compute_pose(t)["phase"])
+
+
+func _t_visual() -> void:
+	var scene := load("res://world/prologue_v3/receiver/receiver_6b.tscn") as PackedScene
+	var receiver := scene.instantiate()
+	root.add_child(receiver)
+	var visual := receiver.get_node("Visual") as IntakeVisual
+	_ok(not visual._box.visible and visual._strands[0].visible, "в пустой горловине видны жгуты")
+	var valid := true
+	var closed: PackedVector3Array
+	var folded: PackedVector3Array
+	for i in 601:
+		var t := float(i)/60.0
+		var pose := IntakeVisual.compute_pose(t)
+		visual._apply(pose,t)
+		for chain in visual._cords:
+			for link in chain:
+				valid = valid and link.transform.is_finite() and link.transform.basis.determinant()>0
+		if i==0: closed = visual._box.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		if i==390: folded = visual._box.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	_ok(valid, "601 поза без вырожденных звеньев")
+	_ok(closed.size()>0 and folded.size()==closed.size() and closed!=folded,"дальний край сминается отдельно")
+	_ok(not visual._box.visible and not visual._tape.visible and visual._cords[0][0].visible,"горловина после сдачи")
+	receiver.free()

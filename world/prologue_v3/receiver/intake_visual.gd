@@ -2,6 +2,7 @@ class_name IntakeVisual
 extends Node3D
 # Поза = чистая функция от intake_elapsed_s. Никаких Tween, никакой привязки к взгляду.
 
+const Folds := preload("res://world/prologue_v3/receiver/Folds.gd")
 const T_SETTLE := 1.2
 const T_TAB := 3.0
 const T_TAPE := 5.0
@@ -9,13 +10,14 @@ const T_GONE := 8.0     # после 8 с коробки снаружи нет
 const T_TOTAL := 10.0
 const T_PULL := 5.0
 
-const RECESS := Vector3(0.0, 0.154, 0.18)   # выемка на лотке (серый макет, подбирается)
+const RECESS := Vector3(0.0, 0.154, 0.18)
 const THROAT := Vector3(0.0, 0.12, -0.63)  # закрытая горловина в стене
 const TAB := Vector3(0.07, 0.31, 0.36)
 const STRAND_REST := [
 	Vector3(-0.09, 0.05, -0.26), Vector3(0.0, 0.05, -0.28), Vector3(0.09, 0.05, -0.26)]
 
 var _cords := []
+var _beads: Array[MeshInstance3D] = []
 var _ticket: MeshInstance3D
 var _adapter: PrologueOrderAdapter
 var _last_t: float = -1.0
@@ -42,12 +44,25 @@ func _ready() -> void:
 	_glue.rotation.y = PI/2
 	_box.material_override = _finish(ParcelData.CARDBOARD,0.85)
 	_tape.material_override = _finish(Color("a06b36"),0.35)
+	_tape.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_box.mesh = Folds.new().carton(0.0)
+	_tape.mesh = Folds.new().ribbon(0.0)
+	var drop := SphereMesh.new()
+	drop.radius = 0.006
+	drop.height = 0.014
+	var water := _finish(Color(0.47,0.62,0.65,0.60),0.09)
+	for i in 9:
+		var bead := MeshInstance3D.new()
+		bead.mesh = drop
+		bead.material_override = water
+		add_child(bead)
+		_beads.append(bead)
 	_ticket = MeshInstance3D.new()
 	var label := BoxMesh.new()
 	label.size = Vector3(0.115,0.064,0.004)
 	_ticket.mesh = label
 	_ticket.material_override = _finish(Color("dad3bb"),0.84)
-	_ticket.position = Vector3(-0.06,0.018,0.191)
+	_ticket.position = Vector3(-0.06,0.018,0.193)
 	_box.add_child(_ticket)
 	var number := Label3D.new()
 	number.text = "884"
@@ -65,7 +80,7 @@ func _ready() -> void:
 		tube.bottom_radius = radius
 		tube.height = 1
 		tube.radial_segments = 10
-		for j in 10:
+		for j in 14:
 			var link := MeshInstance3D.new()
 			link.mesh = tube
 			link.material_override = rubber
@@ -73,6 +88,14 @@ func _ready() -> void:
 			chain.append(link)
 		_cords.append(chain)
 	_hide_all()
+	_rest()
+
+func _rest() -> void:
+	for i in 3:
+		_strands[i].material_override = _cords[i][0].material_override
+		_strands[i].visible = true
+		_strands[i].position = STRAND_REST[i]
+		_curve(i,Vector3((i-1)*0.17,0.33,-0.54),STRAND_REST[i],0.0)
 
 func bind(a: PrologueOrderAdapter) -> void:
 	_adapter = a
@@ -90,6 +113,7 @@ func _process(_delta: float) -> void:
 	if st != "intake" and st != "done":
 		if _last_t >= 0.0:
 			_hide_all()
+			_rest()
 		_last_t = -1.0
 		return
 	var t := minf(T_TOTAL,float(snap.get("intake_elapsed_s", 0.0)))
@@ -125,10 +149,10 @@ static func compute_pose(t: float) -> Dictionary:
 		out["box_pos"] = RECESS
 	else:
 		out["phase"] = "pull"
-		var k := clampf((t - T_PULL) / (T_GONE - T_PULL), 0.0, 1.0)
-		var ke := k * k   # к концу ускоряется — подмена формы уже в горловине
-		out["box_pos"] = RECESS.lerp(THROAT, ke)
-		out["box_scale"] = Vector3.ONE.lerp(Vector3(0.6, 0.78, 0.35), ke)
+		# Two contractions separated by a jam. The ticket crosses the lip last.
+		var pull := 0.29*smoothstep(5.0,5.96,t)+0.16*smoothstep(6.35,6.78,t)+0.55*smoothstep(7.06,8.0,t)
+		out["box_pos"] = RECESS.lerp(Vector3(0,RECESS.y,-0.68), pull)
+		out["box_scale"] = Vector3.ONE.lerp(Vector3(0.91,1.0,0.66),pull)
 
 	# лента: 3–5 с
 	if t >= T_TAB and t < T_PULL:
@@ -137,29 +161,27 @@ static func compute_pose(t: float) -> Dictionary:
 	elif t >= 0.0 and t < T_TAB:
 		out["tape_visible"] = true
 
-	# жгуты
-	var tips := [STRAND_REST[0], STRAND_REST[1], STRAND_REST[2]]
-	if t >= T_SETTLE and t < T_TAB:
-		var r := clampf((t - T_SETTLE) / (T_TAB - T_SETTLE), 0.0, 1.0)
-		var slip := sin(r * PI * 4.0) * 0.049 * (1.0 - r)   # два соскока, затухая
-		tips[0] = STRAND_REST[0].lerp(TAB, r) + Vector3(slip, 0.0, 0.0)
-	elif t >= T_TAB and t < T_PULL:
-		tips[0] = TAB
-	elif t >= T_PULL and t < T_GONE:
-		var k := clampf((t - T_PULL) / (T_GONE - T_PULL), 0.0, 1.0)
-		for i in 3:
-			tips[i] = STRAND_REST[i].lerp(THROAT, k)
-	elif t >= T_GONE:
-		var g := clampf((t - T_GONE) / (T_TOTAL - T_GONE), 0.0, 1.0)
-		tips[0] = RECESS.lerp(THROAT, 0.15) + Vector3(sin(g * 20.0) * 0.01, 0.0, 0.0)
-	if t >= T_TAB:
-		var grip: Vector3 = out.box_pos + Vector3(0.07,0.15,0.16) * out.box_scale
-		for i in 3:
-			var clasp := smoothstep(2.8 + i*0.71,3.82 + i*0.71,t) if i else 1.0
-			var around: Vector3 = grip + Vector3(-0.18*i,0.0,-0.055*i) * out.box_scale if i==1 else grip
-			if i==2:
-				around = grip + Vector3(0.085,0.0,-0.18)*out.box_scale
-			tips[i] = STRAND_REST[i].lerp(around,clasp).lerp(STRAND_REST[i],smoothstep(7.45,8.0,t))
+	# Curl over the top before reaching across the parcel, never through its centre.
+	var tips := STRAND_REST.duplicate()
+	for i in 3:
+		var reach := smoothstep(1.2+i*1.1,2.95+i*1.04,t)
+		var slip := 0.0
+		if i==0:
+			slip = 0.046*(sin(PI*smoothstep(2.18,2.5,t))+sin(PI*smoothstep(2.54,2.87,t)))
+		var dest: Vector3 = [TAB, Vector3(-0.12,0.304,0.2),Vector3(0.145,0.31,0.09)][i]
+		if i==0:
+			var peel: float = smoothstep(3.0,5.0,t)
+			dest += Vector3(0.042*peel,0.079*sin(PI*peel),-0.61*peel)
+		var lift := smoothstep(0,0.36,reach)
+		var tip: Vector3 = STRAND_REST[i].lerp(dest,smoothstep(0.29,1.0,reach))
+		tip.y = lerpf(0.05,dest.y,lift) + 0.06*sin(PI*reach)
+		tip.x += slip
+		tip.z -= slip*1.9
+		if t>=5.0:
+			tip.z += (out.box_pos as Vector3).z-RECESS.z
+			tip.z = maxf(-0.44,tip.z)
+			tip.y -= 0.13*smoothstep(5.2+i*0.49,7.5,t)
+		tips[i] = tip.lerp(STRAND_REST[i],smoothstep(7.59,8.0,t))
 	out["strands"] = tips
 
 	# полоска клея: 8–10 с, гаснет
@@ -178,9 +200,17 @@ func _apply(p: Dictionary,t: float) -> void:
 	_box.rotation.y = 0.21 * sin(PI * smoothstep(5.0,7.8,t))
 	_tape.visible = p.tape_visible
 	var lift := float(p.tape_peel)
-	_tape.position = Vector3(0.07,0.298 + lift*0.07,0.18 - lift*0.16)
-	_tape.rotation.x = -lift*0.72
-	_tape.scale = Vector3(1,1,1.0 - 0.95*lift)
+	if p.tape_visible and (t>=T_TAB or _last_t<0):
+		_tape.mesh = Folds.new().ribbon(smoothstep(0.0,1.0,lift))
+	if p.box_visible and (t>=3.1 or _last_t<0):
+		_box.mesh = Folds.new().carton(t)
+		_ticket.position.y = 0.018-0.076*smoothstep(6.9,7.99,t)
+	for i in _beads.size():
+		var u := 0.16+i*0.072
+		var bead := _beads[i]
+		bead.visible = t<3.0
+		bead.position = _point(i%3,Vector3((i%3-1)*0.17,0.33,-0.54),p.strands[i%3],t,u)+Vector3(0,-0.016,0.014)
+		bead.scale = Vector3.ONE * maxf(0.01,smoothstep(i*0.063,1.2,t)*(1.0-smoothstep(1.6,2.9,t)))
 	for i in 3:
 		var base := Vector3((i-1)*0.17,0.33,-0.54)
 		var end: Vector3 = p.strands[i]
@@ -197,21 +227,29 @@ func _apply(p: Dictionary,t: float) -> void:
 	_glue.visible = p.glue_visible
 	_set_glue_alpha(p.glue_alpha)
 
+func _point(i: int, a: Vector3, b: Vector3, t: float, u: float) -> Vector3:
+	var flex := sin(PI*smoothstep(1.2,8,t))
+	var crown := 0.065+0.024*sin(i+t*7)*flex
+	if i>=3 and t>7: crown += 0.15*smoothstep(7,8,t)
+	var side := 0.04*sin(i*8.0+t*4.0)*flex
+	return a.lerp(b,u) + Vector3(side,crown,0)*sin(u*PI)
+
 func _curve(i: int, a: Vector3, b: Vector3, t: float) -> void:
 	var prev := a
-	var flex := sin(PI * smoothstep(1.2,8.0,t))
-	var bend := Vector3(0.04*sin(i*8.0+t*4.0)*flex,0.10+0.024*sin(i+t*7)*flex,0)
-	for j in 10:
-		var u := (j+1)*0.1
-		var pt := a.lerp(b,u) + bend*sin(u*PI)
+	for j in 14:
+		var u := (j+1)/14.0
+		var pt := _point(i,a,b,t,u)
 		var d := pt - prev
 		var link: MeshInstance3D = _cords[i][j]
 		link.visible = i<3 or (t>1.2 and t<10 and (i==3 or t<7.8))
+		var pulse := sin(PI*smoothstep(3.1,7.9,t))*exp(-pow((t-3.2-i*0.56-1.4*u)*5,2))
+		var width := 1.0+0.42*pulse
 		link.transform = Transform3D(Basis(Quaternion(Vector3.UP,d.normalized())).scaled_local(
-			Vector3(1,d.length()+0.003,1)), (pt+prev)*0.5)
+			Vector3(width,d.length()+0.003,width)), (pt+prev)*0.5)
 		prev = pt
 
 func _hide_all() -> void:
+	for bead in _beads: bead.hide()
 	for n in [_box, _tape, _glue, _strands[0], _strands[1], _strands[2]]:
 		n.visible = false
 	for chain in _cords:
