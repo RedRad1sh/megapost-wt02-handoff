@@ -35,6 +35,17 @@ var last_pos: Vector3
 var last_view: Vector3
 var player: CharacterBody3D
 
+func _restart() -> void:
+	var fresh := (load(scene_file_path) as PackedScene).instantiate()
+	fresh.site_index = site_index
+	fresh.mirrored = mirrored
+	fresh.continue_shift = false
+	fresh.slot = slot
+	if get_tree().change_scene_to_node(fresh) != OK:
+		fresh.free()
+		push_error("Не удалось перезапустить смену 884")
+
+
 func _enter_tree() -> void:
 	site = Plan.select_site(site_index, mirrored)
 	if site.is_empty():
@@ -46,6 +57,7 @@ func _enter_tree() -> void:
 	player = $PlayerCourier
 	$PauseMenu.hidden_actions.assign(["grapple","regenerate_route","inspect_or_open"])
 	$PauseMenu.scenario_address = order.address
+	$PauseMenu.restart_scenario = _restart
 	$WorldStreamer.scenario_dock = site
 	$WorldStreamer.protected_cells[Vector3i(site.a.x,site.t,site.a.y)] = true
 	player.transform = _anchor("Start")
@@ -60,7 +72,10 @@ func _ready() -> void:
 	GameSettings.apply_session(get_tree())
 	order.name = "Order"
 	add_child(order)
-	order.setup(player,site.id,slot,continue_shift and not OS.get_cmdline_user_args().has("--new-shift"))
+	var resume := continue_shift and not OS.get_cmdline_user_args().has("--new-shift")
+	order.setup(player,site.id,slot,resume)
+	if not resume:
+		order.save()
 	add_child(q)
 	q.lower_landing = order.checkpoint != &"Start" and POINTS.has(order.checkpoint)
 	q.build(site)
@@ -127,7 +142,7 @@ func _reflect_state() -> void:
 	parcel_display.visible = order.state == "counter"
 	parcel_hit.set_deferred("disabled",not parcel_display.visible)
 	if order.state in ["intake","done"]:
-		q.open_exit()
+		q.open_exit(order.elapsed)
 		recovery.restore_checkpoint(&"Receiver",false)
 
 func _physics_process(dt: float) -> void:
@@ -142,6 +157,8 @@ func _physics_process(dt: float) -> void:
 		return
 	var p := q.to_local(player.global_position)
 	order.tick(dt)
+	if order.state == "intake" and q.shutter.visible:
+		q.open_exit(order.elapsed)
 	if not last_pos.is_equal_approx(player.position) or not last_view.is_equal_approx(player.camera.global_basis.z):
 		order.active_seconds += dt
 	last_pos = player.position

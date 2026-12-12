@@ -33,6 +33,19 @@ func sound(id: String) -> AudioStreamWAV:
 				sample = noise*maxf(0,sin(PI*minf(1,t*1.9)))*(0.42+0.25*sin(320*t*t))
 			"thud","crush":
 				sample = (0.65*sin(TAU*103*t)+lo)*exp(-14*t) if id=="thud" else lo*(0.7+0.29*sin(t*35))*exp(-2*t)
+			"shutter":
+				var brake := exp(-18.0*absf(t-1.13))
+				sample = sin(PI*t/1.24)*(0.16*sin(TAU*88*t)+lo*0.54)+brake*(0.45*sin(TAU*132*t)+lo)
+			"drop":
+				for start in [0.0,0.71,0.84]:
+					var a: float = t-start
+					if a>0:
+						sample += exp(-24*a)*(0.38*sin(TAU*(769+400*a)*a)+lo*0.24)
+			"rubber":
+				var pressure := sin(PI*t/1.24)
+				sample = pressure*(0.54*lo+0.11*sin(TAU*(67*t+2.4*sin(6*t))))*(0.7+0.26*sin(t*27))
+			"clamp":
+				sample = exp(-9*t)*(0.5*sin(TAU*94*t)+0.24*sin(TAU*314*t)+lo)
 			"pump":
 				sample = 0.26*sin(TAU*52*t)*(0.75+0.2*sin(TAU*t))+0.12*sin(TAU*79*t)+lo*0.1
 			"rail":
@@ -48,6 +61,7 @@ func sound(id: String) -> AudioStreamWAV:
 func play(parent: Node3D, p: Vector3, id: String, volume := -6.0, reach := 15.0) -> AudioStreamPlayer3D:
 	var a := AudioStreamPlayer3D.new()
 	a.stream = sound(id)
+	a.bus = &"Ambience" if id in ["pump","rail"] else &"SFX"
 	a.position = p
 	a.volume_db = volume
 	a.max_distance = reach

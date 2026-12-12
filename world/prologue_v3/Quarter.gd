@@ -96,6 +96,10 @@ func _dock() -> void:
 	box("Rail",Vector3(39.45,0.56,6.94),Vector3(4.9,1.12,0.12),"wall")
 	lamp(Vector3(33,2.9,5), Color("cce7ee"),1.45,10)
 
-func open_exit() -> void:
-	shutter.hide()
-	shutter.get_child(0).set_deferred("disabled",true)
+# The shutter retracts into its lintel. Restore the pose from the order clock.
+func open_exit(seconds: float) -> void:
+	var opened := smoothstep(0.12,1.46,seconds)
+	shutter.position.y = 1.7 + 3.46*opened
+	if opened >= 1.0 and shutter.visible:
+		shutter.hide()
+		shutter.get_child(0).set_deferred("disabled",true)

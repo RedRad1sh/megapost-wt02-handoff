@@ -32,6 +32,14 @@ var linger := 0.0
 var clear_at := 0.0
 var rail: AudioStreamPlayer3D
 var lift_sound: AudioStreamPlayer3D
+var voice: AudioStreamPlayer3D
+var next_drop := 2.0
+var lift_running := false
+var short_line := false
+var departure := false
+var meter: Label
+var lift_level: Label
+var reticle: Label
 
 func _label(parent: CanvasLayer,y: float,size: int) -> Label:
 	var label := Label.new()
@@ -59,11 +67,36 @@ func setup(root: Node) -> void:
 	var hud := CanvasLayer.new()
 	hud.name = "Shift884"
 	add_child(hud)
-	title = _label(hud,0.07,17)
-	title.text = "12-С   /   Загрузка квартала"
+	var strip := PanelContainer.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.position = Vector2(24,24)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(0.03,0.064,0.078,0.57)
+	plate.border_width_left = 2
+	plate.border_color = Color("b8d1d3")
+	plate.set_content_margin_all(9.0)
+	plate.content_margin_left = 15.0
+	plate.content_margin_right = 18.0
+	strip.add_theme_stylebox_override("panel",plate)
+	hud.add_child(strip)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation",1)
+	strip.add_child(rows)
+	meter = Label.new()
+	meter.add_theme_color_override("font_color",Color("adcccf"))
+	rows.add_child(meter)
+	title = Label.new()
+	title.add_theme_color_override("font_color",Color("edf2f1"))
+	rows.add_child(title)
+	title.text = "Загрузка квартала"
+	lift_level = _label(hud,0.72,15)
 	hint = _label(hud,0.65,17)
 	caption = _label(hud,0.86,21)
-	_label(hud,0.5,16).text = "·"
+	reticle = _label(hud,0.5,16)
+	reticle.text = "·"
+	_resize()
+	GameSettings.changed.connect(_setting_changed)
 	order.changed.connect(_on_change)
 	sound.play(q,Vector3(99,-26,59),"pump",-9.0,29)
 	sound.play(q,Vector3(3,-40.6,68.4),"rail",-15.0,11)
@@ -71,61 +104,128 @@ func setup(root: Node) -> void:
 	session.receiver.get_node("SndTape").stream = sound.sound("tape")
 	session.receiver.get_node("SndThunk").stream = sound.sound("crush")
 
+	for id in ["SndTape","SndThunk"]:
+		session.receiver.get_node(id).bus = &"SFX"
+
+func _setting_changed(key: String, _value: Variant) -> void:
+	if key == "interface/ui_scale":
+		_resize()
+
+func _resize() -> void:
+	var factor := float(GameSettings.get_value("interface/ui_scale"))
+	for pair in [[meter,11],[title,17],[hint,17],[caption,21],[lift_level,15]]:
+		pair[0].add_theme_font_size_override("font_size",roundi(pair[1]*factor))
+
 func _on_change() -> void:
 	if order.state=="ready":
 		pickup_time = clock
-		caption.text = ""
+		short_line = clock < 25.0
 		sound.play(q,Vector3(11,1.2,5),"tape")
 	if order.state=="intake":
 		sound.play(q,TRAY,"thud",0)
+		sound.play(q,Vector3(29,2,5),"shutter",0,23)
 		previous = 0.0
 
-func _say(row: Array) -> void:
+# Optional recorded mono takes. Captions and world sounds always work independently.
+func _say(row: Array, take: String) -> void:
 	caption.text = "%s   ·   %s" % [row[1],row[2]]
 	clear_at = clock + clampf(String(row[2]).length()*0.068+1,1.8,6.5)
+	if is_instance_valid(voice):
+		voice.queue_free()
+	var path := "res://assets/audio/prologue_v3/%s.ogg" % take
+	if not ResourceLoader.exists(path):
+		return
+	voice = AudioStreamPlayer3D.new()
+	voice.stream = load(path)
+	voice.bus = &"Voice"
+	voice.unit_size = 6.0
+	voice.max_distance = 21.0
+	voice.position = VENT if take.begins_with("end") else (Vector3(10.3,1,8.25) if row[1]=="Галя" else Vector3(11.65,1.5,5.15))
+	q.add_child(voice)
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+	clear_at = maxf(clear_at,clock+voice.stream.get_length())
+
+func _departure(p: Vector3, dt: float) -> void:
+	if p.z>9.2 and p.z<22 and p.y>-2 and p.x>0 and p.x<12 and not order.events.has("boots"):
+		departure = true
+		short_line = false
+	if clock < clear_at:
+		return
+	if departure:
+		departure = false
+		if p.distance_to(VENT)<23 and order.mark("boots"):
+			_say([0,"Корнелий","Слышь! На обратном пути переобуемся!"],"boots")
+			sound.play(q,VENT,"key",0,24)
+		return
+	if pickup_time<0 or p.distance_to(VENT)>12:
+		return
+	if short_line:
+		short_line = false
+		_say([0,"Корнелий","Шестая, «Б». Я тебе угол подклеил."],"corner")
+		return
+	if clock-pickup_time>2 and p.distance_to(Vector3(6,0,2.0))<4.0:
+		linger += dt
+		if linger>0.6 and order.mark("vitka"):
+			_say([0,"Галя","А Витькины куда?"],"vitka")
+		elif linger>1.0 and order.mark("bench"):
+			_say([0,"Корнелий","Под лавкой оставь. Его за тот заказ только ночью отпустят.\nПридёт ночью, опять в мокрые влезет."],"bench")
+
+func _lift(p: Vector3) -> void:
+	if q.lift.moving != lift_running:
+		lift_running = q.lift.moving
+		sound.play(q.lift.cabin,Vector3(2.4,1,0),"clamp",-3,15)
+		if lift_running:
+			lift_sound = sound.play(q.lift.cabin,Vector3.UP,"rail",-15,7)
+		elif is_instance_valid(lift_sound):
+			lift_sound.queue_free()
+	lift_level.text = ""
+	if lift_running and absf(p.x+10)<3 and absf(p.z-43)<3:
+		lift_level.text = "%s    %02d м" % ["↑" if q.lift.at_bottom else "↓",roundi(absf(q.lift.cabin.position.y))]
+	if clock >= next_drop:
+		next_drop = clock+3.8+sin(clock)*1.2
+		if p.distance_to(Vector3(-10,0,40))<13:
+			sound.play(q,Vector3(-9,3.1,41),"drop",-6,14)
 
 func advance(p: Vector3,dt: float) -> void:
 	var old := clock
 	clock += dt
 	title.text = order.address()
+	meter.text = "КУРЬЕР   /   884" if order.state!="done" else "884   /   СЛЕДУЮЩИЙ АДРЕС"
 	hint.text = session.player.get_interaction_prompt()
+	reticle.visible = not session.player._recovering
 	if clock >= clear_at:
 		caption.text = ""
+	_lift(p)
 	if order.state=="counter":
 		if old==0 or (old<7.75 and clock>=7.75):
 			sound.play(q,VENT,"key",-2)
 		if old<8.25 and clock>=8.25:
 			sound.play(q,VENT,"tape")
-		for line in WINDOW:
-			if old < line[0] and clock >= line[0] and p.z<14:
-				_say(line)
+		for i in WINDOW.size():
+			var line: Array = WINDOW[i]
+			if old < line[0] and clock >= line[0] and p.distance_to(VENT)<15:
+				_say(line,"window_%02d" % (i+1))
 	elif order.state=="ready":
-		if p.z>9.2 and p.z<22 and p.y>-2 and order.mark("boots"):
-			_say([0,"Корнелий","Слышь! На обратном пути переобуемся!"])
-			sound.play(q,VENT,"key",0,24)
-		if pickup_time>=0 and clock-pickup_time>2 and p.distance_to(Vector3(6,0,2.0))<4.0:
-			linger += dt
-			if linger>0.6 and order.mark("vitka"):
-				_say([0,"Галя","А Витькины куда?"])
-			if linger>2.9 and order.mark("bench"):
-				_say([0,"Корнелий","Под лавкой оставь. Его за тот заказ только ночью отпустят.\nПридёт ночью, опять в мокрые влезет."])
-		if q.lift.moving and not is_instance_valid(lift_sound):
-			lift_sound = sound.play(q.lift.cabin,Vector3.UP,"rail",-15,7)
-		elif not q.lift.moving and is_instance_valid(lift_sound):
-			lift_sound.queue_free()
+		_departure(p,dt)
 		if p.x>44 and p.x<49 and p.y < -38 and p.z>66 and order.mark("slit"):
 			print("[V3] sight / active ",order.active_seconds)
 		if p.z<27 and p.z>12 and p.x>23 and p.x<29 and order.mark("return"):
 			sound.play(q,Vector3(24.2,2,14),"key",-8,19)
 	else:
+		if previous<1.2 and order.elapsed>=1.2:
+			sound.play(q,TRAY,"rubber",-7,5)
+		if previous<6.65 and order.elapsed>=6.65:
+			sound.play(q,TRAY,"crush",-3,7)
 		if previous < 8.1 and order.elapsed>=8.1:
 			sound.play(q,VENT,"wheel",0)
 			sound.play(q,TRAY,"crush",-8)
-		for line in ENDING:
+		for i in ENDING.size():
+			var line: Array = ENDING[i]
 			if previous<line[0] and order.elapsed>=line[0] and p.distance_to(VENT)<15:
-				_say(line)
+				_say(line,"end_%02d" % (i+1))
 		previous = order.elapsed
-		if p.x>36 and p.x<42 and absf(p.z-5)<2.2 and absf(p.y)<1 and order.mark("exit"):
+		if p.z < -4 and p.x>37 and p.x<43 and absf(p.y)<1 and order.mark("exit"):
 			print("[V3] side exit / active ",order.active_seconds)
 	rail.position.x = q.carriage.position.x
 	q.animate_quarter(p,clock,dt,order)

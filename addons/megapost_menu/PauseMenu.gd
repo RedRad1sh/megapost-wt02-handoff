@@ -16,6 +16,9 @@ const FRAME_MAX := Vector2(1080.0, 650.0)
 
 var hidden_actions: Array[String] = []
 var scenario_address: Callable
+var restart_scenario: Callable
+var _restart: Button
+var _restart_pending := false
 var page := "summary"
 
 var _screen: Control
@@ -96,7 +99,19 @@ func _back() -> void:
 		_show_page("summary")
 
 
+func _confirm_restart() -> void:
+	if not _restart_pending:
+		_restart_pending = true
+		_restart.text = "Сбросить заказ и начать?"
+		return
+	close()
+	restart_scenario.call_deferred()
+
+
 func _show_page(name: String) -> void:
+	_restart_pending = false
+	if _restart:
+		_restart.text = "Начать пролог заново"
 	page = name
 	_summary.visible = name == "summary"
 	_settings.visible = SETTINGS_PAGES.has(name)
@@ -188,6 +203,10 @@ func _build() -> void:
 	var resume := Style.button("Продолжить", 15, 236.0)
 	resume.pressed.connect(close)
 	_nav_add(resume)
+	if restart_scenario.is_valid():
+		_restart = Style.button("Начать пролог заново", 15, 236.0)
+		_restart.pressed.connect(_confirm_restart)
+		_nav_add(_restart)
 	_nav.add_child(Style.spacer())
 	_nav_header("НАСТРОЙКИ")
 	for settings_page in SETTINGS_PAGES:
