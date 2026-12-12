@@ -131,6 +131,8 @@ func route() -> void:
 	check(not actor.crouching and actor.is_on_floor(),"tunnel / cowl / first sight")
 	if quick:
 		if not await fast_seam():return
+	elif OS.get_cmdline_user_args().has("ledge"):
+		if not await ledge_seam(): return
 	else:
 		if not await path([Vector2(60.5,68.5),Vector2(60.5,77.5),Vector2(74.5,77.5),Vector2(74.5,72.13)]):return
 	if not await path([Vector2(77.4,72.02),Vector2(79,70.7),Vector2(84,70.7),Vector2(84,84),Vector2(74,84),Vector2(74,68.25),Vector2(91.5,68.25)]):return
@@ -207,3 +209,28 @@ func fast_seam() -> bool:
 	await wait_ticks(18)
 	await stop()
 	return check(pos().x > 68 and absf(pos().y+42)<0.1,"wall kick and cowl landing")
+
+# Enter via the lower collector, catch the cowl with the parcel, turn and
+# kick back to the balcony. Reach the main route again without a warp.
+func ledge_seam() -> bool:
+	if not await path([Vector2(60.5,68.5),Vector2(60.5,77.5),Vector2(64,77.5),
+			Vector2(64,68.34),Vector2(69,68.34)]): return false
+	if not check(actor.is_on_floor() and absf(pos().y+44)<0.1,"collector under cowl"): return false
+	face(Vector3.BACK)
+	Input.action_press("jump")
+	await wait_ticks(46)
+	Input.action_release("jump")
+	await wait_ticks(26)
+	if not check(actor.parkour.state == ParkourMotor.S.LEDGE_HANG,"cowl ledge catch"): return false
+	face(Vector3.FORWARD)
+	await jump()
+	await wait_ticks(65)
+	if not check(actor.is_on_floor() and absf(pos().y+43.25)<0.1 and pos().z<67.6,"kick back to balcony"): return false
+	face(Vector3.BACK)
+	Input.action_press("move_forward")
+	Input.action_press("jump")
+	await wait_ticks(35)
+	Input.action_release("jump")
+	await wait_ticks(22)
+	await stop()
+	return check(actor.is_on_floor() and absf(pos().y+42)<0.1 and actor.is_holding_something,"rejoin cowl with parcel")
