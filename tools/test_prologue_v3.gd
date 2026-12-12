@@ -139,7 +139,10 @@ func route() -> void:
 	check(absf(pos().y + 30) < 0.1,"compensator +12 m")
 	if not await path([Vector2(91.5,50),Vector2(113,50),Vector2(113,56.3)]):return
 	check(absf(pos().y + 24) < 0.1,"pump +6 m")
-	if not await path([Vector2(109.94,56.3),Vector2(109.94,62.1),Vector2(103,61.5),Vector2(74,61.5)]):return
+	if quick:
+		if not await fast_wall(): return
+	elif not await path([Vector2(109.94,56.3),Vector2(109.94,62.1)]):return
+	if not await path([Vector2(103,61.5),Vector2(74,61.5)]):return
 	if quick:
 		Input.action_press("sprint")
 		face(Vector3.LEFT)
@@ -160,6 +163,7 @@ func route() -> void:
 	check(actor.is_on_floor() and absf(pos().y)<0.1,"walk through to live bridge")
 	await wait_ticks(500)
 	check(scene.order.state == "done","intake completed off camera")
+	check(scene.order.events.has("runner") and scene.order.events.has("watch"),"courier and pump encounters")
 
 func cross_x(x: float, left := false) -> bool:
 	for i in 360:
@@ -234,3 +238,27 @@ func ledge_seam() -> bool:
 	await wait_ticks(22)
 	await stop()
 	return check(actor.is_on_floor() and absf(pos().y+42)<0.1 and actor.is_holding_something,"rejoin cowl with parcel")
+
+# Above the pump, turn on the climb and kick back onto the first truss landing.
+func fast_wall() -> bool:
+	if not await path([Vector2(111.65,56.5),Vector2(111.65,61.65)]):return false
+	face(Vector3.RIGHT)
+	Input.action_press("sprint")
+	Input.action_press("move_forward")
+	if not await cross_x(112.21):return false
+	Input.action_press("jump")
+	for i in 22:
+		await wait_ticks(1)
+		if actor.parkour.state == ParkourMotor.S.WALLCLIMB:break
+	Input.action_release("jump")
+	if not check(actor.parkour.state == ParkourMotor.S.WALLCLIMB,"pump wall climb"):return false
+	await wait_ticks(2)
+	Input.action_press("parkour_turn_180")
+	await wait_ticks(2)
+	Input.action_release("parkour_turn_180")
+	await wait_ticks(14)
+	await jump()
+	await wait_ticks(12)
+	await stop()
+	await wait_ticks(50)
+	return check(actor.is_on_floor() and absf(pos().y+21.8)<0.1 and pos().x<110.5 and actor.is_holding_something,"180 turn and kick to truss with parcel")

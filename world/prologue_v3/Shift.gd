@@ -7,7 +7,9 @@ const COURIER := "res://assets/models/courier/Expedition_GameRig_Fixed.glb"
 const PORTER := "res://addons/megapost_carrier/Porter.glb"
 var carriage: Node3D
 var boxes := []
-var cable: MeshInstance3D
+var cables: Array[MeshInstance3D] = []
+var wheel: Node3D
+var mug: Node3D
 var runner: Node3D
 var run_time := -1.0
 var warden: Node3D
@@ -29,6 +31,7 @@ func build(site: Dictionary) -> void:
 	_machinery()
 	_far_span()
 	_pump()
+	preload("res://world/prologue_v3/Fixtures.gd").new().install(self)
 
 func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> Node3D:
 	var actor: Node3D
@@ -87,8 +90,29 @@ func _window() -> void:
 	box("Cart",Vector3(9.3,0.64,8.3),Vector3(0.74,0.78,1.43),"iron")
 	for i in 3:
 		box("Sack",Vector3(9.3,1.16,7.89+i*0.41),Vector3(0.65,0.27,0.395),"paper",false)
-	for z in [7.84,8.8]:
-		pipe(Vector3(8.8,0.175,z),Vector3(9.0,0.175,z+0.08),0.17,"rubber")
+	pipe(Vector3(8.8,0.175,8.8),Vector3(9.0,0.175,8.8),0.17,"rubber")
+	var window := group
+	wheel = Node3D.new()
+	wheel.name = "BentCaster"
+	window.add_child(wheel)
+	wheel.position = Vector3(8.91,0.175,7.84)
+	group = wheel
+	pipe(Vector3(-0.074,0,0),Vector3(0.074,0,0),0.17,"rubber")
+	pipe(Vector3(-0.094,0,0),Vector3(0.098,0,0),0.047,"pale")
+	for i in 3:
+		var tip := Vector3(0,0.137,0).rotated(Vector3.RIGHT,i*TAU/3)
+		pipe(Vector3(-0.08,0,0),Vector3(-0.08,0,0)+tip,0.012,"iron")
+	mug = Node3D.new()
+	mug.name = "EnamelCup"
+	window.add_child(mug)
+	mug.position = Vector3(10.82,1.05,5.32)
+	group = mug
+	pipe(Vector3.ZERO,Vector3(0,0.125,0),0.061,"pale")
+	pipe(Vector3(0,0.125,0),Vector3(0,0.126,0),0.054,"dark")
+	for y in [0.032,0.102]:
+		pipe(Vector3(0,y,0.053),Vector3(0,y,0.099),0.009,"pale")
+	pipe(Vector3(0,0.032,0.099),Vector3(0,0.102,0.099),0.009,"pale")
+	group = window
 	pipe(Vector3(9.84,0.55,7.6),Vector3(9.84,1.42,7.6),0.035,"iron")
 	box("Radiator",Vector3(6,0.47,0.3),Vector3(2.7,0.76,0.52),"iron")
 	for i in 21:
@@ -203,8 +227,8 @@ func _pump() -> void:
 	pipe(Vector3(96.8,-28,55),Vector3(96.8,-16,55),0.84,"oxide")
 	for i in 4:
 		var x := 99.0+i*0.35
-		pipe(Vector3(x,-28,55),Vector3(x,-17,55),0.113,"rubber")
-	cable = pipe(Vector3(100.7,-28,55),Vector3(100.7,-17,55),0.103,"rubber")
+		cables.append(pipe(Vector3(x,-28,55),Vector3(x,-17,55),0.113,"rubber"))
+	cables.append(pipe(Vector3(100.7,-28,55),Vector3(100.7,-17,55),0.103,"rubber"))
 	box("Guard",Vector3(100,-23,54.45),Vector3(3,8,0.1),"glass",false)
 	box("Plinth",Vector3(106,-26.05,54.9),Vector3(3,0.9,3),"iron")
 	box("Pier",Vector3(104.98,-24.4,54.5),Vector3(1.16,8,1.35),"wall")
@@ -237,7 +261,17 @@ func animate_quarter(p: Vector3, t: float, dt: float, order: Node) -> void:
 		boxes[i].position.z = 62.8+fposmod(i*2.3+t*1.23,11.5)
 	scanner.position.y = -37.1+0.21*sin(t*1.6)
 	drive.position.x = 25+fposmod(t*1.4,16)
-	cable.position.x = 100.7+0.048*sin(t*15)*smoothstep(0,0.9,sin(t*1.16)+0.28)
+	var repair := smoothstep(8.05,8.47,order.elapsed)
+	wheel.rotation.y = -0.39*(1.0-repair)
+	wheel.rotation.x = 2.75*smoothstep(7.72,8.28,t)+TAU*repair
+	mug.position.z = 5.32+0.45*smoothstep(15.27,15.81,t)
+	# Four leads on one drive. The fifth still contracts after it stops.
+	var cycle := fposmod(t,6.5)
+	var pulse := smoothstep(0,0.35,cycle)*(1.0-smoothstep(3.12,3.4,cycle))
+	for i in 4:
+		cables[i].position.x = 99.0+i*0.35+0.023*sin(t*17)*pulse
+	var twitch := smoothstep(3.77,3.93,cycle)*(1.0-smoothstep(3.93,4.26,cycle))
+	cables[4].position.x = 100.7+0.041*sin(t*17-1.55)*pulse-0.12*twitch
 	if p.x>57 and p.x<80 and p.z>65 and p.y<-36 and order.mark("runner"):
 		run_time = 0.0
 	if run_time>=0:

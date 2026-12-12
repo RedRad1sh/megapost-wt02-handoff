@@ -118,6 +118,9 @@ func _install_service() -> void:
 	q.group = parcel_display
 	q.box("Tape",Vector3(0,0.142,0.07),Vector3(0.39,0.006,0.048),"tape",false)
 	q.box("Tab",Vector3(-0.196,0.15,0.07),Vector3(0.06,0.008,0.048),"tape",false,Vector3(0,0,-0.25))
+	q.box("DispatchTicket",Vector3(-0.192,0,0),Vector3(0.003,0.086,0.161),"pale",false)
+	var ticket: Label3D = q.sign_at("884",Vector3(-0.195,0,0),-PI/2,0.001)
+	ticket.modulate = Color("262825")
 	q.section("Intake")
 	receiver = Receiver.instantiate()
 	receiver.position = Vector3(14.71,0.86,5)

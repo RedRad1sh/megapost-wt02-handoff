@@ -6,6 +6,8 @@ const PALETTE := {
 	"paper":"a6855c", "tape":"9d642d", "cloth":"54656a", "skin":"937361",
 	"rubber":"181b20", "glass":"839895"
 }
+const Config := preload("res://world/city/CityConfig.gd")
+const COAT := {"floor":"deck", "wall":"concrete", "iron":"metal", "pale":"panel", "dark":"metal","oxide":"metal"}
 const SURFACES := {"wall":"concrete_seamless","floor":"deck_plate","iron":"steel_structural","dark":"steel_dark"}
 var group: Node3D
 var mirrored := false
@@ -16,6 +18,14 @@ func section(id: String) -> void:
 	group.name = id
 	add_child(group)
 
+var _city_coated := -1
+
+func _wear_available() -> bool:
+	if _city_coated < 0:
+		var city := preload("res://world/city/CityParts.gd").material()
+		_city_coated = 1 if city.get_shader_parameter("coated_v6") == true else 0
+	return _city_coated == 1
+
 func finish(role: String) -> StandardMaterial3D:
 	if materials.has(role):
 		return materials[role]
@@ -23,14 +33,32 @@ func finish(role: String) -> StandardMaterial3D:
 	m.albedo_color = Color(PALETTE[role])
 	m.roughness = 0.88 if role in ["wall","paper","cloth"] else 0.54
 	m.metallic = 0.48 if role in ["iron","pale","floor","oxide"] else 0.0
-	if role in ["lamp","cold"]:
-		m.emission_enabled = true
-		m.emission = m.albedo_color
-		m.emission_energy_multiplier = 2.3
 	if role == "glass":
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.albedo_color.a = 0.32
-	if SURFACES.has(role):
+	if role in ["lamp","cold"]:
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = 2.1 if role=="lamp" else 1.55
+	if role=="rubber": m.roughness = 0.38
+	if role=="oxide": m.albedo_color = Color("715849")
+	if role=="iron": m.metallic = 0.38
+	var coat := "res://world/city/finish_v6/"
+	if Config.V6_MATERIALS and COAT.has(role) and _wear_available():
+		var id: String = COAT[role]
+		m.albedo_texture = load(coat+"tex_"+id+".png")
+		m.normal_texture = load(coat+"nrm_"+id+".png")
+		m.normal_enabled = true
+		m.normal_scale = 0.24 if role=="wall" else 0.33
+		m.albedo_color = m.albedo_color.lightened(0.42 if role in ["floor","iron","wall"] else 0.22)
+		m.roughness_texture = load(coat+"finish.png")
+		m.roughness_texture_channel = {"concrete":BaseMaterial3D.TEXTURE_CHANNEL_RED,"panel":BaseMaterial3D.TEXTURE_CHANNEL_GREEN,"metal":BaseMaterial3D.TEXTURE_CHANNEL_BLUE,"deck":BaseMaterial3D.TEXTURE_CHANNEL_ALPHA}[id]
+		m.roughness = 0.93
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE / float({"concrete":7.2,"panel":3.6,"metal":3.2,"deck":2.4}[id])
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	elif SURFACES.has(role):
 		var base := "res://assets/materials/%s/" % SURFACES[role]
 		if ResourceLoader.exists(base + "albedo.jpg"):
 			m.albedo_texture = load(base + "albedo.jpg")

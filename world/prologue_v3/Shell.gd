@@ -158,7 +158,7 @@ func _PumpHall() -> void:
 func _TrussBelts() -> void:
 	section("TrussBelts")
 	box("Approach", Vector3(113, -24.225, 58), Vector3(4, 0.45, 12), "floor")
-	box("KickFace", Vector3(113, -23.2, 64.225), Vector3(4.4, 7.6, 0.45), "wall")
+	box("KickFace", Vector3(115.225, -23.2, 61.5), Vector3(0.45, 7.6, 5), "wall")
 	box("OppositeBelt", Vector3(106, -22.025, 61.45), Vector3(6, 0.45, 5.3), "floor")
 	box("LowerIncline", Vector3(85.944367, -16.265922, 61.5), Vector3(35.860284, 0.35, 5), "iron", true, Vector3(0, 0, -0.323514))
 	box("SeamApproach", Vector3(66.5, -10.625, 61.5), Vector3(5, 0.45, 5), "floor")
