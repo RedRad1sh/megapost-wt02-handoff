@@ -55,6 +55,15 @@ class Wall:
 		parts.box(pt(u,y,d),a*w+Vector3.UP*h+n.abs()*z,col,kind,0.0,lit,phase)
 		parts.collide = old
 
+	## Графическая подрезка по местным осям (ширина, высота, глубина).
+	## Стойки проходят сквозь обвязку, задние стенки утоплены между щеками.
+	func skin(u: float,y: float,d: float,w: float,h: float,z: float,col: Color,kind: float,trim:Vector3,shift:=Vector3.ZERO) -> void:
+		if minf(w,minf(h,z))<0.01: return
+		box(u,y,d,w,h,z,col,kind)
+		var size := a*maxf(0.01,w-trim.x)+Vector3.UP*maxf(0.01,h-trim.y)+n.abs()*maxf(0.01,z-trim.z)
+		var visual := Transform3D(Basis.from_scale(size),pt(u+shift.x,y+shift.y,d+shift.z))
+		(parts.boxes.back() as Array).append(visual)
+
 	func pipe(a0: Vector3,b: Vector3,r: float,col:=STEEL,solid:=true) -> void:
 		var old := parts.collide
 		parts.collide = solid and near
@@ -92,7 +101,7 @@ static func face(parts: Parts,k: Vector2i,vi: int,v: Dictionary,s: Vector2i,near
 	var cursor := ab.x+1.8
 	var depth_limit := minf(10.0,free*0.42-4.0)
 	if hi>=float(l.top)-0.01:
-		wall.box(mid,hi-1.85,0.92,width,3.5,2.0,col.darkened(0.24),CON,false)
+		wall.box(mid,hi-1.85,1.06,width,3.5,2.08,col.darkened(0.24),CON,false)
 	for j in n:
 		var salt := id*32+j
 		var end := ab.y-1.8 if j==n-1 else ab.x+1.8+width*(j+1.0+(A.draw(k,salt,7601)-0.5)*0.44)/n
@@ -133,19 +142,19 @@ static func _panel(t: Wall,u: float,y: float,w: float,h: float,d: float,kind: in
 		kind = 5
 	match kind:
 		0: # Утопленные галереи квартир с глухими простенками и частичными экранами.
-			t.box(u,y,0.24,w,h,0.6,BLACK,DARK)
-			t.box(edge+1.0,y,d*0.5,2.0,h,d,dark)
+			t.skin(u,y,0.24,w,h,0.6,BLACK,DARK,Vector3(.38,.36,0))
+			t.skin(edge+1.0,y,d*0.5,2.0,h,d,dark,CON,Vector3(0,.18,-.32))
 			var rows := clampi(roundi(h/8.2),1,12)
 			var step := h/rows
 			if not fine:
-				t.box(u,base+0.8,d*0.5,w,1.6,d,c)
+				t.skin(u,base+0.8,d*0.5,w,1.6,d,c,CON,Vector3(.36,0,0))
 				return
 			for i in rows:
 				var at := base+i*step
-				t.box(u,at+0.53,d*0.5,w,1.06,d,c)
+				t.skin(u,at+0.53,d*0.5,w,1.06,d,c,CON,Vector3(.36,0,0))
 				t.box(u,at+1.33,d-0.42,w-0.45,0.55,0.58,dark)
 				var off := 0.25 if (i+int(r*11))%3==1 else -0.18
-				t.box(u+off*w,at+step*0.5,lip*0.5,w*0.32,step-0.6,lip,c.darkened(0.1),PANEL)
+				t.skin(u+off*w,at+step*0.5,lip*0.5,w*0.32,step-0.6,lip,c.darkened(0.1),PANEL,Vector3(0,0,.25),Vector3(0,0,.125))
 				if (i+int(r*19))%4==0:
 					t.box(u-off*w,at+3.5,0.66,w*0.22,0.63,0.2,AMBER,GLOW,false)
 				if i%3==0:
@@ -155,17 +164,17 @@ static func _panel(t: Wall,u: float,y: float,w: float,h: float,d: float,kind: in
 			var cap := clampf(h*0.14,1.9,6.0)
 			var solid := h-band-cap
 			if solid>0.5:
-				t.box(u,top-solid*0.5,d*0.38,w,solid,d*0.8,c)
+				t.skin(u,top-solid*0.5,d*0.38,w,solid,d*0.8,c,CON,Vector3(.44,0,0))
 			t.box(u,base+cap*0.5,d*0.5,w,cap,d,dark)
 			t.box(u,base+cap+band*0.5,0.26,w,band,0.6,BLACK,DARK)
 			if not fine: return
 			var num := clampi(floori(w/6.5),2,9)
 			for j in num:
 				var x := edge+(j+0.5)*w/num
-				t.box(x,base+cap+band*0.5,lip*0.5,0.48,band,lip,STEEL,METAL)
+				t.skin(x,base+cap+band*0.5,lip*0.5,0.48,band,lip,STEEL,METAL,Vector3(0,.27,0))
 				if (j+int(r*12))%4==0:
 					t.box(x+0.8,base+cap+band-0.56,0.75,1.0,0.24,0.25,WHITE,GLOW,false)
-			t.box(u,base+cap+band+0.34,d*0.48,w,0.7,d,IRON,METAL)
+			t.skin(u,base+cap+band+0.34,d*0.48,w,0.7,d,IRON,METAL,Vector3(.52,0,.32),Vector3(0,0,.16))
 			t.box(u+w*0.14,base+0.12,d+0.18,w*0.52,0.38,0.66,OXIDE,METAL,false)
 		2: # Архив: массивная оболочка и смещённый вертикальный стык.
 			var seam := minf(3.4,w*0.14)
@@ -178,7 +187,7 @@ static func _panel(t: Wall,u: float,y: float,w: float,h: float,d: float,kind: in
 			for i in num:
 				var at := base+h*(i+0.56)/num
 				t.box(edge+main*0.5,at,d+0.03,main-0.5,0.21,0.14,IRON,METAL,false)
-				t.box(edge+main+seam*0.5,at,lip*0.5,seam,0.86,lip,OXIDE,METAL)
+				t.skin(edge+main+seam*0.5,at,lip*0.5,seam,0.86,lip,OXIDE,METAL,Vector3(.24,0,0))
 		3: # Стволы, колена и несущие хомуты.
 			var num := 2 if w<20.0 else 3
 			var rad := minf(minf(2.7,d*0.33),w/(3.5*num))
@@ -198,15 +207,15 @@ static func _panel(t: Wall,u: float,y: float,w: float,h: float,d: float,kind: in
 				t.box(u,yy,rad+0.65,w-0.1,0.75,rad*2.0+1.55,STEEL,METAL)
 				t.box(u,yy,rad*2.0+1.6,w-0.12,0.14,0.22,OXIDE,METAL,false)
 		4: # Сменные кассеты вентиляции и два боковых устоя разного сечения.
-			t.box(u,y,0.22,w,h,0.55,IRON,DARK)
-			t.box(edge+0.84,y,d*0.5,1.68,h,d,dark)
-			t.box(edge+w-0.62,y,d*0.32,1.24,h,d*0.65,c)
+			t.skin(u,y,0.22,w,h,0.55,IRON,DARK,Vector3(.44,.40,0))
+			t.skin(edge+0.84,y,d*0.5,1.68,h,d,dark,CON,Vector3(0,.19,0))
+			t.skin(edge+w-0.62,y,d*0.32,1.24,h,d*0.65,c,CON,Vector3(0,.28,0))
 			if not fine: return
 			var n := clampi(roundi(h/2.45),2,15)
 			for i in n:
 				var yy := base+(i+0.5)*h/n
 				t.box(u,yy,d*0.32,w-2.0,minf(0.7,h/n*0.31),d*0.63,STEEL if i%5!=0 else dark,METAL,false)
-			t.box(u,top-0.72,d*0.51,w,1.44,d*1.02,c)
+			t.skin(u,top-0.72,d*0.51,w,1.44,d*1.02,c,CON,Vector3(.28,0,-.24),Vector3(0,0,-.12))
 			if r<0.43:
 				t.box(u,top-1.6,d*0.72,w*0.25,0.2,0.18,WHITE,GLOW,false)
 		_: # Монолит: широкая спокойная плоскость, одиночный выступ и тёмный шов.
@@ -254,19 +263,19 @@ static func _dock(t: Wall,q: Dictionary,m: Dictionary) -> void:
 	var dark := t.tone.darkened(0.32)
 	# Пол и задняя стенка образованы carve. Оформление ниши не выступает в проход.
 	t.box(u,y+h*0.5,-d+0.10,w-0.12,h-0.12,0.26,BLACK,DARK,false)
-	t.box(u,y+h-0.52,-d*0.45,w-0.1,1.0,d*0.91,dark,METAL)
-	t.box(u,y+h+0.56,0.66,w+3.8,1.12,1.58,dark)
+	t.skin(u,y+h-0.52,-d*0.45,w-0.1,1.0,d*0.91,dark,METAL,Vector3(.36,0,0))
+	t.skin(u,y+h+0.56,0.66,w+3.8,1.12,1.58,dark,CON,Vector3(0,0,.19),Vector3(0,0,.095))
 	t.box(u,y+h-1.2,-1.2,w*0.57,0.34,0.4,AMBER,Parts.CYCLE,false,phase)
 	for sg: float in [-1.0,1.0]:
 		var x := u+sg*(w*0.5-0.76)
-		t.box(x,y+h*0.47,-0.91,1.42,h*0.94,1.76,STEEL,METAL)
+		t.skin(x,y+h*0.47,-0.91,1.42,h*0.94,1.76,STEEL,METAL,Vector3(0,.28,0),Vector3(0,.14,0))
 		t.box(x,y+h*0.5,-d+0.5,1.5,h-0.18,0.93,dark,PANEL)
 		if t.near:
 			t.box(x,y+h*0.5,-0.048,0.33,h*0.91,0.12,OXIDE,METAL,false)
 			for i in 5:
 				t.box(x,y+0.45+i*0.46,0.05,0.5,0.12,0.1,PALE if i%2==0 else BLACK,METAL,false)
 			t.box(x-sg*1.1,y+0.024,-d*0.5,0.36,0.048,d-0.22,IRON,METAL,false)
-			t.box(x-sg*1.1,y+0.054,-d*0.5,0.10,0.019,d-0.22,PALE,METAL,false)
+			t.box(x-sg*1.1,y+0.054,-d*0.5,0.10,0.019,d-0.49,PALE,METAL,false)
 	if not t.near:
 		return
 	# Врезанные в откосы рейки, противовесы и ходовые балки видны при подходе снизу.
@@ -291,7 +300,7 @@ static func _dock(t: Wall,q: Dictionary,m: Dictionary) -> void:
 	if outer>0.28:
 		for sg:float in [-1.0,1.0]:
 			var sx:=u+sg*(slot_w+outer)*0.5
-			t.box(sx,y+h*0.44,-d+0.43,outer-0.08,h*0.88,0.56,dark if role!=5 else t.tone,PANEL,false)
+			t.box(sx,y+h*0.44+0.09,-d+0.43,outer-0.08,h*0.88-0.18,0.56,dark if role!=5 else t.tone,PANEL,false)
 			if role==3:
 				t.pipe(t.pt(sx,y+0.1,-d+0.92),t.pt(sx,y+h*0.86,-d+0.92),minf(0.51,outer*0.31),STEEL,false)
 				for i in 3:
@@ -313,15 +322,15 @@ static func _dock(t: Wall,q: Dictionary,m: Dictionary) -> void:
 	for i in range(braces+1):
 		var x := u+slot_w*(float(i)/braces-0.5)
 		t.box(x,slot_y,-d+0.78,0.13,2.45,0.31,IRON,METAL,false)
-		t.box(x,slot_y-1.55,-d+0.79,0.54,0.13,0.14,AMBER,Parts.CYCLE,false,phase,float(i)*0.018)
+		t.box(x,slot_y-1.55,-d+1.04,0.54,0.13,0.14,AMBER,Parts.CYCLE,false,phase,float(i)*0.018)
 	var n := 3 if role==1 else (1 if role in [2,5] else 2)
 	for i in n:
 		var x := u+slot_w*((i+0.5)/n-0.5)
 		var hh := h*0.60-1.9
-		t.box(x,y+hh*0.5,-d+0.4,slot_w/n-0.24,hh,0.32,STEEL,PANEL,false)
+		t.box(x,y+hh*0.5+0.09,-d+0.4,slot_w/n-0.24,hh-0.18,0.32,STEEL,PANEL,false)
 		for j in 5:
 			t.box(x,y+(j+0.5)*hh/5.0,-d+0.62,slot_w/n-0.25,0.10,0.21,IRON,METAL,false)
-		t.box(x,y+0.22,-d+0.72,slot_w/n-0.15,0.44,0.28,OXIDE,METAL,false)
+		t.box(x,y+0.287,-d+0.72,slot_w/n-0.15,0.44,0.28,OXIDE,METAL,false)
 	# Боковой указатель ведёт только к реальному входу за соседним углом.
 	var turn := 0
 	for sg: int in [-1,1]:
@@ -348,7 +357,7 @@ static func _slot(t: Wall,q: Dictionary,role: int) -> void:
 	var hi := y+h*0.5
 	t.box(u,y,-d+0.13,w-0.09,h-0.09,0.34,BLACK,DARK,false)
 	for sg: float in [-1.0,1.0]:
-		t.box(u+sg*(w*0.5+0.45),y,0.88,1.13,h+1.0,2.1,t.tone.darkened(0.25))
+		t.skin(u+sg*(w*0.5+0.45),y,0.88,1.13,h+1.0,2.1,t.tone.darkened(0.25),CON,Vector3(0,0.30,0))
 	if role in [3,4] or not t.near:
 		t.box(u,y,-d*0.60,w*0.2,h,d*0.45,STEEL,METAL)
 	if not t.near: return
@@ -377,10 +386,10 @@ static func _hall(t: Wall,q: Dictionary) -> void:
 	t.box(u,mid,d*0.39,w-1.8,h-1.0,d*0.79,tint.darkened(0.26))
 	t.box(u,lo+cap*0.5,d*0.5,w,cap,d+0.2,tint.darkened(0.14))
 	t.box(u,lo+h-cap*0.5,d*0.5,w,cap,d+0.5,tint)
-	t.box(u,mid,d*0.8,w-2.0,h-cap*2.0,d*0.16,BLACK,DARK)
+	t.skin(u,mid,d*0.8,w-2.0,h-cap*2.0,d*0.16,BLACK,DARK,Vector3(0,.33,0))
 	for sg: float in [-1.0,1.0]:
 		var x := u+sg*(w*0.5-1.55)
-		t.box(x,mid,d*0.5,3.1,h,d,tint.darkened(0.16))
+		t.skin(x,mid,d*0.5,3.1,h,d,tint.darkened(0.16),CON,Vector3(.24,.50,0))
 		t.bar(t.pt(x,lo-3.6,0),t.pt(x,lo+1.35,d*0.86),2.4,2.1,STEEL,true)
 		t.box(x,mid,d+0.85,2.0,h+0.25,2.0,tint)
 		if not t.near: continue
@@ -392,7 +401,7 @@ static func _hall(t: Wall,q: Dictionary) -> void:
 	if not t.near: return
 	for i in n:
 		var x := u+(w-6.0)*((i+0.5)/n-0.5)
-		t.box(x,mid,d*0.93,0.68,h-cap*2.0,d*0.13,STEEL,METAL)
+		t.skin(x,mid,d*0.93,0.68,h-cap*2.0,d*0.13,STEEL,METAL,Vector3(0,.14,0))
 		t.box(x,lo-0.55,d*0.47,0.9,1.4,d*0.93,IRON,METAL)
 		if i%3!=0:
 			t.box(x+0.9,mid+h*0.16,d*0.9,1.56,0.39,0.22,AMBER,Parts.CYCLE,false,q.phase,i*0.012)
@@ -439,21 +448,21 @@ static func _roof(p: Parts,k: Vector2i,l: Dictionary,near: bool,role: int) -> vo
 	var inner := u-sign_u*(w*0.5+0.6)
 	var core := u+sign_u*w*0.25
 	if role in [0,1,4]:
-		t.box(core,top+h*0.68,d,0.34*w,h*1.36,depth*0.74,t.tone)
+		t.skin(core,top+h*0.68,d,0.34*w,h*1.36,depth*0.74,t.tone,CON,Vector3(0,.44,0),Vector3(0,.22,0))
 		t.box(u,top+h+0.94,d-depth*0.18,w*0.82,1.58,depth*0.2,STEEL,METAL)
 	elif role in [3,5]:
-		t.box(core,top+h*0.59,d,0.34*w,h*1.18,depth+1.6,IRON,METAL)
+		t.skin(core,top+h*0.59,d,0.34*w,h*1.18,depth+1.6,IRON,METAL,Vector3(0,.56,0),Vector3(0,.28,0))
 	if not near: return
 	# Дверь обслуживания, проём закрыт. Рельс над проходом выше головы, без опор на маршруте.
 	var face_d := d+depth*0.5
-	t.box(u,top+1.56,face_d+0.08,2.8,3.12,0.21,IRON,METAL,false)
-	t.box(u,top+1.34,face_d+0.19,1.76,2.68,0.12,STEEL,PANEL,false)
+	t.box(u,top+1.60,face_d+0.08,2.8,3.04,0.21,IRON,METAL,false)
+	t.box(u,top+1.40,face_d+0.19,1.76,2.56,0.12,STEEL,PANEL,false)
 	t.box(u,top+3.35,face_d+0.33,3.7,0.42,0.77,BLACK,METAL,false)
 	t.box(u,top+3.10,face_d+0.46,1.45,0.12,0.28,WHITE,GLOW,false)
 	for i in 3:
 		t.box(u+sign_u*w*0.32,top+4.3+i*0.63,face_d+0.15,w*0.24,0.26,0.46,IRON,METAL,false)
 	for side: float in [-1.0,1.0]:
-		t.box(u+side*(w*0.5-0.48),top+h*0.50,face_d+0.32,0.8,h,0.78,t.tone)
+		t.skin(u+side*(w*0.5-0.48),top+h*0.50,face_d+0.32,0.8,h,0.78,t.tone,CON,Vector3(0,.26,0))
 		t.box(u+side*0.85,top+0.022,face_d+2.2,0.14,0.044,4.2,STEEL,METAL,false)
 	if role in [1,4]:
 		var out := minf(9.0,width*0.21)
@@ -555,7 +564,7 @@ static func gallery(p: Parts,k: Vector2i,tier: int,deck: Dictionary) -> void:
 		for cut in P.subtract_bands(Vector2(a,b),gaps):
 			if cut.y-cut.x>1.0:
 				frame.box((cut.x+cut.y)*0.5,y+0.015,depth-0.79,cut.y-cut.x,0.03,0.38,IRON,METAL,false)
-				frame.box((cut.x+cut.y)*0.5,y+0.033,depth-0.79,cut.y-cut.x,0.02,0.17,BLACK,DARK,false)
+				frame.box((cut.x+cut.y)*0.5,y+0.033,depth-0.79,cut.y-cut.x-0.12,0.02,0.17,BLACK,DARK,false)
 
 
 static func _pier(t: Wall,q: Dictionary) -> void:
@@ -564,14 +573,14 @@ static func _pier(t: Wall,q: Dictionary) -> void:
 	var h:=float(q.b)-float(q.a)
 	var d:=float(q.reach)
 	var dir:=float(q.dir)
-	t.box(u,y,1.0,6.25,h,2.15,IRON,METAL)
-	t.box(u+dir*1.81,y,d*0.5,2.51,h,d,t.tone)
-	t.box(u-dir*2.41,y,d*0.42,1.3,h,d*0.86,t.tone.darkened(0.19))
+	t.skin(u,y,1.0,6.25,h,2.15,IRON,METAL,Vector3(0,.63,0))
+	t.skin(u+dir*1.81,y,d*0.5,2.51,h,d,t.tone,CON,Vector3(0,.28,0))
+	t.skin(u-dir*2.41,y,d*0.42,1.3,h,d*0.86,t.tone.darkened(0.19),CON,Vector3(0,.94,0))
 	if not t.near:return
 	var x:=u-dir*0.53
 	t.pipe(t.pt(x,q.a,3.12),t.pt(x,q.b,3.12),0.96,STEEL)
 	for end in [q.a+1.25,q.b-1.25]:
-		t.box(u,end,d*0.5,6.14,2.5,d+0.02,t.tone.darkened(0.18))
+		t.skin(u,end,d*0.5,6.14,2.5,d+0.02,t.tone.darkened(0.18),CON,Vector3(0,0,-.30))
 		t.box(u,end,d+0.04,5.6,0.31,0.18,IRON,METAL,false)
 	var num:=maxi(1,floori(h/8.0))
 	for i in num:

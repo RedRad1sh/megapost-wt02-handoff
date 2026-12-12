@@ -37,23 +37,25 @@ void fragment() {
 	float coarse = noise2(uv * vec2(0.41, 0.30));
 	float runoff = noise2(uv * vec2(1.24, 0.063));
 	float fine = noise2(uv * 17.0);
-	float filter_detail = 1.0 - smoothstep(0.016, 0.11, length(fwidth(uv)));
+	float pixel_m = max(length(dFdx(uv)), length(dFdy(uv)));
+	float filter_detail = 1.0 - smoothstep(0.010, 0.041, pixel_m);
 	float chip = smoothstep(0.64, 0.84, fine * (0.73 + coarse * 0.46)) * filter_detail;
 	float mineral = noise2(uv * 47.0);
-	float pore = smoothstep(0.75, 0.91, mineral) * filter_detail;
+	float pore = smoothstep(0.75, 0.91, mineral) * (1.0-smoothstep(0.0035,0.015,pixel_m));
 	float panel = max(joint(uv.y, 2.85, 0.020), joint(uv.x + floor(uv.y / 2.85) * 1.14, 4.30, 0.015));
 	if (surface_flags.x > 0.5) {
 		panel = joint(uv.y, 3.5, 0.012) * 0.45;
 	}
-	float stain = smoothstep(0.59, 0.93, runoff * 0.66 + coarse * 0.46);
-	ALBEDO = COLOR.rgb * (1.07 + (coarse - 0.5) * 0.29 - stain * 0.30 - chip * 0.23 - panel * 0.28);
-	ALBEDO *= 1.0 - pore * 0.22;
+	float stain = smoothstep(0.59, 0.93, runoff * 0.66 + coarse * 0.46) * (1.0-smoothstep(0.24,0.92,pixel_m));
+	ALBEDO = COLOR.rgb * (1.07 + (coarse - 0.5) * 0.29 - stain * 0.30 - chip * 0.18 - panel * 0.28);
+	ALBEDO *= 1.0 - pore * 0.12;
 	ROUGHNESS = mix(0.92, 0.68, step(0.5, surface_flags.x)) - coarse * 0.13;
 	SPECULAR = 0.29;
 	EMISSION = COLOR.rgb * surface_flags.y * 1.7;
 	if (surface_flags.x > 0.87) {
 		vec2 p = position_world.xz;
 		float ripple = noise2(p * vec2(5.0, 39.0) + vec2(TIME * 0.18, TIME * 0.54));
+		ripple = mix(ripple,0.5,smoothstep(0.005,0.018,pixel_m));
 		float sheen = noise2(p * vec2(0.22, 0.41));
 		ALBEDO = COLOR.rgb * (0.68 + 0.23 * sheen + 0.11 * ripple);
 		EMISSION *= 0.75 + 0.24 * sheen + 0.06 * ripple;

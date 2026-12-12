@@ -8,14 +8,14 @@ static func apply_lighting(environment: Environment, key: DirectionalLight3D, fi
 	# Не «солнце», а свет из прорехи в своде: холодный, почти отвесный, приглушённый.
 	# Тёплый амбиент заменён на холодный серо-синий — в тон dark-зениту неба и туману материала.
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#525b64")
-	environment.ambient_light_energy = 0.18
+	environment.ambient_light_color = Color("#788791")
+	environment.ambient_light_energy = 0.38
 	if key:
 		# Отвесный свет (−72° по X): тени ложатся вниз по фасадам, как в шахте.
 		# Лёгкий азимут по Y, чтобы не смотрелось строго в зенит.
 		key.rotation_degrees = Vector3(-72.0, 24.0, 0.0)
-		key.light_energy = 0.72
-		key.light_color = Color("#b4c0cc")
+		key.light_energy = 1.09
+		key.light_color = Color("#d9dbd9")
 	if fill:
 		fill.hide()
 
@@ -39,7 +39,7 @@ static func apply_grade(environment: Environment, enabled: bool) -> void:
 static func apply_glow(environment: Environment, enabled: bool) -> void:
 	# Compatibility uses a reduced-resolution glow chain.
 	environment.glow_enabled = enabled
-	environment.glow_intensity = 0.24
+	environment.glow_intensity = 0.19
 	environment.glow_strength = 0.7
 	environment.glow_bloom = 0.0
 	environment.glow_hdr_threshold = 1.27
@@ -66,16 +66,16 @@ static func _grade(rgb: Vector3) -> Vector3:
 	var warm := smoothstep(0.025, 0.20, rgb.x - rgb.z)
 	var accent := smoothstep(0.10, 0.46, chroma)
 	# Keep the darkest visible steps and the pale skylight; recess the middle range.
-	var toe := 0.008 * (1.0 - smoothstep(0.0, 0.19, l))
-	var mids := 0.157 * sin(PI * l) * (1.0 - 0.35 * smoothstep(0.52, 0.93, l))
+	var toe := 0.012 * (1.0 - smoothstep(0.0, 0.19, l))
+	var mids := 0.067 * sin(PI * l) * (1.0 - 0.35 * smoothstep(0.52, 0.93, l))
 	var shaped := l + toe - mids - 0.036 * smoothstep(0.72, 1.0, l)
 	var shadow := smoothstep(0.055, 0.22, l) * (1.0 - smoothstep(0.42, 0.74, l))
 	var highlight := smoothstep(0.55, 0.92, l)
 	var neutral := 1.0 - 0.9 * accent
 	# Preserve safety paint and warm lamps; the large cool planes stay muted.
-	var chroma_gain := lerpf(0.67, 1.0, accent * lerpf(0.68, 1.0, warm)) * minf(1.0, shaped / maxf(0.03, l))
+	var chroma_gain := lerpf(0.71, 0.94, accent * lerpf(0.68, 1.0, warm)) * minf(1.0, shaped / maxf(0.03, l))
 	var c := Vector3.ONE * shaped + (rgb - Vector3.ONE * l) * chroma_gain
-	c += neutral * (Vector3(-0.026, 0.007, 0.020) * shadow + Vector3(0.017, 0.005, -0.013) * highlight)
+	c += neutral * (Vector3(-0.011, 0.004, 0.015) * shadow + Vector3(0.013, 0.008, -0.008) * highlight)
 	return c.clamp(Vector3.ZERO, Vector3.ONE)
 
 static func apply_shadows(key: DirectionalLight3D, distance: float) -> void:

@@ -302,6 +302,13 @@ static func add_facade_batch(parent: Node3D, entries: Array, shape_kind: int, or
 	var mat := material()
 	parent.add_child(_instance(entries, _box_mesh if shape_kind == 0 else _tube_mesh, mat, origin))
 
+## У коллизионного короба и облицовки может быть разный габарит.
+## Трансформ 0 всегда остаётся физическим. Оба способа упаковки MultiMesh проходят здесь.
+static func draw_transform(entry: Array) -> Transform3D:
+	if entry.size() > 4 and entry[4] is Transform3D:
+		return entry[4]
+	return entry[0]
+
 static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -313,7 +320,7 @@ static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3) 
 	var bounds := AABB()
 	for i in parts.size():
 		var p: Array = parts[i]
-		var xf: Transform3D = p[0]
+		var xf := draw_transform(p)
 		xf.origin -= origin
 		mm.set_instance_transform(i, xf)
 		mm.set_instance_color(i, p[1])

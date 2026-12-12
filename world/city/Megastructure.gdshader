@@ -17,15 +17,14 @@ uniform sampler2D nrm_deck : hint_normal, filter_linear_mipmap_anisotropic, repe
 // Метров на тайл и средняя яркость текстуры (линейная) для нормировки к цвету экземпляра.
 uniform vec4 tile_m = vec4(9.0, 7.2, 3.2, 4.0);
 uniform vec4 mean_lin = vec4(0.147, 0.085, 0.060, 0.155);
-uniform float normal_strength = 1.1;
+uniform float normal_strength = 0.88;
 uniform float floor_pitch = 3.6;
 uniform float abyss_y = -700.0;
 uniform float sky_y = 1500.0;
-uniform float fog_density = 0.00032;
-uniform vec3 fog_light : source_color = vec3(0.37, 0.38, 0.40);
-uniform vec3 fog_dark : source_color = vec3(0.150, 0.150, 0.160);
-uniform vec3 zenith : source_color = vec3(0.40, 0.42, 0.45);
-
+#include "res://world/city/CityAir.gdshaderinc"
+uniform float fog_density = 0.00073;
+uniform float horizon_end = 3400.0;
+uniform float distance_softness : hint_range(0.5, 2.0) = 1.0;
 // 7 — индикатор приёмки, 8 — видимая за затвором каретка.
 // Время синхронно для частей дока, индивидуальный сдвиг задаёт info.a.
 uniform float logistics_speed : hint_range(0.0, 3.0) = 1.0;
@@ -46,7 +45,9 @@ void vertex() {
 float aa_line(float coord, float pitch, float width) {
 	float d = abs(fract(coord / pitch + 0.5) - 0.5) * pitch;
 	float px = max(fwidth(coord), 0.0005);
-	return (1.0 - smoothstep(width, width + px, d)) * (1.0 - smoothstep(width, width * 8.0, px));
+	float half_px = 0.5 * px;
+	float coverage = clamp((width+half_px-d)/px,0.0,1.0) - clamp((half_px-width-d)/px,0.0,1.0);
+	return coverage * (1.0-smoothstep(0.18,0.55,px/pitch));
 }
 
 float hash2(vec2 p) {
@@ -89,13 +90,21 @@ void fragment() {
 	}
 	float macro = texture(aggregate, uv * 0.006 + info.a).r;
 	float blend_uv = set == 3 ? 0.0 : smoothstep(0.35, 0.65, macro);
-	vec3 alb = mix(a1, a2, blend_uv) / mean;
+	// В Compatibility выборка альбедо и средняя яркость должны быть в одном пространстве.
+	float norm_mean = OUTPUT_IS_SRGB ? 1.055*pow(max(mean,0.0032),1.0/2.4)-0.055 : mean;
+	vec3 alb = mix(a1, a2, blend_uv) / max(norm_mean,0.001);
+	if (set == 2) {
+		alb = mix(alb,vec3(dot(alb,vec3(0.2126,0.7152,0.0722)))*vec3(0.95,1.01,1.04),0.72);
+	}
 	// Обратный поворот второй пары касательных перед смешиванием.
 	n1 = mix(n1, vec3(1.0 - n2.y, n2.x, n2.z), blend_uv);
 	// Фото-текстура даёт только мягкую фактуру: контраст сжат, вдали (мелкий тексель) гаснет совсем —
 	// иначе мелкие пятна/«соль-перец» превращаются в грязь и муар.
 	float texel = length(max(abs(dx), abs(dy)));
-	float tex_fade = 1.0 - smoothstep(0.05, 0.3, texel);
+	float pixel_m = max(length(dFdx(uv)), length(dFdy(uv))) * distance_softness;
+	float tex_fade = 1.0 - smoothstep(0.019, 0.16, texel*distance_softness);
+	float normal_fade = 1.0 - smoothstep(0.004, 0.051, texel*distance_softness);
+	// Материал с низкими значениями шероховатости получает более широкий блик вдали.
 	alb = vec3(1.0) + (clamp(alb, vec3(0.35), vec3(2.0)) - vec3(1.0)) * (facade_contrast * tex_fade);
 
 	float big = texture(aggregate, uv * 0.011 + info.a).r;
@@ -103,9 +112,9 @@ void fragment() {
 	float seep = top ? 0.0 : smoothstep(0.6, 0.92, streak + big * 0.15);
 	float tone = 1.0 + (big - 0.5) * 0.4 - seep * 0.35;
 	if (top) {
-		tone *= 0.75 - smoothstep(0.45, 0.8, big) * 0.2;
+		tone *= 0.88 - smoothstep(0.45, 0.8, big) * 0.14;
 	}
-	float detail = 1.0 - smoothstep(0.2, 2.5, length(fwidth(uv)));
+	float detail = 1.0 - smoothstep(0.10, 1.35, pixel_m);
 	if (set == 3 && top) {
 		// Листы настила, швы, парные крепления. Тон и шаг заданы в метрах.
 		vec2 pitch = vec2(2.4, 4.8);
@@ -115,14 +124,14 @@ void fragment() {
 		float footprint = length(fwidth(uv));
 		float bolt = 1.0 - smoothstep(0.022,0.032+footprint,length(local_uv-vec2(0.085)));
 		float wear = smoothstep(0.28,0.68,big);
-		tone *= 0.92 + 0.10*hash2(cell_id) - detail*(0.34*seams + 0.41*bolt*(1.0-smoothstep(0.015,0.09,footprint)));
+		tone *= 0.92 + 0.05+0.10*(hash2(cell_id)-0.5)*detail - detail*(0.34*seams + 0.28*bolt*(1.0-smoothstep(0.008,0.049,footprint)));
 		col = mix(col, col*vec3(0.82,0.88,0.94),wear*0.55);
 	}
 	if (!top && !bottom && set == 0) {
 		// Опалубочный бетон: крупные панели заливки, горизонтальные швы подъёма,
 		// следы досок, вертикальные стыки щитов. Всё — только тон, без доп. сэмплов.
 		vec2 panel = floor(vec2(uv.x / 9.6, uv.y / 11.5));
-		tone += (hash2(panel + info.a * 7.0) - 0.5) * 0.12;
+		tone += (hash2(panel + info.a * 7.0) - 0.5) * 0.12 * (1.0-smoothstep(1.1,4.2,pixel_m));
 		// Швы заливки (подъём опалубки) — горизонтали каждые ~3.8 м, крупные и тёмные.
 		float lift = aa_line(uv.y, 3.8, 0.05);
 		// Следы досок опалубки — частые тонкие горизонтали, со случайным сдвигом панели; гаснут вдали.
@@ -130,7 +139,7 @@ void fragment() {
 		// Вертикальные стыки щитов, со сдвигом через ряд.
 		float joints = aa_line(uv.x + mod(panel.y, 2.0) * 4.8, 9.6, 0.05);
 		tone -= (lift * 0.16 + joints * 0.12) * detail;
-		tone -= boards * 0.07 * detail;
+		tone -= boards * 0.055 * (1.0-smoothstep(0.032,0.127,pixel_m));
 		// Копоть и слоистость по высоте: низ грязнее, верх чище.
 		tone -= (1.0 - smoothstep(-200.0, 700.0, wp.y)) * 0.09 * (0.5 + 0.5 * big);
 	}
@@ -138,33 +147,35 @@ void fragment() {
 		// Технические пояса вместо «жилых секций»: редкие горизонтальные полосы, в них —
 		// узкие тёмные щели. Нет сетки ленточных окон; горящих единицы, холодные/угольные.
 		float band_sel = texture(aggregate, vec2(uv.x * 0.004, uv.y * 0.02) + info.a * 3.1).b;
-		float belt = step(0.78, band_sel);
-		if (belt > 0.5) {
+		float belt = smoothstep(0.735, 0.825, band_sel);
+		if (belt > 0.001) {
 			float pitch_x = 3.0;
 			vec2 cv = vec2(uv.x / pitch_x, uv.y / floor_pitch);
 			vec2 cell = floor(cv);
 			vec2 f = fract(cv);
 			// Щель есть не в каждой ячейке — доля задаётся info.g; узкая вертикальная прорезь.
 			float present = step(1.0 - clamp(info.g, 0.0, 0.6), hash2(cell + info.a * 5.0));
-			float slit = step(0.42, f.x) * step(f.x, 0.56) * step(0.22, f.y) * step(f.y, 0.80) * present;
+			vec2 aa = clamp(vec2(pixel_m) / vec2(pitch_x, floor_pitch) * 0.60,vec2(0.001),vec2(0.23));
+			vec2 aperture = vec2(1.0)-smoothstep(vec2(0.07,0.29)-aa,vec2(0.07,0.29)+aa,abs(f-vec2(0.49,0.51)));
+			float slit = aperture.x*aperture.y*present;
 			// Горящих единицы: малая доля щелей, холодный или угольный свет (не тёплая лампа).
 			float h17 = hash2(cell + 17.0);
 			float lit = slit * step(1.0 - clamp(info.b, 0.0, 0.22), h17);
 			// Вдали щель меньше пикселя — не мерцает: усредняется в слабое затемнение пояса.
-			float far_w = smoothstep(0.35, 1.4, length(fwidth(uv)));
-			tone -= mix(slit, 0.08, far_w) * 0.55;
+			float far_w = smoothstep(0.17, 0.70, pixel_m);
+			tone -= mix(slit, 0.08*info.g, far_w) * 0.55 * belt;
 			vec3 cold = mix(vec3(0.32, 0.39, 0.47), vec3(0.22, 0.15, 0.11), step(0.6, hash2(cell + 3.0)));
-			EMISSION += cold * mix(lit, 0.0, far_w) * 0.9;
+			EMISSION += cold * mix(lit, 0.0, far_w) * 0.9 * belt;
 		}
 	}
 	if (set == 2) {
 		float rust = smoothstep(0.55, 0.85, streak + macro * 0.2);
-		col = mix(col, col * vec3(1.3, 0.92, 0.72), rust * 0.5);
+		col = mix(col, col * vec3(1.3, 0.92, 0.72), rust * 0.12);
 	}
 	if (set == 0 && !top) {
 		// Ржавые подтёки на бетоне: узкие тёплые потёки по сильным стрикам (без доп. сэмплов).
 		float crust = smoothstep(0.72, 0.95, streak + big * 0.10);
-		col = mix(col, col * vec3(1.14, 0.84, 0.64), crust * 0.35);
+		col = mix(col, col * vec3(1.14, 0.84, 0.64), crust * 0.10);
 	}
 	float h = clamp((wp.y - abyss_y) / (sky_y - abyss_y), 0.0, 1.0);
 	float sky = mix(0.3, 1.0, pow(h, 0.9));
@@ -175,7 +186,9 @@ void fragment() {
 	}
 	ALBEDO = col * alb * max(tone, 0.15) * sky;
 	vec3 nt = n1 * 2.0 - 1.0;
-	float ns = normal_strength * (set == 0 ? 0.46 : 0.61) * tex_fade;
+	// В сжатых картах канал B может отсутствовать. Восстанавливаем Z из RG.
+	nt.z = sqrt(max(0.0625, 1.0-dot(nt.xy,nt.xy)));
+	float ns = normal_strength * (set == 0 ? 0.40 : 0.54) * normal_fade;
 	vec3 n_ws = normalize(T * nt.x * ns + B * nt.y * ns + wn * max(nt.z, 0.2));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_ws, 0.0)).xyz);
 	ROUGHNESS = set == 2 ? 0.65 : 0.92;
@@ -193,10 +206,10 @@ void fragment() {
 			float pos = -0.76 + 0.76*smoothstep(0.10,0.23,cycle) + 0.76*smoothstep(0.32,0.45,cycle);
 			float window = 1.0-smoothstep(0.0,0.012,abs(u)-open_time*0.5+0.013);
 			float cart = (1.0-smoothstep(0.18,0.19,abs(u-pos)))*step(abs(v),0.4);
-			float ridge = smoothstep(0.68,0.9,fract((u-pos)*24.0));
-			float lock = step(abs(v+0.26),0.036)*step(abs(u-pos),0.12);
+			float ridge = mix(smoothstep(0.68,0.9,fract((u-pos)*24.0)),0.21,smoothstep(0.08,0.45,pixel_m));
+			float lock = (1.0-smoothstep(0.024,0.045,abs(v+0.26)))*(1.0-smoothstep(0.10,0.14,abs(u-pos)))*(1.0-smoothstep(0.04,0.17,pixel_m));
 			ALBEDO = mix(vec3(0.065,0.078,0.084),vec3(0.015)+col*cart*(0.55+0.17*ridge),window);
-			EMISSION = window*cart*(vec3(0.07,0.055,0.04) + lock*vec3(1.6,0.92,0.35));
+			EMISSION = window*cart*(vec3(0.07,0.055,0.04) + lock*vec3(1.08,0.94,0.72));
 			METALLIC = 0.46;
 			ROUGHNESS = 0.65;
 		}
@@ -213,8 +226,10 @@ void fragment() {
 	} else {
 		// Отражённый свет: теневые стороны и низы консолей не уходят в чистый чёрный.
 		// Не зависит от затемнения по высоте (sky) — иначе на нижних гранях он ~0.
-		float bounce = bottom ? 1.5 : 1.0;
-		EMISSION += max(col * alb, vec3(k == 2 ? 0.095 : 0.27)) * fog_light * ambient_return * bounce * mix(0.7, 1.0, h);
+		// Нижние поверхности получают рассеянный свет, площадки открыты к своду.
+		float bounce = bottom ? 1.12 : (top ? 1.18 : 1.0);
+		vec3 reflected_air = mix(vec3(dot(fog_light, vec3(0.2126,0.7152,0.0722))), fog_light, 0.58);
+		EMISSION += max(col * alb, vec3(k == 2 ? 0.066 : 0.13)) * reflected_air * ambient_return * bounce * mix(0.65, 1.28, h);
 		// Дно трущоб: тлеющий тёплый подсвет от костров и окон — тени не уходят в чистый чёрный.
 		float slum = 1.0 - smoothstep(-700.0, -640.0, wp.y);
 		EMISSION += max(col * alb, vec3(0.3)) * vec3(0.30, 0.19, 0.11) * slum;
@@ -226,14 +241,18 @@ void fragment() {
 	float deep = 1.0 - smoothstep(-500.0, 450.0, wp.y);
 	// Вверх тоже дымка: колоссы и высотки растворяются в светлом зените, «потолка» нет.
 	float high = smoothstep(1100.0, 1700.0, wp.y);
-	float density = fog_density * (1.0 + 2.5 * clamp(-dir_y * 2.0, 0.0, 1.0) + 1.5 * deep + 0.8 * high);
-	float fog_amount = 1.0 - exp(-dist * density);
-	float down = 1.0 - smoothstep(-0.75, 0.04, dir_y);
-	vec3 haze = mix(fog_light, vec3(0.55, 0.47, 0.38), 0.35);
-	vec3 fog_col = mix(mix(haze, vec3(0.20, 0.27, 0.36), smoothstep(0.02, 0.75, max(dir_y, 0.0))), fog_dark, down);
-	fog_col = mix(fog_col, fog_col * (0.55 + col * 1.0), 0.5 * (1.0 - down));
-	ALBEDO *= 1.0 - fog_amount;
-	float lamp_k = (k == 5 || k == 7) ? 0.55 : 1.0;
-	EMISSION = EMISSION * (1.0 - fog_amount * lamp_k) + fog_col * fog_amount;
+	float density = fog_density * (1.0 + 1.85 * smoothstep(0.0,0.62,-dir_y) + 1.2 * deep + 0.55 * high);
+	float range_end = max(1.0,horizon_end);
+	float remaining = exp(-max(dist-8.0,0.0)*density);
+	float edge_fade = smoothstep(0.73*range_end,range_end,dist);
+	float transmission = remaining*(1.0-edge_fade);
+	vec3 fog_col = city_air(dir_y);
+	float signal = (k == 5 || k == 7 || k == 9) ? 1.0 : 0.0;
+	float glow_t = mix(transmission, pow(remaining,0.76)*(1.0-edge_fade),signal);
+	ROUGHNESS = mix(max(ROUGHNESS,0.71),ROUGHNESS,normal_fade);
+	SPECULAR = 0.39 * transmission;
+	METALLIC *= transmission;
+	ALBEDO *= transmission;
+	EMISSION = EMISSION * glow_t + fog_col * (1.0-transmission);
 	if (isnan(ALBEDO.r) || isnan(EMISSION.r) || isnan(NORMAL.x)) { ALBEDO = vec3(0.0); EMISSION = vec3(1.0, 0.0, 1.0); NORMAL = vec3(0.0, 0.0, 1.0); }
 }

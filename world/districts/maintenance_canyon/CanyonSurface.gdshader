@@ -37,14 +37,15 @@ void fragment() {
 	float coarse = noise2(uv * vec2(0.41, 0.30));
 	float runoff = noise2(uv * vec2(1.24, 0.063));
 	float fine = noise2(uv * 17.0);
-	float filter_detail = 1.0 - smoothstep(0.016, 0.11, length(fwidth(uv)));
+	float pixel_m = max(length(dFdx(uv)), length(dFdy(uv)));
+	float filter_detail = 1.0 - smoothstep(0.010, 0.041, pixel_m);
 	float chip = smoothstep(0.70, 0.87, fine * (0.67 + coarse * 0.44)) * filter_detail;
 	float panel = max(joint(uv.y, 2.85, 0.020), joint(uv.x + floor(uv.y / 2.85) * 1.14, 4.30, 0.015));
 	if (surface_flags.x > 0.5) {
 		panel = joint(uv.y, 3.5, 0.016) * 0.45;
 	}
-	float stain = smoothstep(0.59, 0.93, runoff * 0.66 + coarse * 0.46);
-	ALBEDO = COLOR.rgb * (1.07 + (coarse - 0.5) * 0.29 - stain * 0.30 - chip * 0.23 - panel * 0.28);
+	float stain = smoothstep(0.59, 0.93, runoff * 0.66 + coarse * 0.46) * (1.0-smoothstep(0.24,0.92,pixel_m));
+	ALBEDO = COLOR.rgb * (1.07 + (coarse - 0.5) * 0.29 - stain * 0.30 - chip * 0.18 - panel * 0.28);
 	ROUGHNESS = 0.91;
 	EMISSION = COLOR.rgb * surface_flags.y;
 }

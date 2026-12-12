@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley;
 
+#include "res://world/city/CityAir.gdshaderinc"
+
 uniform sampler2D aggregate : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 base_tint : source_color = vec4(0.42, 0.43, 0.44, 1.0);
 uniform float surface_type = 0.0; // 0 wall, 1 deck, 2 metal, 3 stone trim, 4 worn paint
@@ -43,7 +45,9 @@ void fragment() {
 	}
 
 	float pits = smoothstep(0.36, 0.86, fine.b);
-	float rough_grain = (fine.g - 0.5) * 0.15 + (pits - 0.5) * 0.07;
+	float pixel_m = max(length(dFdx(uv)), length(dFdy(uv)));
+	float fine_fade = 1.0 - smoothstep(0.008, 0.075, pixel_m);
+	float rough_grain = ((fine.g - 0.5) * 0.10 + (pits - 0.5) * 0.045) * fine_fade;
 	float grime = (patch.r - 0.5) * 0.42 + (patch.g - 0.5) * 0.19;
 	vec3 tone = base_tint.rgb * (1.0 + grime + rough_grain - joints * 0.34 - seep * wall * 0.48);
 	if (surface_type > 0.5 && surface_type < 1.5) {
@@ -52,21 +56,31 @@ void fragment() {
 	}
 	if (surface_type > 1.5 && surface_type < 2.5) {
 		float rust = smoothstep(0.49, 0.76, streak + fine.r * 0.12);
-		tone = mix(tone, tone * vec3(1.68, 0.87, 0.48), rust * 0.77);
+		tone = mix(tone, tone * vec3(1.25, 0.95, 0.82), rust * 0.34);
 		METALLIC = 0.35;
 	}
 	if (surface_type > 3.5) {
 		tone *= mix(0.38, 1.02, smoothstep(0.22, 0.52, fine.g));
 	}
 
-	float height = (fine.g * 0.28 + patch.g * 0.27 - joints * 0.45) * relief;
+	float height = (fine.g * 0.16 + patch.g * 0.27 - joints * 0.34) * relief;
 	vec3 dx = dFdx(VERTEX);
 	vec3 dy = dFdy(VERTEX);
 	vec3 sx = cross(dy, NORMAL);
 	vec3 sy = cross(NORMAL, dx);
 	float det = dot(dx, sx);
-	vec3 slope = sign(det) * (dFdx(height) * sx + dFdy(height) * sy);
+	vec3 slope = (1.0-smoothstep(0.016,0.14,pixel_m)) * sign(det) * (dFdx(height) * sx + dFdy(height) * sy);
 	NORMAL = normalize(max(abs(det), 0.00000001) * NORMAL - slope);
 	ALBEDO = max(tone, vec3(0.005));
 	ROUGHNESS = clamp(0.79 + fine.g * 0.14 - patch.r * 0.15, 0.47, 0.94);
+
+	// Силуэты за основным городом видны дальше обычных чанков.
+	vec3 air_ray = world_point - CAMERA_POSITION_WORLD;
+	float air_dist = length(air_ray);
+	float air_y = air_ray.y / max(air_dist,0.001);
+	float air_k = 0.00023 * (1.0 + 1.35*smoothstep(0.0,0.60,-air_y));
+	float air_t = exp(-max(air_dist-12.0,0.0)*air_k)*(1.0-smoothstep(4550.0,5980.0,air_dist));
+	ALBEDO *= air_t;
+	EMISSION = EMISSION*air_t + city_air(air_y)*(1.0-air_t);
+	SPECULAR = 0.4*air_t;
 }

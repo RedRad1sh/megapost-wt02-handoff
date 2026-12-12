@@ -106,6 +106,7 @@ static func build_landmarks(parent: Node3D) -> Node3D:
 	var Tower = load("res://world/city/CityTower.gd")
 	var mat: ShaderMaterial = Parts.material().duplicate()
 	mat.set_shader_parameter("fog_density", LANDMARK_FOG)
+	mat.set_shader_parameter("horizon_end", 6000.0)
 	for key in SITES:
 		var parts := Parts.new()
 		var l := plan(key)

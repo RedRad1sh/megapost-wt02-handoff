@@ -430,6 +430,7 @@ func _apply_atmosphere() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
+	env.tonemap_white = 6.0
 	env.set_meta(&"base_exposure", 1.0)
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	# Амбиент берётся из CityLook.apply_lighting (AMBIENT_SOURCE_COLOR), не из купола:
@@ -438,6 +439,7 @@ func _apply_atmosphere() -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# Туман считает материал мегаструктуры (светлая даль, чёрный низ); туман окружения выключен.
 	env.fog_enabled = false
+	env.volumetric_fog_enabled = false
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = Color("#262b31")
 	env.fog_light_energy = 1.0
@@ -451,8 +453,9 @@ func _apply_atmosphere() -> void:
 	CityLook.apply_lighting(env, directional_light, fill)
 	var cam := player.get_node_or_null("Head/Camera3D") as Camera3D if player else null
 	if cam:
-		## При FOG_DENSITY = 0.0011 за 6 км остаётся около 0.14% экспоненциальной видимости.
-		## Этого хватает для гигаструктур высотой до ~4.3 км и дальних силуэтов без лишнего хвоста до 12 км.
+		# В Compatibility сохраняем точность глубины на средних планах.
+		# Значение с большим отступом, выбранное автором камеры, не уменьшаем.
+		cam.near = maxf(cam.near, 0.12)
 		cam.far = 6000.0
 		CityLook.apply_courier_fill(cam.get_node_or_null("SpotLight3D") as SpotLight3D)
 
@@ -467,9 +470,14 @@ func apply_graphics_options(options: Dictionary) -> void:
 	low_graphics = options.low_geometry
 	high_gpu_mode = not low_graphics
 	_draw_distance = options.draw_distance
+	# Материал отвечает за туман. На короткой дальности край подгрузки отступает в дымку.
+	var radius := C.MASS_FAR_LOW if low_graphics else C.MASS_FAR_ENTER
+	if _draw_distance>=0: radius = [1500.0,C.MASS_FAR_LOW,C.MASS_FAR_ENTER][_draw_distance]
+	var city_material := preload("res://world/city/CityParts.gd").material()
+	city_material.set_shader_parameter("horizon_end",radius)
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
-		env.ssao_enabled = not low_graphics
+		env.ssao_enabled = not low_graphics and RenderingServer.get_current_rendering_method() == "forward_plus"
 		CityLook.apply_grade(env, options.color_grade)
 		CityLook.apply_glow(env, options.glow)
 	if directional_light:

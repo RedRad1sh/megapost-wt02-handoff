@@ -53,6 +53,11 @@ static func ground(parts: Parts, solids: Array, key: Vector2i, near: bool) -> vo
 			var s := size_lo + (size_hi - size_lo) * r3(key.x, key.y, i * 3 + 2)
 			var aspect := 0.7 if city_w >= slum_w and city_w >= ghetto_w else lerpf(0.55, 0.95, r3(key.x, key.y, i * 3 + 777))
 			parts.box(Vector3(p.x, FLOOR_Y + 2.5, p.y), Vector3(s, 5.0, s * aspect), roof_tint, Parts.DARK)
+			# Кромки частично наложенных покрытий различаются по высоте, низ утоплен.
+			var rise := 0.035*(i+1)
+			var extent := Vector3(s,5.0+rise*1.5,s*aspect)
+			var mid := Vector3(p.x,FLOOR_Y+2.5+rise*0.25,p.y)
+			(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(extent),mid))
 		return
 
 

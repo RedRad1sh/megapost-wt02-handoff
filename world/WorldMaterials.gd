@@ -215,7 +215,12 @@ void fragment() {
 	METALLIC = (use_stochastic > 0.5 ? stochastic_sample(metal_tex, buv, base_dx, base_dy, stochastic_cell, false).r : textureGrad(metal_tex, buv, base_dx, base_dy).r) * metallic_strength;
 	ALBEDO = mix(a, b, m) * base_color.rgb * COLOR.rgb;
 	NORMAL_MAP = mix(n1, n2, m);
-	NORMAL_MAP_DEPTH = normal_depth;
+	// При свёртке карты рельефа световой блик также должен становиться шире.
+	float footprint = max(length(base_dx), length(base_dy));
+	float micro = 1.0-smoothstep(0.003,0.040,footprint);
+	NORMAL_MAP_DEPTH = min(normal_depth,1.2)*micro;
+	ROUGHNESS = mix(max(ROUGHNESS,0.70),max(ROUGHNESS,0.24),micro);
+	SPECULAR = mix(0.26,0.42,micro);
 }
 """ % rm
 	return s

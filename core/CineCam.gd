@@ -14,18 +14,18 @@ const PATH_FILE := "user://cine_path.json"
 
 const PRESETS := [
 	{"name": "ВЫКЛ"},
-	{"name": "ПЫЛЬ", "shadows_tint": Vector3(0.95, 0.97, 1.04), "highlights_tint": Vector3(1.1, 1.0, 0.84), "saturation": 0.72,
+	{"name": "ПЫЛЬ", "shadows_tint": Vector3(0.95, 0.97, 1.04), "highlights_tint": Vector3(1.05, 1.02, 0.95), "saturation": 0.72,
 		"contrast": 1.06, "exposure": 1.02, "bloom": 0.45, "bloom_threshold": 0.55, "streak": 0.0, "vignette": 0.5,
-		"grain": 0.06, "aberration": 0.0015, "letterbox": 0.0, "haze": 0.25, "haze_color": Vector3(0.8, 0.74, 0.64)},
+		"grain": 0.0, "aberration": 0.0, "letterbox": 0.0, "haze": 0.25, "haze_color": Vector3(0.75, 0.77, 0.76)},
 	{"name": "ХОЛОД", "shadows_tint": Vector3(0.84, 0.97, 1.12), "highlights_tint": Vector3(1.0, 1.02, 1.04), "saturation": 0.6,
-		"contrast": 1.16, "exposure": 0.95, "bloom": 0.3, "bloom_threshold": 0.6, "streak": 0.0, "vignette": 0.55,
-		"grain": 0.04, "aberration": 0.002, "letterbox": 0.0, "haze": 0.12, "haze_color": Vector3(0.62, 0.72, 0.8)},
-	{"name": "КИНО", "shadows_tint": Vector3(0.88, 1.0, 1.08), "highlights_tint": Vector3(1.12, 1.0, 0.86), "saturation": 0.82,
-		"contrast": 1.12, "exposure": 1.0, "bloom": 0.5, "bloom_threshold": 0.5, "streak": 0.6, "vignette": 0.6,
-		"grain": 0.05, "aberration": 0.003, "letterbox": 0.12, "haze": 0.15, "haze_color": Vector3(0.78, 0.74, 0.68)},
+		"contrast": 1.08, "exposure": 1.01, "bloom": 0.3, "bloom_threshold": 0.6, "streak": 0.0, "vignette": 0.34,
+		"grain": 0.0, "aberration": 0.0, "letterbox": 0.0, "haze": 0.12, "haze_color": Vector3(0.62, 0.72, 0.8)},
+	{"name": "КИНО", "shadows_tint": Vector3(0.88, 1.0, 1.08), "highlights_tint": Vector3(1.06, 1.025, 0.955), "saturation": 0.82,
+		"contrast": 1.12, "exposure": 1.0, "bloom": 0.5, "bloom_threshold": 0.5, "streak": 0.22, "vignette": 0.6,
+		"grain": 0.0, "aberration": 0.0, "letterbox": 0.12, "haze": 0.15, "haze_color": Vector3(0.70, 0.74, 0.78)},
 	{"name": "НУАР", "shadows_tint": Vector3(1.0, 1.0, 1.0), "highlights_tint": Vector3(1.04, 1.0, 0.94), "saturation": 0.05,
 		"contrast": 1.3, "exposure": 1.05, "bloom": 0.55, "bloom_threshold": 0.55, "streak": 0.0, "vignette": 0.75,
-		"grain": 0.09, "aberration": 0.0, "letterbox": 0.0, "haze": 0.2, "haze_color": Vector3(0.8, 0.8, 0.8)},
+		"grain": 0.0, "aberration": 0.0, "letterbox": 0.0, "haze": 0.2, "haze_color": Vector3(0.8, 0.8, 0.8)},
 ]
 
 var active := false

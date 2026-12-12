@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled;
 
+#include "res://world/city/CityAir.gdshaderinc"
+
 uniform vec3 clearance_center = vec3(0.0);
 uniform float clearance_radius = 0.0;
 
@@ -46,7 +48,18 @@ void fragment() {
 	ROUGHNESS = 0.92;
 	if (treatment.r > 0.0) {
 		float phase = TIME * 0.095 + treatment.b;
-		float train = 1.0 - smoothstep(0.035, 0.14, abs(fract(world_position.x / 360.0 - phase) - 0.5));
+		float x = world_position.x/360.0-phase;
+		float train = 1.0 - smoothstep(0.035, 0.14, abs(fract(x) - 0.5));
+		train = mix(train,0.175,smoothstep(0.025,0.16,fwidth(x)));
 		EMISSION = COLOR.rgb * treatment.r * mix(1.0, 0.25 + train * 1.60, treatment.g);
 	}
+
+	// Силуэты за основным городом видны дальше обычных чанков.
+	vec3 air_ray = world_position - CAMERA_POSITION_WORLD;
+	float air_dist = length(air_ray);
+	float air_y = air_ray.y / max(air_dist,0.001);
+	float air_k = 0.00023 * (1.0 + 1.35*smoothstep(0.0,0.60,-air_y));
+	float air_t = exp(-max(air_dist-12.0,0.0)*air_k)*(1.0-smoothstep(4550.0,5980.0,air_dist));
+	ALBEDO *= air_t;
+	EMISSION = EMISSION*air_t + city_air(air_y)*(1.0-air_t);
 }

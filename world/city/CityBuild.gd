@@ -166,7 +166,11 @@ static func ceiling(parts: Parts, key: Vector2i, near: bool) -> void:
 
 ## Высотная связь: балка с рёбрами снизу, пучок труб под ней, башмаки у стен.
 static func _high_links(parts: Parts, key: Vector2i, tint: Color) -> void:
-	for lk in P.high_links(key):
+	var spans:=P.high_links(key)
+	# Соседние балки одной опоры утапливаются в фасад на разную глубину.
+	for index in spans.size():
+		var lk: Dictionary = spans[index]
+		var inset := 0.64 * float(index)
 		var axis := Vector3(1, 0, 0) if int(lk.axis) == 0 else Vector3(0, 0, 1)
 		var side := Vector3(0, 0, 1) if int(lk.axis) == 0 else Vector3(1, 0, 0)
 		var a: float = lk.from
@@ -177,8 +181,14 @@ static func _high_links(parts: Parts, key: Vector2i, tint: Color) -> void:
 		var lat := side * float(lk.lat)
 		var length := absf(b - a) + 4.0
 		parts.box(axis * (a + b) * 0.5 + lat + Vector3.UP * y, axis * length + side * w + Vector3.UP * d, tint.darkened(0.08), Parts.CONCRETE, 0.0, 0.0, 0.3)
+		if index>0:
+			var span_skin := axis*(length+inset)+side*w+Vector3.UP*d
+			(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(span_skin),axis*(a+b)*0.5+lat+Vector3.UP*y))
 		for e in [a, b]:
 			parts.box(axis * e + lat + Vector3.UP * (y - d * 0.15), axis * 18.0 + side * (w * 1.5) + Vector3.UP * (d * 1.4), tint.darkened(0.25), Parts.CONCRETE)
+			if index>0:
+				var collar := axis*(18.0+inset)+side*(w*1.5)+Vector3.UP*(d*1.4)
+				(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(collar),axis*e+lat+Vector3.UP*(y-d*0.15)))
 		var n := floori(length / 40.0)
 		for i in range(1, n):
 			var p := axis * lerpf(a, b, float(i) / float(n)) + lat + Vector3.UP * (y - d * 0.5 - 2.0)
@@ -202,13 +212,13 @@ static func _beacons(parts: Parts, key: Vector2i, l: Dictionary) -> void:
 				if P.r(key.x, key.y, int(yy) + P.SIDES.find(s), 411) < 0.4:
 					continue
 				var span := rect.size.y if s.x != 0 else rect.size.x
-				var face := P._edge(rect, s) + float(s.x + s.y) * 0.4
+				var face := P._edge(rect, s) + float(s.x + s.y) * 0.51
 				var c := Vector3(face, yy, rect.get_center().y) if s.x != 0 else Vector3(rect.get_center().x, yy, face)
 				var n := 3 + P.h(key.x, key.y, int(yy), 412) % 4
 				for i in n:
 					var u := (float(i) + 0.5) / float(n) - 0.5
 					var p := c + (Vector3(0, 0, span * 0.8 * u) if s.x != 0 else Vector3(span * 0.8 * u, 0, 0))
-					parts.box(p, Vector3(0.6, 3.0, 5.0) if s.x != 0 else Vector3(5.0, 3.0, 0.6), col, Parts.LAMP)
+					parts.box(p, Vector3(0.6, 3.0, 4.81) if s.x != 0 else Vector3(4.81, 3.0, 0.6), col, Parts.LAMP)
 		yy += 90.0
 
 
@@ -287,6 +297,9 @@ static func _trunk(parts: Parts, tr: Dictionary, near: bool) -> void:
 		for p in [a, b]:
 			var inward := (b - a).normalized() * (0.9 if p == a else -0.9)
 			parts.box(p + inward, Vector3(3.0, rad * 2.8, rad * 2.8) if int(tr.axis) == 0 else Vector3(rad * 2.8, rad * 2.8, 3.0), METAL.darkened(0.2), Parts.METAL)
+			# Межосевое расстояние соседних башмаков 2.6 R, оставляем шов между ними.
+			var casing := axis*3.0 + side*(rad*2.52) + Vector3.UP*(rad*2.8)
+			(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(casing),p+inward))
 	if near:
 		var mid := axis * (float(tr.from) + float(tr.to)) * 0.5 + side * float(tr.lateral) + Vector3(0, y - rad - 0.6, 0)
 		parts.box(mid, Vector3(1.2, 0.4, 1.2), Tower.LAMP, Parts.LAMP)
@@ -407,6 +420,9 @@ static func _tower_detail(parts: Parts, key: Vector2i, l: Dictionary) -> void:
 		# Пояс-карниз на уступе: тяжёлая плита по периметру.
 		if hi < float(l.top) - 1.0:
 			parts.box(Vector3(rect.get_center().x, hi + 1.0, rect.get_center().y), Vector3(rect.size.x + 3.0, 2.0, rect.size.y + 3.0), tint.darkened(0.2), Parts.CONCRETE)
+			# Нижняя грань карниза заходит за стык соседних секций.
+			var soffit := Vector3(rect.size.x+3.0,2.24,rect.size.y+3.0)
+			(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(soffit),Vector3(rect.get_center().x,hi+0.88,rect.get_center().y)))
 	# Кронштейны под галереями.
 	for t in P.deck_tiers(key):
 		var d := P.deck(key, t)
@@ -660,6 +676,7 @@ static func _interior_mouth(parts: Parts, solids: Array, info: Dictionary, tint:
 	# Пол туннеля вровень с галереей (верх плиты = y), продлён на метр наружу под стык.
 	var floor_box := AABB(Vector3(door.position.x, y - SLAB, door.position.z), Vector3(door.size.x, SLAB, door.size.z))
 	parts.box(floor_box.get_center(), floor_box.size, DECK_TINT, Parts.DECK)
+	(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(floor_box.size),floor_box.get_center()+Vector3.UP*0.016))
 	solids.append([floor_box.size, Transform3D(Basis.IDENTITY, floor_box.get_center())])
 	var s: Vector2i = info.side
 	var n := Vector3(s.x, 0, s.y)
@@ -668,14 +685,17 @@ static func _interior_mouth(parts: Parts, solids: Array, info: Dictionary, tint:
 	var half_w := Interiors.DOOR_W * 0.5
 	# Перемычка-архитрав: массивная балка над проёмом, выступает из фасада.
 	parts.box(wall_pt + Vector3.UP * (Interiors.DOOR_H + 1.2) + n * 0.6, across * (Interiors.DOOR_W + 4.0) + Vector3.UP * 2.4 + n.abs() * 2.4, tint.darkened(0.2), Parts.CONCRETE)
+	(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(across*(Interiors.DOOR_W+4.0)+Vector3.UP*2.27+n.abs()*2.4),wall_pt+Vector3.UP*(Interiors.DOOR_H+1.265)+n*0.6))
 	# Откосы-пилоны по бокам.
 	for sg in [-1.0, 1.0]:
 		parts.box(wall_pt + across * sg * (half_w + 0.8) + Vector3.UP * (Interiors.DOOR_H * 0.5) + n * 0.4, across * 1.6 + Vector3.UP * Interiors.DOOR_H + n.abs() * 1.6, tint.darkened(0.28), Parts.CONCRETE)
+		(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(across*1.44+Vector3.UP*(Interiors.DOOR_H+0.32)+n.abs()*1.6),wall_pt+across*sg*(half_w+0.8)+Vector3.UP*(Interiors.DOOR_H*0.5)+n*0.4))
 	# Тусклая лампа над проёмом и полоса-маркер на полу туннеля.
 	parts.box(wall_pt + Vector3.UP * (Interiors.DOOR_H - 0.3) - n * 0.6, across * 2.4 + Vector3(0, 0.2, 0) + n.abs() * 0.3, Tower.LAMP, Parts.LAMP)
 	# Внутренний портал: стальная рама и порог там, где туннель выходит в зал.
 	var inner: Vector3 = info.entry_w + n * 1.0
 	parts.box(inner + Vector3.UP * 0.05, across * Interiors.DOOR_W + Vector3.UP * 0.1 + n.abs() * 0.8, METAL, Parts.METAL)
+	(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(across*(Interiors.DOOR_W-0.12)+Vector3.UP*0.1+n.abs()*0.8),inner+Vector3.UP*0.05))
 	parts.box(inner + Vector3.UP * (Interiors.DOOR_H + 0.4), across * (Interiors.DOOR_W + 1.6) + Vector3.UP * 0.8 + n.abs() * 1.2, METAL.darkened(0.2), Parts.METAL)
 	for sg in [-1.0, 1.0]:
 		parts.box(inner + across * sg * (half_w + 0.4) + Vector3.UP * (Interiors.DOOR_H * 0.5), across * 0.8 + Vector3.UP * Interiors.DOOR_H + n.abs() * 1.2, METAL.darkened(0.2), Parts.METAL)

@@ -24,9 +24,9 @@ static func resolve(mode: String, values: Dictionary = {}) -> Dictionary:
 	var glow := int(values.get("graphics/glow", -1))
 	var distance := int(values.get("graphics/draw_distance", -1))
 	return {
-		"scale": float(scale if scale > 0 else (100 if high else (75 if low else 85))) * 0.01,
-		"msaa": msaa if msaa >= 0 else (Viewport.MSAA_DISABLED if low else Viewport.MSAA_2X),
-		"shadows": shadows if shadows >= 0 else (3 if high else (1 if low else 2)),
+		"scale": float(scale if scale > 0 else (75 if low else 100)) * 0.01,
+		"msaa": msaa if msaa >= 0 else (Viewport.MSAA_4X if high else Viewport.MSAA_2X),
+		"shadows": shadows if shadows >= 0 else (3 if high else (0 if low else 2)),
 		"draw_distance": distance,
 		"glow": high if glow < 0 else glow == 1,
 		"color_grade": bool(values.get("graphics/color_grade", true)),

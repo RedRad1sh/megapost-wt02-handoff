@@ -1,6 +1,6 @@
 extends RefCounted
 ## Слой чанков: желаемый уровень -> постройка вне сцены -> подмена за один кадр.
-## Старый узел удаляется только когда новый уже в сцене. Огрубление/выгрузка — с задержкой.
+## Видимость передаём сразу, старый узел освобождаем в конце кадра. Огрубление/выгрузка — с задержкой.
 ## Начатая постройка никогда не отменяется (кроме выгрузки слоя целиком).
 
 const C := preload("res://world/city/CityConfig.gd")
@@ -115,11 +115,13 @@ func requeue_deferred() -> void:
 
 
 func _install(key: Vector3i, level: int, node: Node3D) -> void:
-	root.add_child(node)
 	var old: Dictionary = current.get(key, {})
 	if not old.is_empty():
-		(old.node as Node3D).queue_free()
+		(old.node as Node3D).hide()
 		stats.swapped += 1
+	root.add_child(node)
+	if not old.is_empty():
+		(old.node as Node3D).queue_free()
 	current[key] = {"level": level, "node": node}
 	stats.built += 1
 
@@ -128,6 +130,7 @@ func _remove(key: Vector3i) -> void:
 	var old: Dictionary = current.get(key, {})
 	if old.is_empty():
 		return
+	(old.node as Node3D).hide()
 	(old.node as Node3D).queue_free()
 	current.erase(key)
 
