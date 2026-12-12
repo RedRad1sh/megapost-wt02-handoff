@@ -29,6 +29,7 @@ var recovery := Recovery.new()
 var staging := Direction.new()
 var receiver: Node3D
 var parcel_display: Node3D
+var parcel_hit: CollisionShape3D
 var started := false
 var last_pos: Vector3
 var last_view: Vector3
@@ -57,11 +58,12 @@ func _ready() -> void:
 	if site.is_empty():
 		return
 	GameSettings.apply_session(get_tree())
-	add_child(q)
-	q.build(site)
 	order.name = "Order"
 	add_child(order)
 	order.setup(player,site.id,slot,continue_shift and not OS.get_cmdline_user_args().has("--new-shift"))
+	add_child(q)
+	q.lower_landing = order.checkpoint != &"Start" and POINTS.has(order.checkpoint)
+	q.build(site)
 	q.lift.order = order
 	_install_recovery()
 	_install_service()
@@ -72,19 +74,16 @@ func _ready() -> void:
 	print("[V3] ",site.id," / ",order.checkpoint)
 
 func _install_recovery() -> void:
-	recovery.player_path = NodePath("../PlayerCourier")
 	recovery.auto_setup = false
 	add_child(recovery)
-	recovery._player = player
-	player.set_recovery_provider(recovery)
+	recovery.bind_courier(player)
 	for key: String in POINTS:
 		recovery.register_anchor(key,POINTS.keys().find(key),_anchor(key))
 	if not recovery.restore_checkpoint(order.checkpoint,false):
 		recovery.restore_checkpoint(&"Start",false)
 	site.spawn = recovery.recovery_target().origin
 	player.transform = recovery.recovery_target()
-	if recovery.current_checkpoint_id() != &"Start":
-		q.lift.restore_lower_landing()
+	player.camera.rotation.x = -0.4 if order.checkpoint == &"Receiver" else -0.10
 	recovery.checkpoint_reached.connect(func(id: StringName):
 		order.checkpoint = id
 		order.save())
@@ -94,12 +93,12 @@ func _install_service() -> void:
 	var counter := q.box("Counter",Vector3(10.9,0.525,4.9),Vector3(1.2,1.05,5.6),"iron")
 	counter.set_script(Counter)
 	counter.set("order",order)
-	var pick := CollisionShape3D.new()
+	parcel_hit = CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(0.54,0.38,0.65)
-	pick.shape = shape
-	pick.position = Vector3(-0.2,0.715,0.1)
-	counter.add_child(pick)
+	parcel_hit.shape = shape
+	parcel_hit.position = Vector3(-0.2,0.715,0.1)
+	counter.add_child(parcel_hit)
 	parcel_display = q.box("Order884",Vector3(10.7,1.19,5),Vector3(0.38,0.28,0.38),"paper",false)
 	q.group = parcel_display
 	q.box("Tape",Vector3(0,0.142,0.07),Vector3(0.39,0.006,0.048),"tape",false)
@@ -126,6 +125,7 @@ func _install_service() -> void:
 
 func _reflect_state() -> void:
 	parcel_display.visible = order.state == "counter"
+	parcel_hit.set_deferred("disabled",not parcel_display.visible)
 	if order.state in ["intake","done"]:
 		q.open_exit()
 		recovery.restore_checkpoint(&"Receiver",false)
@@ -153,7 +153,7 @@ func _physics_process(dt: float) -> void:
 		for key: String in POINTS:
 			var offset: Vector3 = p - POINTS[key][0]
 			if absf(offset.y) < 0.34 and Vector2(offset.x,offset.z).length() < 2.85:
-				recovery._confirm(key)
+				recovery.confirm_support(key)
 	var current := recovery.current_checkpoint_id()
 	if p.y < -48 or (current == &"BeforeUpperGap" and p.y < -15) or (current == &"BeforeWall" and p.y < -29):
 		player.recover_from_fall()

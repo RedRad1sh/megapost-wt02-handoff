@@ -49,7 +49,7 @@ func _run() -> void:
 	var texts := _collect_text(menu)
 	print("текстов меню: %d" % texts.size())
 	_check(texts.any(func(t: String) -> bool: return t == "MegaPost (ПОЧТА)"), "нет заголовка игры")
-	for expected in ["НАЧАТЬ СМЕНУ", "НАСТРОЙКИ", "ЛИЦЕНЗИИ", "ВЫХОД"]:
+	for expected in ["НАЧАТЬ СМЕНУ", "ПРОЛОГ · ЗА СТЕНКОЙ", "НАСТРОЙКИ", "ЛИЦЕНЗИИ", "ВЫХОД"]:
 		_check(texts.has(expected), "нет кнопки %s" % expected)
 	var overlay: Control = menu.get("_overlay")
 	_check(overlay != null and not overlay.visible, "overlay открыт при старте")

@@ -88,10 +88,11 @@ func _process(_delta: float) -> void:
 	var snap := _adapter.snapshot()
 	var st := String(snap.get("state", ""))
 	if st != "intake" and st != "done":
-		_hide_all()
+		if _last_t >= 0.0:
+			_hide_all()
 		_last_t = -1.0
 		return
-	var t: float = float(snap.get("intake_elapsed_s", 0.0))
+	var t := minf(T_TOTAL,float(snap.get("intake_elapsed_s", 0.0)))
 	if t == _last_t:
 		return
 	_apply(compute_pose(t),t)
@@ -229,6 +230,6 @@ func _fire_sounds(t: float) -> void:
 	if _last_t < 0.0:
 		return   # первый кадр после входа в комнату — не переигрывать
 	if _last_t < T_TAB and t >= T_TAB and _snd_tape:
-		_snd_tape.play()    # заглушка
+		_snd_tape.play()
 	if _last_t < T_PULL and t >= T_PULL and _snd_thunk:
-		_snd_thunk.play()   # заглушка
+		_snd_thunk.play()

@@ -90,6 +90,7 @@ func _build() -> void:
 	_column.add_child(Style.spacer(false))
 
 	_start_button = _nav_button("Начать смену", _start_game)
+	_nav_button("Пролог · За стенкой", _start_prologue)
 	_nav_button("Полоса препятствий", _start_course)
 	_nav_button("Настройки", func() -> void: _open_settings("video"))
 	_nav_button("Лицензии", _open_licenses)
@@ -242,6 +243,10 @@ func _click() -> void:
 
 func _start_game() -> void:
 	get_tree().change_scene_to_file(GameSettings.MAIN_SCENE)
+
+
+func _start_prologue() -> void:
+	get_tree().change_scene_to_file("res://world/prologue_v3/PrologueV3.tscn")
 
 
 func _start_course() -> void:

@@ -10,8 +10,8 @@ var elapsed := 0.0
 @onready var cabin: AnimatableBody3D = $Cabin
 
 func _ready() -> void:
-	_set_gate($UpperGate, false)
-	_set_gate($LowerGate, true)
+	_set_gate($UpperGate, at_bottom)
+	_set_gate($LowerGate, not at_bottom)
 	set_physics_process(false)
 
 func _set_gate(gate: StaticBody3D, closed: bool) -> void:
@@ -57,11 +57,3 @@ func _physics_process(dt: float) -> void:
 		_set_gate($UpperGate, at_bottom)
 		_set_gate($LowerGate, not at_bottom)
 		set_physics_process(false)
-
-func restore_lower_landing() -> void:
-	at_bottom = true
-	cabin.sync_to_physics = false
-	cabin.position.y = -DROP
-	cabin.sync_to_physics = true
-	_set_gate($UpperGate, true)
-	_set_gate($LowerGate, false)

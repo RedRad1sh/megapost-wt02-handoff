@@ -125,7 +125,7 @@ func advance(p: Vector3,dt: float) -> void:
 			if previous<line[0] and order.elapsed>=line[0] and p.distance_to(VENT)<15:
 				_say(line)
 		previous = order.elapsed
-		if p.x>36 and order.mark("exit"):
+		if p.x>36 and p.x<42 and absf(p.z-5)<2.2 and absf(p.y)<1 and order.mark("exit"):
 			print("[V3] side exit / active ",order.active_seconds)
 	rail.position.x = q.carriage.position.x
 	q.animate_quarter(p,clock,dt,order)

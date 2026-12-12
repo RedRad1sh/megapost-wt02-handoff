@@ -78,6 +78,17 @@ func restore_checkpoint(id: StringName, teleport: bool = true) -> bool:
 
 # --- setup --------------------------------------------------------------------
 
+## Programmatic quarters use local walkable volumes instead of Area3D markers.
+func bind_courier(actor: CharacterBody3D) -> void:
+	_player = actor
+	_bind_player()
+
+
+func confirm_support(id: StringName) -> void:
+	if _player_supported():
+		_confirm(id)
+
+
 func register_anchor(id: StringName, order: int, xform: Transform3D) -> void:
 	var rec := {"id": id, "order": order, "xform": xform}
 	_by_id[id] = rec

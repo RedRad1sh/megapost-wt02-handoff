@@ -18,6 +18,7 @@ var watch_time := -1.0
 var scanner: Node3D
 var drive: Node3D
 var freight: Node3D
+var trip := -1
 var rng := RandomNumberGenerator.new()
 
 func build(site: Dictionary) -> void:
@@ -155,11 +156,14 @@ func _machinery() -> void:
 	drive = box("Sleeve",Vector3(31,-40.85,70.88),Vector3(0.78,0.25,0.16),"rubber",false)
 	pipe(Vector3(24,-40.85,70.95),Vector3(42,-40.85,70.95),0.092,"iron")
 
-func _next_load(_motion: StringName, cargo: Node3D) -> void:
-	if is_instance_valid(freight.held_cargo):
-		freight.set_down()
-	else:
-		freight.pick_up(cargo)
+func _next_load(motion: StringName, cargo: Node3D) -> void:
+	match motion:
+		&"Pickup": freight.walk_cycles(1,trip)
+		&"Carry": freight.set_down()
+		&"SetDown":
+			cargo.global_transform = freight.dock_transform()
+			trip = -trip
+			freight.pick_up(cargo)
 
 func _far_span() -> void:
 	group = $FreightBridge

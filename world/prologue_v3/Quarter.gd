@@ -1,6 +1,7 @@
 extends "res://world/prologue_v3/Shell.gd"
 
 const LIFT := preload("res://world/prologue_v3/LocalLift.tscn")
+var lower_landing := false
 var lift: Node3D
 var shutter: StaticBody3D
 
@@ -13,6 +14,10 @@ func build(site: Dictionary) -> void:
 	lift.position = Vector3(-10,0,43)
 	if mirrored:
 		lift.basis = Basis.FLIP_X
+	# AnimatableBody3D adopts its initial physics pose when entering the tree.
+	if lower_landing:
+		lift.at_bottom = true
+		lift.get_node("Cabin").position.y = -lift.DROP
 	$LiftShaft.add_child(lift)
 	_sorting()
 	_seam()
