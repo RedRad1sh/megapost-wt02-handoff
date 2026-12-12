@@ -1,0 +1,76 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://world/interactables/IndustrialElevator.gd" id="1_elev"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(6.0, 0.6, 6.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rail"]
+size = Vector3(0.25, 1.3, 6.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_post"]
+size = Vector3(0.8, 1.6, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_elev"]
+albedo_color = Color(0.35, 0.32, 0.26, 1)
+metallic = 0.6
+roughness = 0.6
+
+[node name="IndustrialElevator" type="Node3D"]
+script = ExtResource("1_elev")
+
+[node name="GuideShaftLeft" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, -22, 0)
+size = Vector3(0.4, 65, 0.4)
+material = SubResource("StandardMaterial3D_elev")
+
+[node name="GuideShaftRight" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, -22, 0)
+size = Vector3(0.4, 65, 0.4)
+material = SubResource("StandardMaterial3D_elev")
+
+[node name="PlatformBody" type="AnimatableBody3D" parent="."]
+sync_to_physics = true
+
+[node name="FloorCollider" type="CollisionShape3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="LeftRailCollider" type="CollisionShape3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.65, 0)
+shape = SubResource("BoxShape3D_rail")
+
+[node name="RightRailCollider" type="CollisionShape3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.65, 0)
+shape = SubResource("BoxShape3D_rail")
+
+[node name="FloorVisual" type="CSGBox3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+size = Vector3(6.0, 0.6, 6.0)
+material = SubResource("StandardMaterial3D_elev")
+
+[node name="LeftRailVisual" type="CSGBox3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 0.65, 0)
+size = Vector3(0.22, 1.3, 6.0)
+material = SubResource("StandardMaterial3D_elev")
+
+[node name="RightRailVisual" type="CSGBox3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.65, 0)
+size = Vector3(0.22, 1.3, 6.0)
+material = SubResource("StandardMaterial3D_elev")
+
+[node name="ControlPost" type="StaticBody3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.8, -2.1)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlatformBody/ControlPost"]
+shape = SubResource("BoxShape3D_post")
+
+[node name="PostVisual" type="CSGBox3D" parent="PlatformBody/ControlPost"]
+size = Vector3(0.6, 1.5, 0.6)
+material = SubResource("StandardMaterial3D_elev")
+
+[node name="ElevatorLight" type="OmniLight3D" parent="PlatformBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+light_color = Color(1, 0.78, 0.35, 1)
+light_energy = 2.4
+omni_range = 11.0
+

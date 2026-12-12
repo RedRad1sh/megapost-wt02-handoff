@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material"]
+shading_mode = 0
+albedo_color = Color(0.49, 0.85, 0.95, 1)
+emission_enabled = true
+emission = Color(0.24, 0.68, 0.88, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="BoxMesh" id="Mesh"]
+material = SubResource("Material")
+size = Vector3(0.085, 0.016, 0.39)
+
+[node name="RouteMarker" type="MeshInstance3D"]
+position = Vector3(0, 0.026, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh")

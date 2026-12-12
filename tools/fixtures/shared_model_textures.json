@@ -1,0 +1,4584 @@
+{
+	"indoors/ceiling_rib_arch": [
+		{
+			"aabb": "AABB(-5.25, 0, -0.45, 10.5, 5.6999984, 0.9)",
+			"surfaces": [
+				{
+					"geometry": "a16928c80b3a247738a1de92a3f36d16e71aa6a6bbd0a98a38afa7b1ff01db67",
+					"material": {
+						"albedo_color": "Color(0.96, 0.98, 1, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7f583caa5477c8303d60b933de90bef4215ccd0d075d1f284f794476c5ac06cd",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "eff4be97a8c7dff6b1378b7c37ec7bd12fccc7fa541cdfd8bba074100db27e60",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "a16928c80b3a247738a1de92a3f36d16e71aa6a6bbd0a98a38afa7b1ff01db67",
+					"material": {
+						"albedo_color": "Color(0.96, 0.98, 1, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7f583caa5477c8303d60b933de90bef4215ccd0d075d1f284f794476c5ac06cd",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "eff4be97a8c7dff6b1378b7c37ec7bd12fccc7fa541cdfd8bba074100db27e60",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "a16928c80b3a247738a1de92a3f36d16e71aa6a6bbd0a98a38afa7b1ff01db67",
+					"material": {
+						"albedo_color": "Color(0.96, 0.98, 1, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7f583caa5477c8303d60b933de90bef4215ccd0d075d1f284f794476c5ac06cd",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "eff4be97a8c7dff6b1378b7c37ec7bd12fccc7fa541cdfd8bba074100db27e60",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "a16928c80b3a247738a1de92a3f36d16e71aa6a6bbd0a98a38afa7b1ff01db67",
+					"material": {
+						"albedo_color": "Color(0.96, 0.98, 1, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7f583caa5477c8303d60b933de90bef4215ccd0d075d1f284f794476c5ac06cd",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "eff4be97a8c7dff6b1378b7c37ec7bd12fccc7fa541cdfd8bba074100db27e60",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "a16928c80b3a247738a1de92a3f36d16e71aa6a6bbd0a98a38afa7b1ff01db67",
+					"material": {
+						"albedo_color": "Color(0.96, 0.98, 1, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7f583caa5477c8303d60b933de90bef4215ccd0d075d1f284f794476c5ac06cd",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "eff4be97a8c7dff6b1378b7c37ec7bd12fccc7fa541cdfd8bba074100db27e60",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "a18656f810d585d2b69bd96f8055a22d800937b9eaf5cd08ce2466d61f76c6c5",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f2754be096a4f9f7229e29ee427bfd8cdfa81e4df100f13d86367374e3fe238d",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f2754be096a4f9f7229e29ee427bfd8cdfa81e4df100f13d86367374e3fe238d",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f2754be096a4f9f7229e29ee427bfd8cdfa81e4df100f13d86367374e3fe238d",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f2754be096a4f9f7229e29ee427bfd8cdfa81e4df100f13d86367374e3fe238d",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "3cc6cf3c4ac44f7cd905c442a3241081f6931cf5e1abf6c62d9d3e386e5df8b4",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "3cc6cf3c4ac44f7cd905c442a3241081f6931cf5e1abf6c62d9d3e386e5df8b4",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "3cc6cf3c4ac44f7cd905c442a3241081f6931cf5e1abf6c62d9d3e386e5df8b4",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "3cc6cf3c4ac44f7cd905c442a3241081f6931cf5e1abf6c62d9d3e386e5df8b4",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8ca063aadcddb26c318e80e10722e46efb5bd7e41ee5db7d2f01eb9dedeede76",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8ca063aadcddb26c318e80e10722e46efb5bd7e41ee5db7d2f01eb9dedeede76",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8ca063aadcddb26c318e80e10722e46efb5bd7e41ee5db7d2f01eb9dedeede76",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8ca063aadcddb26c318e80e10722e46efb5bd7e41ee5db7d2f01eb9dedeede76",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8ca063aadcddb26c318e80e10722e46efb5bd7e41ee5db7d2f01eb9dedeede76",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				}
+			],
+			"transform": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)"
+		}
+	],
+	"indoors/ghost_drop_chute": [
+		{
+			"aabb": "AABB(-1.8, 0, -1, 3.6, 4.9, 1.9)",
+			"surfaces": [
+				{
+					"geometry": "0f6b58e739d2a5f982e707eef17b41464ad02e8d5a9ebc298207e9f0accc074a",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "0f6b58e739d2a5f982e707eef17b41464ad02e8d5a9ebc298207e9f0accc074a",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "0f6b58e739d2a5f982e707eef17b41464ad02e8d5a9ebc298207e9f0accc074a",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "0f6b58e739d2a5f982e707eef17b41464ad02e8d5a9ebc298207e9f0accc074a",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "0f6b58e739d2a5f982e707eef17b41464ad02e8d5a9ebc298207e9f0accc074a",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7b0c7892de95a7e61b173cc7e0ff95703ad2bc938945c79d712b7159ae051c58",
+					"material": {
+						"albedo_color": "Color(0.8957151, 0.8957151, 0.8957151, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "e537612ce8674a7d8eb0af79f6b7f7855ce0dfda318e7a813cbeb6f2583a9bbe",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "f8c0109dd35eeef3de41b6cd15a3b62404b73e01e11622947053394cfd72cacf",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7b0c7892de95a7e61b173cc7e0ff95703ad2bc938945c79d712b7159ae051c58",
+					"material": {
+						"albedo_color": "Color(0.8957151, 0.8957151, 0.8957151, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "e537612ce8674a7d8eb0af79f6b7f7855ce0dfda318e7a813cbeb6f2583a9bbe",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "f8c0109dd35eeef3de41b6cd15a3b62404b73e01e11622947053394cfd72cacf",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7b0c7892de95a7e61b173cc7e0ff95703ad2bc938945c79d712b7159ae051c58",
+					"material": {
+						"albedo_color": "Color(0.8957151, 0.8957151, 0.8957151, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "e537612ce8674a7d8eb0af79f6b7f7855ce0dfda318e7a813cbeb6f2583a9bbe",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "f8c0109dd35eeef3de41b6cd15a3b62404b73e01e11622947053394cfd72cacf",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7b0c7892de95a7e61b173cc7e0ff95703ad2bc938945c79d712b7159ae051c58",
+					"material": {
+						"albedo_color": "Color(0.8957151, 0.8957151, 0.8957151, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "e537612ce8674a7d8eb0af79f6b7f7855ce0dfda318e7a813cbeb6f2583a9bbe",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "f8c0109dd35eeef3de41b6cd15a3b62404b73e01e11622947053394cfd72cacf",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7b0c7892de95a7e61b173cc7e0ff95703ad2bc938945c79d712b7159ae051c58",
+					"material": {
+						"albedo_color": "Color(0.8957151, 0.8957151, 0.8957151, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "e537612ce8674a7d8eb0af79f6b7f7855ce0dfda318e7a813cbeb6f2583a9bbe",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "f8c0109dd35eeef3de41b6cd15a3b62404b73e01e11622947053394cfd72cacf",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "76cf6c2286d3b4229955b6aa379e8c1077c55c81916c0f6c6606843610a3be67",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "5e298c2dced7f801e8c41bf141802cbb20dfe59a60857fe55738fee9fb607a16",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "5e298c2dced7f801e8c41bf141802cbb20dfe59a60857fe55738fee9fb607a16",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "5e298c2dced7f801e8c41bf141802cbb20dfe59a60857fe55738fee9fb607a16",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "5e298c2dced7f801e8c41bf141802cbb20dfe59a60857fe55738fee9fb607a16",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d65c03ac36ef757d1a77a95043ece7c4239d6404137e07f4b7aa851547b46c93",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d65c03ac36ef757d1a77a95043ece7c4239d6404137e07f4b7aa851547b46c93",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d65c03ac36ef757d1a77a95043ece7c4239d6404137e07f4b7aa851547b46c93",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d65c03ac36ef757d1a77a95043ece7c4239d6404137e07f4b7aa851547b46c93",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "75326d2bd43e03bf6f1dded3930784365dd4dc2582cc4d37b14f7c4c11ab4836",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "75326d2bd43e03bf6f1dded3930784365dd4dc2582cc4d37b14f7c4c11ab4836",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "75326d2bd43e03bf6f1dded3930784365dd4dc2582cc4d37b14f7c4c11ab4836",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "75326d2bd43e03bf6f1dded3930784365dd4dc2582cc4d37b14f7c4c11ab4836",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "75326d2bd43e03bf6f1dded3930784365dd4dc2582cc4d37b14f7c4c11ab4836",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d331ca630e945eaf51a6aa1b061b1f5b6c53eae33938c7a80c482c0caabedd32",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d331ca630e945eaf51a6aa1b061b1f5b6c53eae33938c7a80c482c0caabedd32",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d331ca630e945eaf51a6aa1b061b1f5b6c53eae33938c7a80c482c0caabedd32",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d331ca630e945eaf51a6aa1b061b1f5b6c53eae33938c7a80c482c0caabedd32",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "d331ca630e945eaf51a6aa1b061b1f5b6c53eae33938c7a80c482c0caabedd32",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				}
+			],
+			"transform": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)"
+		}
+	],
+	"props/conveyor_belt": [
+		{
+			"aabb": "AABB(-1.1099999, -0.5, -8, 2.2199998, 0.845, 16)",
+			"surfaces": [
+				{
+					"geometry": "8eb20668498493bff0dfe8618a420e758b1bb5d9e9d3c8f2f0c5b51d7fcf3ddb",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8eb20668498493bff0dfe8618a420e758b1bb5d9e9d3c8f2f0c5b51d7fcf3ddb",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8eb20668498493bff0dfe8618a420e758b1bb5d9e9d3c8f2f0c5b51d7fcf3ddb",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "8eb20668498493bff0dfe8618a420e758b1bb5d9e9d3c8f2f0c5b51d7fcf3ddb",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "92b6bde752c39ceb7c6a721fb38e295588384597b7e68b767a4c26b0e0681fdd",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "92b6bde752c39ceb7c6a721fb38e295588384597b7e68b767a4c26b0e0681fdd",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "92b6bde752c39ceb7c6a721fb38e295588384597b7e68b767a4c26b0e0681fdd",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "92b6bde752c39ceb7c6a721fb38e295588384597b7e68b767a4c26b0e0681fdd",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "92b6bde752c39ceb7c6a721fb38e295588384597b7e68b767a4c26b0e0681fdd",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "99bc96e743aba281d21128ce81a74bf5e7f39c49e7c3ec7a93348f74d0868acd",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "99bc96e743aba281d21128ce81a74bf5e7f39c49e7c3ec7a93348f74d0868acd",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "99bc96e743aba281d21128ce81a74bf5e7f39c49e7c3ec7a93348f74d0868acd",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "99bc96e743aba281d21128ce81a74bf5e7f39c49e7c3ec7a93348f74d0868acd",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "c230ee50ff9abe0e2adc1fdbd5c224179993e2688bb1649aff381eebe5140f20",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "c230ee50ff9abe0e2adc1fdbd5c224179993e2688bb1649aff381eebe5140f20",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "c230ee50ff9abe0e2adc1fdbd5c224179993e2688bb1649aff381eebe5140f20",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "c230ee50ff9abe0e2adc1fdbd5c224179993e2688bb1649aff381eebe5140f20",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7fc78810d0e62d503f1e4d4cc8898887888703426468157cd1f41c1b821767d1",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7fc78810d0e62d503f1e4d4cc8898887888703426468157cd1f41c1b821767d1",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7fc78810d0e62d503f1e4d4cc8898887888703426468157cd1f41c1b821767d1",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7fc78810d0e62d503f1e4d4cc8898887888703426468157cd1f41c1b821767d1",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "7fc78810d0e62d503f1e4d4cc8898887888703426468157cd1f41c1b821767d1",
+					"material": {
+						"albedo_color": "Color(0.44368812, 0.47249904, 0.50131, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "7b8c456bdb2489588429cc7b17d75c1f093f179990aa208d405b2773f370d9e7",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "89005a3f79bc9be73b613e41e3f048263f3bd44dfc1415fda4238b97e757a92a",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "c7e7b1d9647b15f05d333c93abfce8292c652ff00ffa5d6ee81ad7730bcb2d09",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "9ce5cd4ea365b4f5cd1e00fe415c5d46a038def701f37a5b8742777fb702ea39",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "9ce5cd4ea365b4f5cd1e00fe415c5d46a038def701f37a5b8742777fb702ea39",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "9ce5cd4ea365b4f5cd1e00fe415c5d46a038def701f37a5b8742777fb702ea39",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "9ce5cd4ea365b4f5cd1e00fe415c5d46a038def701f37a5b8742777fb702ea39",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "9ce5cd4ea365b4f5cd1e00fe415c5d46a038def701f37a5b8742777fb702ea39",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				}
+			],
+			"transform": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)"
+		}
+	],
+	"props/pneumatic_pipe": [
+		{
+			"aabb": "AABB(-0.625, -0.625, -12, 1.25, 1.25, 24)",
+			"surfaces": [
+				{
+					"geometry": "ab8d8bfb0ac415d6edcc265cae44c3b4731419600af72ff7ea42c7c352495f0d",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "ab8d8bfb0ac415d6edcc265cae44c3b4731419600af72ff7ea42c7c352495f0d",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "ab8d8bfb0ac415d6edcc265cae44c3b4731419600af72ff7ea42c7c352495f0d",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "ab8d8bfb0ac415d6edcc265cae44c3b4731419600af72ff7ea42c7c352495f0d",
+					"material": {
+						"albedo_color": "Color(0.5886607, 0.5886607, 0.5886607, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "28805dddc14fb97eb9f623bb9fe9bbfa2e158c77ca6a5083ae72e677a60c7948",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "69479c83b81d11c6075acb292fdb31c3cbf19041b580a7e81e8363612c414f25",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3fbb75e00e8d5dc3f9274e31db4beac94f3c5db450255feb3b1e19b64c401a05",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "6fd4472ea98bbd0ed5b49b9bea2f3b78793823b47dd4e0b5a003ee9ae625d597",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "6fd4472ea98bbd0ed5b49b9bea2f3b78793823b47dd4e0b5a003ee9ae625d597",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "6fd4472ea98bbd0ed5b49b9bea2f3b78793823b47dd4e0b5a003ee9ae625d597",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "6fd4472ea98bbd0ed5b49b9bea2f3b78793823b47dd4e0b5a003ee9ae625d597",
+					"material": {
+						"albedo_color": "Color(1, 1, 1, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "04b4161150cac9a9ae0c48e7b77117910d230cd2eaad1ea48470cd795a7e9365",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "664c7e28ac18484db38e7a31496734e6c715c8f92c1b40ac7b695f5772af0b28",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "b01c5db6ad9076d325b84110960696a4d60b499e165b68fe22dbb503edf6e726",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f741095e841d625044d3578de3fbf905eb9aab602f3c776fc0ad47786c366faf",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f741095e841d625044d3578de3fbf905eb9aab602f3c776fc0ad47786c366faf",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f741095e841d625044d3578de3fbf905eb9aab602f3c776fc0ad47786c366faf",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "f741095e841d625044d3578de3fbf905eb9aab602f3c776fc0ad47786c366faf",
+					"material": {
+						"albedo_color": "Color(0.8332643, 0.8332643, 0.8332643, 1)",
+						"ao_enabled": "false",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "635c3072d5c46eee692abffd0171283ef36101da503221098e7cc785f0fc12c6",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "8d090245adf97ff07581f0ae4b5505dcd5c653586a85460474c4105717949189",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "6d9c6950560f7d99c2743e1c526e2a56786f3621f3659480426d715904901b64",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "e419ef73b5acc73490e91988b84b291edc4d8e6a3ba3207157b109527c04b7c0",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "e419ef73b5acc73490e91988b84b291edc4d8e6a3ba3207157b109527c04b7c0",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "e419ef73b5acc73490e91988b84b291edc4d8e6a3ba3207157b109527c04b7c0",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "e419ef73b5acc73490e91988b84b291edc4d8e6a3ba3207157b109527c04b7c0",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "e419ef73b5acc73490e91988b84b291edc4d8e6a3ba3207157b109527c04b7c0",
+					"material": {
+						"albedo_color": "Color(0.504014, 0.5815546, 0.5880164, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0, 0, 0, 1)",
+						"emission_enabled": "false",
+						"emission_energy_multiplier": "1.0",
+						"metallic": "0.8",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "3598bf85e958c1666b45d4353a627374aaafdcf9f66fb6d1de7c68a4fad5fcfc",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "19bc06fb3474c95438fd6832bc99611ac90a581cbaaed4b4cebf21cf6ee84560",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "19bc06fb3474c95438fd6832bc99611ac90a581cbaaed4b4cebf21cf6ee84560",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "19bc06fb3474c95438fd6832bc99611ac90a581cbaaed4b4cebf21cf6ee84560",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "19bc06fb3474c95438fd6832bc99611ac90a581cbaaed4b4cebf21cf6ee84560",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				},
+				{
+					"geometry": "19bc06fb3474c95438fd6832bc99611ac90a581cbaaed4b4cebf21cf6ee84560",
+					"material": {
+						"albedo_color": "Color(0.9136913, 0.5025302, 0.10964295, 1)",
+						"ao_enabled": "true",
+						"ao_light_affect": "0.0",
+						"ao_texture_channel": "0",
+						"cull_mode": "0",
+						"emission": "Color(0.9051981, 0.7529397, 0.45147565, 1)",
+						"emission_enabled": "true",
+						"emission_energy_multiplier": "0.5",
+						"metallic": "0.0",
+						"metallic_texture_channel": "2",
+						"normal_enabled": "true",
+						"normal_scale": "1.2",
+						"roughness": "1.0",
+						"roughness_texture_channel": "1",
+						"texture_filter": "3",
+						"transparency": "0",
+						"uv1_offset": "Vector3(0, 0, 0)",
+						"uv1_scale": "Vector3(1, 1, 1)"
+					},
+					"textures": {
+						"albedo_texture": {
+							"height": 512,
+							"pixels": "43aafb7d2005d7051d1f8e954635c1d4d68b17c257ed6cc5b5dace2268a01241",
+							"width": 512
+						},
+						"ao_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"metallic_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						},
+						"normal_texture": {
+							"height": 512,
+							"pixels": "51b5f4a74d32c187352e17b589ff818fb542d4f3c1b0f3b14c9382deb0799ef2",
+							"width": 512
+						},
+						"roughness_texture": {
+							"height": 512,
+							"pixels": "289eb5fb73e3ef4f93060d9c3c8466456d5cd2ed9504d36be91376f3c567b10a",
+							"width": 512
+						}
+					}
+				}
+			],
+			"transform": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)"
+		}
+	]
+}

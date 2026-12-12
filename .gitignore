@@ -1,0 +1,26 @@
+# Godot's .import sidecars and .uid files are part of the project, unlike the import cache.
+/.godot/
+/.opencode/
+*.log
+__pycache__/
+*.py[cod]
+.env
+.env.*
+export_credentials.cfg
+*.pem
+*.key
+*.p12
+*.pfx
+/NUL
+bugreports/
+/captures/
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+*.orig
+*.orig.import
+*.blend1
+*.blend1.import
+*.tmp
+/addons/megapost_warden/contact/~*

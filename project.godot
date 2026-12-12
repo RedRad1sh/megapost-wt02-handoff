@@ -1,0 +1,50 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
+[application]
+
+config/name="MegaPost (ПОЧТА)"
+config/description="Симулятор курьера в бесконечной почтовой мегаструктуре без пола и потолка"
+run/main_scene="uid://c4phtd3aah0c4"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+
+GameSettings="*res://addons/megapost_menu/GameSettings.gd"
+GameManager="*res://autoload/GameManager.gd"
+AudioDirector="*res://autoload/AudioDirector.gd"
+JournalManager="*res://autoload/JournalManager.gd"
+QATools="*res://core/QATools.gd"
+CineCam="*res://core/CineCam.gd"
+BeehaveGlobalMetrics="*res://addons/beehave/metrics/beehave_global_metrics.gd"
+BeehaveGlobalDebugger="*res://addons/beehave/debug/global_debugger.gd"
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=810
+window/stretch/mode="canvas_items"
+window/stretch/scale=0.75
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/beehave/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/anisotropic_filtering_level=16
+environment/defaults/default_clear_color=Color(0.02, 0.035, 0.05, 1)
+lights_and_shadows/shadow_atlas/size=2048

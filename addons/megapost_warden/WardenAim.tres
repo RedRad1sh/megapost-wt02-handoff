@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/megapost_warden/HumanoidAimProfile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+trunk = Array[StringName]([&"spine_03", &"neck_01", &"Head"])
+shares = Vector3(0.39, 0.22, 0.39)
+upper_arm = &"upperarm_r"
+forearm = &"lowerarm_r"
+hand = &"hand_r"
+gaze_limits = Vector2(79, 73)
+arm_limits = Vector2(60, 90)

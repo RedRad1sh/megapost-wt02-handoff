@@ -1,0 +1,70 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="2_room"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slab"]
+size = Vector3(10.0, 1.0, 14.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_beam"]
+size = Vector3(2.8, 1.0, 10.0)
+
+[node name="Chunk_04_GapJump" type="Node3D"]
+
+[node name="SolidGapBody" type="StaticBody3D" parent="."]
+
+[node name="FrontSlabCol" type="CollisionShape3D" parent="SolidGapBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -7)
+shape = SubResource("BoxShape3D_slab")
+
+[node name="BackSlabCol" type="CollisionShape3D" parent="SolidGapBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -29)
+shape = SubResource("BoxShape3D_slab")
+
+[node name="BeamCol" type="CollisionShape3D" parent="SolidGapBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -18)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="SlabFrontVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -7)
+size = Vector3(10.0, 1.0, 14.0)
+
+[node name="SlabBackVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -29)
+size = Vector3(10.0, 1.0, 14.0)
+
+[node name="BeamVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, -18)
+size = Vector3(2.8, 0.92, 7.8)
+
+[node name="HangingCablesSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.0, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/hanging_cables.glb"
+
+[node name="WalkInDeliveryRoom" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.8, 0, -29)
+
+
+[node name="PlatformGapGlbSlot" type="Node3D" parent="."]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.14, 0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/platform_gap.glb"
+
+[node name="LeftWallMonolithGlb" type="Node3D" parent="."]
+transform = Transform3D(2.0, 0, 0, 0, 4.0, 0, 0, 0, 2.0, -22, 0, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/abyss/abyss_pillar.glb"
+
+[node name="RightWallMonolithGlb" type="Node3D" parent="."]
+transform = Transform3D(2.0, 0, 0, 0, 4.0, 0, 0, 0, 2.0, 22, 0, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/abyss/abyss_pillar.glb"
+
+
+[node name="UnderChunkGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -351.08, -18.0)
+size = Vector3(9.2, 700.0, 35.2)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)

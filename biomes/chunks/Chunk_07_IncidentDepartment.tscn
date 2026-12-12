@@ -1,0 +1,86 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/CustomPoolSlot.gd" id="3_pool"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(12.0, 1.0, 35.88)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_long"]
+size = Vector3(0.6, 5.6, 35.88)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_short"]
+size = Vector3(0.6, 5.6, 14.5)
+
+[node name="Chunk_07_IncidentDepartment" type="Node3D"]
+
+[node name="SolidCorridorBody" type="StaticBody3D" parent="."]
+
+[node name="FloorCol" type="CollisionShape3D" parent="SolidCorridorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -18)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="CeilingCol" type="CollisionShape3D" parent="SolidCorridorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -18)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="RightWallCol" type="CollisionShape3D" parent="SolidCorridorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 3.0, -18)
+shape = SubResource("BoxShape3D_wall_long")
+
+[node name="LeftWallFrontCol" type="CollisionShape3D" parent="SolidCorridorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.35, 3.0, -8.3)
+shape = SubResource("BoxShape3D_wall_short")
+
+[node name="LeftWallBackCol" type="CollisionShape3D" parent="SolidCorridorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.35, 3.0, -27.7)
+shape = SubResource("BoxShape3D_wall_short")
+
+[node name="FloorVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -18)
+size = Vector3(12.0, 1.0, 35.88)
+
+[node name="CeilingVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -18)
+size = Vector3(12.0, 0.6, 35.88)
+
+[node name="RightWallVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 3.0, -18)
+size = Vector3(0.6, 5.6, 35.88)
+
+[node name="LeftWallFrontVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.35, 3.0, -8.3)
+size = Vector3(0.6, 5.6, 14.5)
+
+[node name="LeftWallBackVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.35, 3.0, -27.7)
+size = Vector3(0.6, 5.6, 14.5)
+
+[node name="WalkInDeliveryRoom" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.6, 0, -18.0)
+
+[node name="FilingWallRight" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.5, 0, -12)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/incident_filing_wall.glb"
+
+[node name="AnomalyCageCenter" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -24)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/anomaly_cage_table.glb"
+
+
+[node name="IndoorOmniLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -18)
+light_color = Color(0.86, 0.92, 1, 1)
+light_energy = 2.2
+omni_range = 18.0
+
+
+[node name="UnderChunkGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -351.08, -18.0)
+size = Vector3(11.2, 700.0, 35.2)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)

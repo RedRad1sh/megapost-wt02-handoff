@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://c4phtd3aah0c4"]
+
+[ext_resource type="PackedScene" path="res://player/PlayerCourier.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://dmkfex8ymc3b4" path="res://world/WorldStreamer.gd" id="2_streamer"]
+[ext_resource type="PackedScene" path="res://ui/HUD.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://addons/megapost_hud/CourierHUD.tscn" id="4_glass"]
+[ext_resource type="Script" uid="uid://d8fh18bjm6s0" path="res://world/scanners/ScannerManager.gd" id="5_scanners"]
+[ext_resource type="Script" uid="uid://mn35xli6bbk1" path="res://world/freight/FreightManager.gd" id="6_freight"]
+[ext_resource type="Script" uid="uid://su03cv11dlfn" path="res://world/warden/WardenManager.gd" id="7_warden"]
+[ext_resource type="PackedScene" path="res://addons/megapost_menu/PauseMenu.tscn" id="8_menu"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.26, 0.32, 0.42, 1)
+sky_horizon_color = Color(0.66, 0.72, 0.8, 1)
+sky_curve = 0.16
+ground_bottom_color = Color(0.3, 0.34, 0.4, 1)
+ground_horizon_color = Color(0.5, 0.56, 0.64, 1)
+ground_curve = 0.08
+sun_angle_max = 8.0
+
+[sub_resource type="Sky" id="Sky_megapost"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Environment_megapost"]
+background_mode = 2
+sky = SubResource("Sky_megapost")
+ambient_light_source = 3
+ambient_light_energy = 2.6
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.45
+tonemap_white = 6.0
+fog_enabled = true
+fog_light_color = Color(0.34, 0.42, 0.52, 1)
+fog_density = 0.0012
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.24, 0.31, 0.39, 1)
+
+[node name="MainGame" type="Node3D" unique_id=1765674309]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1094559858]
+environment = SubResource("Environment_megapost")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1613751597]
+transform = Transform3D(0.819152, -0.469846, 0.32899, 0, 0.573576, 0.819152, -0.573576, -0.67101, 0.469846, 0, 40, 0)
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 1.9
+shadow_enabled = true
+directional_shadow_max_distance = 220.0
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="." unique_id=1493781403]
+transform = Transform3D(1, 0, 0, 0, -0.173648, 0.984808, 0, -0.984808, -0.173648, 0, -20, 0)
+light_color = Color(0.5, 0.58, 0.68, 1)
+light_energy = 2.5
+
+[node name="PlayerCourier" parent="." unique_id=757928326 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 4.5)
+
+[node name="WorldStreamer" type="Node3D" parent="." unique_id=743443155 node_paths=PackedStringArray("player", "world_environment", "directional_light")]
+script = ExtResource("2_streamer")
+player = NodePath("../PlayerCourier")
+world_environment = NodePath("../WorldEnvironment")
+directional_light = NodePath("../DirectionalLight3D")
+
+[node name="LegacyHUD" parent="." unique_id=298370773 instance=ExtResource("3_hud")]
+
+[node name="CourierHUD" parent="." unique_id=1249022407 instance=ExtResource("4_glass")]
+show_reticle = false
+show_motion = true
+
+[node name="ScannerManager" type="Node3D" parent="." unique_id=353307784 node_paths=PackedStringArray("player")]
+script = ExtResource("5_scanners")
+player = NodePath("../PlayerCourier")
+
+[node name="FreightManager" type="Node3D" parent="." unique_id=2091626719 node_paths=PackedStringArray("player", "streamer")]
+script = ExtResource("6_freight")
+player = NodePath("../PlayerCourier")
+streamer = NodePath("../WorldStreamer")
+
+[node name="WardenManager" type="Node3D" parent="." unique_id=1814398521 node_paths=PackedStringArray("player", "streamer")]
+script = ExtResource("7_warden")
+player = NodePath("../PlayerCourier")
+streamer = NodePath("../WorldStreamer")
+
+[node name="PauseMenu" parent="." unique_id=1696060280 instance=ExtResource("8_menu")]

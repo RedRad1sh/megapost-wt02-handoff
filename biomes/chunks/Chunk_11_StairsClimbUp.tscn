@@ -1,0 +1,67 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_landing"]
+size = Vector3(8.0, 1.0, 5.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_smooth_ramp"]
+size = Vector3(7.5, 0.8, 17.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rail"]
+size = Vector3(0.35, 1.4, 17.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_under_monolith"]
+size = Vector3(8.0, 700.0, 24.5)
+
+[node name="Chunk_11_StairsClimbUp" type="Node3D"]
+
+[node name="SmoothStairsStaticBody" type="StaticBody3D" parent="."]
+
+[node name="UnderMonolithCol" type="CollisionShape3D" parent="SmoothStairsStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -351.0, -12.0)
+shape = SubResource("BoxShape3D_under_monolith")
+
+[node name="BottomLandingCol" type="CollisionShape3D" parent="SmoothStairsStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -2.2)
+shape = SubResource("BoxShape3D_landing")
+
+[node name="TopLandingCol" type="CollisionShape3D" parent="SmoothStairsStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -21.8)
+shape = SubResource("BoxShape3D_landing")
+
+[node name="SmoothSlopeRampCol" type="CollisionShape3D" parent="SmoothStairsStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 0.957826, -0.287348, 0, 0.287348, 0.957826, 0, 2.0169, -12)
+shape = SubResource("BoxShape3D_smooth_ramp")
+
+[node name="LeftRailCol" type="CollisionShape3D" parent="SmoothStairsStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 0.957826, -0.287348, 0, 0.287348, 0.957826, -3.5, 3.0, -12)
+shape = SubResource("BoxShape3D_rail")
+
+[node name="RightRailCol" type="CollisionShape3D" parent="SmoothStairsStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 0.957826, -0.287348, 0, 0.287348, 0.957826, 3.5, 3.0, -12)
+shape = SubResource("BoxShape3D_rail")
+
+[node name="StairsUpSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, -0.15, 0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/platform_stairs_up.glb"
+
+[node name="RampVisualBackup" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.957826, -0.287348, 0, 0.287348, 0.957826, 0, 2.0169, -12)
+size = Vector3(7.5, 0.8, 17.2)
+
+[node name="BottomLandingVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -2.2)
+size = Vector3(8.0, 1.0, 5.5)
+
+[node name="TopLandingVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -21.8)
+size = Vector3(8.0, 1.0, 5.5)
+
+[node name="UnderStructureGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -351.08, -12.0)
+size = Vector3(8.0, 700.0, 24.5)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -24)

@@ -1,0 +1,29 @@
+extends RefCounted
+
+const PATROL_SPEED := 1.15
+const CHASE_SPEED := 8.8
+const RUN_ACCEL := 25.0
+const BRAKE := 31.0
+const TURN_SPEED := 5.4
+const SPRINT_CLIP_RATE := 1.85
+const MELEE_CLIP_RATE := 1.9
+const PALM_CLIP_RATE := 1.30
+const HIT_CLIP_RATE := 2.0
+const PATROL_PAUSE := 1.05
+const THINK_STEP := 0.05
+const SIGHT_STEP := 0.10
+const SEARCH_TIME := 4.2
+const HIT_GUARD := 1.05
+
+const SWEEP := &"Sword_Attack"
+const HEAVY := &"Sword_Regular_C"
+const LUNGE := &"Sword_Dash"
+const STRIKE_RANGE := {SWEEP: 1.83, HEAVY: 1.98, LUNGE: 2.10}
+const SWING_DISTANCE := 1.62
+const LUNGE_DISTANCE := 2.1
+const MELEE_ARC_DOT := 0.62
+const PALM_RANGE := 54.0
+const PALM_MIN := 2.8
+const PALM_ON_DECK := 9.0
+const PALM_COOLDOWN := 3.5
+const CLOSE_DISTANCE := 1.12

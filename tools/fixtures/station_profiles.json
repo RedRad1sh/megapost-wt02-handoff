@@ -1,0 +1,18 @@
+[
+	{
+		"digest": "af415f0be97f9589057da4aa945bba9856c429e241840a2631cca945f3858e89",
+		"vertices": 1008
+	},
+	{
+		"digest": "7e8a7090c6a321b6244d228136c81392931e7abc2285620b7c784c8d8e64cdd2",
+		"vertices": 8736
+	},
+	{
+		"digest": "053759f5825171d2423cbc43e0484953f6c361f686e58b10af4d360522cd1478",
+		"vertices": 20448
+	},
+	{
+		"digest": "e65efa9bca7e013d1b65fb68cf56a9f9a32639d13f855a1ece7db5ff8b722203",
+		"vertices": 336
+	}
+]

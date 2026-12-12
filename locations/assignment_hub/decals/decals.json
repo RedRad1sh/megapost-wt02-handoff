@@ -1,0 +1,64 @@
+{
+ "wall_schematic_1": {
+  "file": "wall_schematic_1.png",
+  "w": 7.0,
+  "h": 2.94
+ },
+ "wall_schematic_2": {
+  "file": "wall_schematic_2.png",
+  "w": 4.5,
+  "h": 2.79
+ },
+ "sign_station": {
+  "file": "sign_station.png",
+  "w": 2.4,
+  "h": 0.6
+ },
+ "sign_hub": {
+  "file": "sign_hub.png",
+  "w": 3.2,
+  "h": 0.55
+ },
+ "sign_hub_arrow": {
+  "file": "sign_hub_arrow.png",
+  "w": 2.6,
+  "h": 0.5
+ },
+ "sign_counter": {
+  "file": "sign_counter.png",
+  "w": 2.0,
+  "h": 0.32
+ },
+ "sign_exit": {
+  "file": "sign_exit.png",
+  "w": 4.2,
+  "h": 0.6
+ },
+ "sign_left": {
+  "file": "sign_left.png",
+  "w": 0.9,
+  "h": 0.5
+ },
+ "floor_arrow": {
+  "file": "floor_arrow.png",
+  "w": 1.2,
+  "h": 0.6
+ },
+ "badges": [
+  {
+   "file": "badge_507.png",
+   "w": 0.08,
+   "h": 0.05
+  },
+  {
+   "file": "badge_607.png",
+   "w": 0.08,
+   "h": 0.05
+  },
+  {
+   "file": "badge_710.png",
+   "w": 0.08,
+   "h": 0.05
+  }
+ ]
+}

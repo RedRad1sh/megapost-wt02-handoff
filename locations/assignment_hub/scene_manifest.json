@@ -1,0 +1,317 @@
+{
+  "name": "assignment_hub",
+  "title": "ASSIGNMENT HUB · STATION 14",
+  "reference": "C:/Users/Nikitos/AppData/Local/hermes/images/clip_20261129_185142_1.png",
+  "procedural": {
+    "note": "Зал — процедурный: размеры, число рядов столов, длина очереди, положение туннеля, состав схем и номер станции берутся из seed. Blender (03_assemble_scene.py --seed N) и Godot (world/city/HubBuild.gd) используют одни и те же правила ниже.",
+    "hall_w": [
+      24.0,
+      34.0
+    ],
+    "hall_d": [
+      16.0,
+      24.0
+    ],
+    "hall_h": [
+      7.5,
+      10.0
+    ],
+    "pilaster_every": [
+      7.0,
+      10.0
+    ],
+    "beam_every": [
+      4.0,
+      5.0
+    ],
+    "desk_rows": [
+      2,
+      4
+    ],
+    "desks_per_row": [
+      3,
+      6
+    ],
+    "desk_pitch": [
+      2.2,
+      2.6
+    ],
+    "row_pitch": [
+      2.8,
+      3.4
+    ],
+    "queue_len": [
+      5,
+      10
+    ],
+    "queue_jitter_yaw": 0.15,
+    "tunnel_side": [
+      "right",
+      "left"
+    ],
+    "tunnel_w": [
+      5.0,
+      7.0
+    ],
+    "tunnel_len": [
+      14.0,
+      22.0
+    ],
+    "tunnel_drop": [
+      1.5,
+      3.5
+    ],
+    "station_number": [
+      3,
+      29
+    ],
+    "deep_zone": [
+      2,
+      12
+    ]
+  },
+  "camera": {
+    "fov": 68,
+    "pos_rel": [
+      0.22,
+      0.03,
+      0.42
+    ],
+    "target_rel": [
+      0.74,
+      0.62,
+      0.3
+    ],
+    "note": "доли (x/w, y/d, z/h); передний угол со стороны офиса, смотрит на портал туннеля"
+  },
+  "architecture": [
+    {
+      "id": "hall_shell",
+      "type": "brutalist_box",
+      "method": "bmesh+bevel",
+      "parts": [
+        "floor",
+        "ceiling",
+        "walls",
+        "formwork_seams"
+      ]
+    },
+    {
+      "id": "pilaster",
+      "type": "brutalist_wall",
+      "method": "bmesh+bevel",
+      "count": "hall_w / pilaster_every"
+    },
+    {
+      "id": "ceiling_beam",
+      "type": "brutalist_beam",
+      "method": "bmesh+bevel+array",
+      "count": "hall_d / beam_every"
+    },
+    {
+      "id": "buttress",
+      "type": "slanted_pillar",
+      "method": "bmesh+bevel",
+      "count": 4
+    },
+    {
+      "id": "tunnel_portal",
+      "type": "hex_portal",
+      "method": "boolean+bevel",
+      "pos": "tunnel_side wall"
+    },
+    {
+      "id": "rocky_tunnel",
+      "type": "sculpted_cave",
+      "method": "sculpt-models: subdiv + voronoi displace",
+      "pos": "behind portal"
+    },
+    {
+      "id": "ramp_catwalk",
+      "type": "hard_surface_bridge",
+      "method": "bmesh",
+      "pos": "portal → tunnel, drop tunnel_drop"
+    },
+    {
+      "id": "queue_barrier",
+      "type": "post_and_rail",
+      "method": "bmesh+curves"
+    }
+  ],
+  "unique_props": [
+    {
+      "id": "office_desk",
+      "method": "hard_surface",
+      "instances": "desk_rows*desks_per_row",
+      "texture": "painted_metal"
+    },
+    {
+      "id": "crt_computer",
+      "method": "hard_surface",
+      "instances": "per desk",
+      "texture": "plastic"
+    },
+    {
+      "id": "keyboard",
+      "method": "hard_surface",
+      "instances": "per desk",
+      "texture": "plastic"
+    },
+    {
+      "id": "office_chair",
+      "method": "hard_surface",
+      "instances": "per desk",
+      "texture": "painted_metal"
+    },
+    {
+      "id": "dot_printer",
+      "method": "hard_surface",
+      "instances": 4,
+      "texture": "plastic"
+    },
+    {
+      "id": "file_cabinet",
+      "method": "hard_surface",
+      "instances": 4,
+      "texture": "painted_metal"
+    },
+    {
+      "id": "service_counter",
+      "method": "hard_surface",
+      "instances": 2,
+      "texture": "painted_metal"
+    },
+    {
+      "id": "cardboard_box",
+      "method": "hard_surface",
+      "instances": 20,
+      "texture": "cardboard"
+    },
+    {
+      "id": "paper_stack",
+      "method": "hard_surface",
+      "instances": 24,
+      "texture": "paper"
+    },
+    {
+      "id": "fluoro_lamp",
+      "method": "hard_surface",
+      "instances": 6,
+      "texture": "metal"
+    },
+    {
+      "id": "barrier_post",
+      "method": "hard_surface",
+      "instances": "queue_len+2",
+      "texture": "metal"
+    },
+    {
+      "id": "worker_backpack",
+      "method": "sculpt_lowpoly",
+      "instances": "queue_len+tunnel walkers",
+      "texture": "cloth"
+    },
+    {
+      "id": "worker_standing",
+      "method": "sculpt_lowpoly",
+      "instances": "queue_len+4",
+      "texture": "cloth"
+    },
+    {
+      "id": "clerk_sitting",
+      "method": "sculpt_lowpoly",
+      "instances": "per desk",
+      "texture": "cloth"
+    }
+  ],
+  "decals": [
+    {
+      "id": "wall_schematic_1",
+      "type": "diagram",
+      "text_nodes": [
+        "045612",
+        "192834",
+        "881005",
+        "273419",
+        "892833"
+      ]
+    },
+    {
+      "id": "wall_schematic_2",
+      "type": "diagram",
+      "text_nodes": [
+        "045612",
+        "273419",
+        "507",
+        "607",
+        "710"
+      ]
+    },
+    {
+      "id": "sign_station",
+      "type": "sign",
+      "text": "STATION {station_number}"
+    },
+    {
+      "id": "sign_hub",
+      "type": "sign",
+      "text": "ASSIGNMENT HUB"
+    },
+    {
+      "id": "sign_hub_arrow",
+      "type": "sign",
+      "text": "ASSIGNMENT HUB ↓"
+    },
+    {
+      "id": "sign_exit",
+      "type": "sign",
+      "text": "EXIT – DEEP ZONE {deep_zone}"
+    },
+    {
+      "id": "floor_arrow",
+      "type": "floor_marking",
+      "text": "→"
+    },
+    {
+      "id": "badge",
+      "type": "badge",
+      "text_nodes": [
+        "507",
+        "607",
+        "710"
+      ]
+    }
+  ],
+  "cables": {
+    "count": 6,
+    "radius": 0.035,
+    "on_floor": true
+  },
+  "lighting": {
+    "ceiling_area": {
+      "color": "#D8F4FF",
+      "power_w": 150,
+      "per": "fluoro_lamp"
+    },
+    "schematic_strip": {
+      "color": "#D8F4FF",
+      "power_w": 40
+    },
+    "tunnel_warm": {
+      "color": "#FF9933",
+      "power_w": 35,
+      "spacing": 3.5
+    },
+    "volume": {
+      "density": 0.015,
+      "anisotropy": 0.3
+    }
+  },
+  "city_embed": {
+    "how": "как соты: выемка-проём на галерее башни, за ней зал в теле башни, туннель уходит вглубь массы",
+    "chance": 0.06,
+    "min_tiers_from_edge": 1,
+    "godot_builder": "world/city/HubBuild.gd",
+    "kit_glb": "res://locations/assignment_hub/kit/"
+  }
+}

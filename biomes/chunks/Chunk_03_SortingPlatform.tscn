@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="2_room"]
+[ext_resource type="Script" path="res://core/CustomPoolSlot.gd" id="3_pool"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(16.0, 1.0, 36.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_conv"]
+size = Vector3(2.2, 1.0, 16.0)
+
+[node name="Chunk_03_SortingPlatform" type="Node3D"]
+
+[node name="SolidSortingBody" type="StaticBody3D" parent="."]
+
+[node name="FloorCol" type="CollisionShape3D" parent="SolidSortingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -18)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="ConveyorCol" type="CollisionShape3D" parent="SolidSortingBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.5, -18)
+shape = SubResource("BoxShape3D_conv")
+
+[node name="FloorVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -18)
+size = Vector3(16.0, 1.0, 36.0)
+
+[node name="SortingPlatformSlot" type="Node3D" parent="."]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.14, 0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/platform_sorting.glb"
+
+[node name="ConveyorSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.5, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/conveyor_belt.glb"
+
+[node name="PostalWorkerSlot" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.1, 0, -17.5)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_postal_worker.glb"
+
+[node name="CustomGeneratedPropSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -29)
+script = ExtResource("3_pool")
+target_size_meters = 2.4
+
+[node name="WalkInDeliveryRoom" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.8, 0, -18)
+
+
+[node name="UnderChunkGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -351.08, -18.0)
+size = Vector3(15.2, 700.0, 35.2)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)

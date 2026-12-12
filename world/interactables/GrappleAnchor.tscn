@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/interactables/GrappleAnchor.gd" id="1_anchor"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_anchor"]
+albedo_color = Color(0.12, 0.62, 0.82, 1)
+emission_enabled = true
+emission = Color(0.05, 0.35, 0.8, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_anchor"]
+material = SubResource("StandardMaterial3D_anchor")
+size = Vector3(0.35, 0.35, 0.35)
+
+[node name="GrappleAnchor" type="Node3D"]
+script = ExtResource("1_anchor")
+
+[node name="Marker" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_anchor")

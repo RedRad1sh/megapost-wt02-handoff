@@ -1,0 +1,7 @@
+Положите сюда .glb модели модулей для внутренних помещений (они подхватятся автоматически):
+- tunnel_arch_portal.glb
+- living_pod_stack.glb
+- ceiling_rib_arch.glb
+- archive_shelf_rack.glb
+- quarantine_locker.glb
+- bureau_desk.glb

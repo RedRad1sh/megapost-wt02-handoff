@@ -1,0 +1,85 @@
+{
+	"colliders": [
+		{
+			"size": "7b88b453c70178f5f1f8f228ca4d5faedcc46ae61b645902a06a2a96c00715cc",
+			"transform": "b19553e8a06bdf6750b7b8f3416277135546018fd7eb3289de86d90ed49bcc4f"
+		},
+		{
+			"size": "b94a00e6281a60a6a5e202306a146419fffc8525b2242d176b7e2c805b724872",
+			"transform": "67fda567ac7e4448251a47384b9f9e4fee167cc1b1a9628a10a7569e894161b7"
+		},
+		{
+			"size": "1660b7e32a0392bb56e4673a0df26657c44a25f691a651c996ef7a93c7c778f5",
+			"transform": "a6e35f6d15cc5128594e4f1b18f80bbeab31cfb37ecfec53cfae5c2579f8bcec"
+		},
+		{
+			"size": "4f4aaf8770d6e76d9525fb568dc3bf9946b1ab0571763a3c30a9e818a9d021c1",
+			"transform": "375c085198f490fd12504f81bec3d766ad21f2eddded1fe773793b71452338d7"
+		},
+		{
+			"size": "8d4ad2c71e926802f4115399341c3dd6ae2d1f74c1dd9731c36b34f558cf8146",
+			"transform": "4dc6f23993b873320ee200977cada6b612fcb0382ab13d56c83adc9d0d1fef09"
+		}
+	],
+	"materials": [
+		{
+			"colors": {
+				"count": 108,
+				"sha256": "7b86b6f14a60c372e6a8406990c049ebd07ac3172b342156acd9adf667e8f232"
+			},
+			"indices": {
+				"count": 0,
+				"sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+			},
+			"normals": {
+				"count": 108,
+				"sha256": "eaa9fd79e97af15a398c78367b7953b1b7149c2f1e244cb8f70b71b43211cdc9"
+			},
+			"tangents": {
+				"count": 432,
+				"sha256": "966d8671e949b46f7d6a11394ec3b5411ee007610eb8b6ce7f3e6ee2fb1c82ef"
+			},
+			"uv": {
+				"count": 108,
+				"sha256": "0cfc60272fbf509ae838df2081222a7ec4f197d47f740fbc503aab152764a354"
+			},
+			"vertices": {
+				"count": 108,
+				"sha256": "9ed8280735bc5d22f26a90c970cd8aba8c1194ba24f5988aba68504df3413bd6"
+			}
+		},
+		{
+			"colors": {
+				"count": 108,
+				"sha256": "817bbc205c13fcc8a289243d77f0483ed2e9ac78a71d43844600f63b75927d17"
+			},
+			"indices": {
+				"count": 0,
+				"sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+			},
+			"normals": {
+				"count": 108,
+				"sha256": "1f463983b668d06b3e9369502b6e96b620efd004976316d034b7b6045d360407"
+			},
+			"tangents": {
+				"count": 432,
+				"sha256": "98d35fd04346766a51b83bea242640e7ecb4000375f2f1f03ed750cb37f49de9"
+			},
+			"uv": {
+				"count": 108,
+				"sha256": "d45ef07871593e761015476e4a050187289d442173c325541749f13b9133b225"
+			},
+			"vertices": {
+				"count": 108,
+				"sha256": "22e406b2996b10135bdf5117defa51c9d220c9be25867e9bf33e93a6224b64e7"
+			}
+		}
+	],
+	"stats": {
+		"box_meshes": 2,
+		"boxes": 6,
+		"instances": 0,
+		"multimesh": 0,
+		"shapes": 5
+	}
+}

@@ -1,0 +1,50 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://world/interactables/AnimatedDoor.gd" id="1_door"]
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="2_slot"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leaf"]
+size = Vector3(2.0, 3.0, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_steel"]
+albedo_color = Color(0.32, 0.36, 0.4, 1)
+metallic = 0.55
+roughness = 0.65
+
+[node name="AnimatedDoor" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="Hinge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0, 0)
+
+[node name="DoorLeafBody" type="AnimatableBody3D" parent="Hinge"]
+sync_to_physics = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/DoorLeafBody"]
+shape = SubResource("BoxShape3D_leaf")
+
+[node name="DoorModelSlot" type="Node3D" parent="Hinge/DoorLeafBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+script = ExtResource("2_slot")
+model_path = "res://assets/models/props/delivery_door.glb"
+generate_trimesh_collision = false
+
+[node name="WhiteboxFallback" type="CSGBox3D" parent="Hinge/DoorLeafBody/DoorModelSlot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+size = Vector3(2.0, 3.0, 0.22)
+material = SubResource("StandardMaterial3D_steel")
+
+[node name="DoorSignLabel3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0.35)
+pixel_size = 0.0085
+modulate = Color(0.95, 0.88, 0.55, 1)
+text = "SECTOR 12-C // ОТСЕК #14"
+font_size = 28
+outline_size = 8
+
+[node name="DoorBeacon" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0.6)
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 1.6
+omni_range = 7.0

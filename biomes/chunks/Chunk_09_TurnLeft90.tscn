@@ -1,0 +1,47 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="2_room"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leg_z"]
+size = Vector3(10.0, 1.0, 18.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leg_x"]
+size = Vector3(10.0, 1.0, 10.0)
+
+[node name="Chunk_09_TurnLeft90" type="Node3D"]
+metadata/turn_delta = 1
+
+[node name="SolidTurnBody" type="StaticBody3D" parent="."]
+
+[node name="LegZCol" type="CollisionShape3D" parent="SolidTurnBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -9)
+shape = SubResource("BoxShape3D_leg_z")
+
+[node name="LegXCol" type="CollisionShape3D" parent="SolidTurnBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, -0.5, -13)
+shape = SubResource("BoxShape3D_leg_x")
+
+[node name="TurnLeftSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/platform_turn_left.glb"
+
+[node name="LegZVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -9)
+size = Vector3(10.0, 1.0, 18.0)
+
+[node name="LegXVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.52, -0.5, -13)
+size = Vector3(8.96, 1.0, 10.0)
+
+[node name="WalkInDeliveryRoom" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.8, 0, -11)
+
+
+[node name="UnderChunkGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, -351.08, -11.0)
+size = Vector3(18.2, 700.0, 17.2)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 0, -13)

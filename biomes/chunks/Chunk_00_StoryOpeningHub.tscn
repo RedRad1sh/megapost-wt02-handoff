@@ -1,0 +1,594 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="Script" path="res://world/interactables/RareNoteAndNPC.gd" id="2_npc"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="3_room"]
+[ext_resource type="PackedScene" path="res://world/interactables/IndustrialElevator.tscn" id="4_elev"]
+[ext_resource type="PackedScene" path="res://world/interactables/PhysicalParcel.tscn" id="5_phys"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_upper_monolith"]
+size = Vector3(18.0, 800.0, 86.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_west_cliff_seg1"]
+size = Vector3(1.0, 1200.0, 18.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_west_cliff_seg2"]
+size = Vector3(1.0, 1200.0, 8.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_east_parapet"]
+size = Vector3(0.8, 1.35, 84.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_west_cliff_seg3"]
+size = Vector3(1.0, 1200.0, 6.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back_wall"]
+size = Vector3(36.0, 1200.0, 12.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cell_divider"]
+size = Vector3(5.2, 4.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_booth"]
+size = Vector3(3.2, 2.8, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lower_monolith"]
+size = Vector3(28.0, 800.0, 82.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hall_wall"]
+size = Vector3(4.0, 600.0, 82.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_npc"]
+size = Vector3(0.9, 1.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gate"]
+size = Vector3(8.0, 6.0, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gate"]
+albedo_color = Color(0.75, 0.25, 0.2, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_warm_win"]
+albedo_color = Color(1.0, 0.76, 0.36, 1)
+emission_enabled = true
+emission = Color(1.0, 0.68, 0.25, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wire"]
+albedo_color = Color(0.08, 0.09, 0.11, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_bg"]
+albedo_color = Color(0.14, 0.16, 0.19, 1)
+roughness = 0.8
+
+[node name="Chunk_00_StoryOpeningHub" type="Node3D"]
+
+[node name="LivingTierStaticBody" type="StaticBody3D" parent="."]
+
+[node name="UpperFloorMonolithCol" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -400.0, -36)
+shape = SubResource("BoxShape3D_upper_monolith")
+
+[node name="BackStartGigaWallCol" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 200.0, 10.5)
+shape = SubResource("BoxShape3D_back_wall")
+
+[node name="WestCliffBeforeDoor14Col" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 200.0, -3.0)
+shape = SubResource("BoxShape3D_west_cliff_seg1")
+
+[node name="WestCliffAfterDoor14Col" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 200.0, -43.0)
+shape = SubResource("BoxShape3D_west_cliff_seg2")
+
+[node name="EastCourtyardParapetCol" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.55, 0.72, -36.0)
+shape = SubResource("BoxShape3D_east_parapet")
+
+[node name="WestCliffEndSeg3Col" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 200.0, -77.0)
+shape = SubResource("BoxShape3D_west_cliff_seg3")
+
+[node name="Cell884SouthWallCol"  type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.25, 3.8)
+shape = SubResource("BoxShape3D_cell_divider")
+
+[node name="Cell884NorthWallCol" type="CollisionShape3D" parent="LivingTierStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.25, -2.2)
+shape = SubResource("BoxShape3D_cell_divider")
+
+[node name="UpperFloorMonolithGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -401.05, -36)
+size = Vector3(17.2, 800.0, 84.8)
+
+[node name="UpperGalleryWalkwayPaving" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -36)
+size = Vector3(18.0, 1.0, 86.0)
+
+[node name="BackStartGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 200.0, 13.5)
+size = Vector3(48.0, 1200.0, 12.0)
+
+[node name="WestCliffSection1GigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 200.0, -3.0)
+size = Vector3(0.6, 1180.0, 17.6)
+
+[node name="WestCliffSection2GigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 200.0, -43.0)
+size = Vector3(0.6, 1180.0, 6.6)
+
+[node name="WestCliffSection3GigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 200.0, -77.0)
+size = Vector3(0.6, 1180.0, 5.6)
+
+[node name="EastCourtyardParapetVis"  type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.55, 0.72, -36.0)
+size = Vector3(0.8, 1.35, 84.0)
+
+[node name="Cell884SouthWallVis" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.17, 3.8)
+size = Vector3(5.2, 4.26, 0.5)
+
+[node name="Cell884NorthWallVis" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.17, -2.2)
+size = Vector3(5.2, 4.26, 0.5)
+
+[node name="Cell884CeilingCanopyVis" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 4.6, -9.0)
+size = Vector3(6.4, 0.5, 28.0)
+
+[node name="RealGigaTowerOpposite_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.0, 12.0, -22.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/giga_facade_module.glb"
+model_scale = Vector3(2.4, 2.6, 2.4)
+model_rotation_degrees = Vector3(0, 180, 0)
+
+[node name="RealGigaTowerOpposite_02" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.0, 95.0, -22.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/giga_facade_module.glb"
+model_scale = Vector3(2.4, 2.6, 2.4)
+model_rotation_degrees = Vector3(0, 180, 0)
+
+[node name="RealGigaMonolithOpposite_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.0, -10.0, -64.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/abyss/abyss_pillar.glb"
+model_scale = Vector3(1.6, 2.0, 1.4)
+model_rotation_degrees = Vector3(0, 180, 0)
+
+[node name="RealGigaStationOverhang_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.0, 56.0, -52.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/abyss/giga_station_block.glb"
+model_scale = Vector3(1.2, 1.2, 1.2)
+model_rotation_degrees = Vector3(0, -90, 0)
+
+[node name="RealFlaredMegapillarUnderGallery_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -1.1, -22.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/abyss/flared_megapillar.glb"
+model_scale = Vector3(1.2, 2.2, 1.5)
+
+[node name="RealFlaredMegapillarUnderGallery_02" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -1.1, -58.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/abyss/flared_megapillar.glb"
+model_scale = Vector3(1.2, 2.2, 1.5)
+
+[node name="RealSkybridgeAcrossCourtyard_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 22.0, -36.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/bridge_truss.glb"
+model_scale = Vector3(1.8, 1.8, 1.8)
+model_rotation_degrees = Vector3(0, -90, 0)
+
+[node name="CourtyardWire1" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 9.5, -12.0)
+size = Vector3(34.0, 0.08, 0.08)
+material = SubResource("StandardMaterial3D_wire")
+
+[node name="CourtyardWire2" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 18.0, -28.0)
+size = Vector3(34.0, 0.08, 0.08)
+material = SubResource("StandardMaterial3D_wire")
+
+[node name="CourtyardWire3" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, 32.0, -48.0)
+size = Vector3(34.0, 0.08, 0.08)
+material = SubResource("StandardMaterial3D_wire")
+
+[node name="CourtyardWire4" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.0, -14.0, -22.0)
+size = Vector3(34.0, 0.08, 0.08)
+material = SubResource("StandardMaterial3D_wire")
+
+[node name="LivingTierBanner3D" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.8, -5.2)
+pixel_size = 0.0095
+modulate = Color(0.95, 0.90, 0.65, 1)
+text = "ЖИЛОЙ ЯРУС 12-C ПОЧТОВОЙ МЕГАСТРУКТУРЫ — ГАЛЕРЕЯ КУРЬЕРОВ
+СЛЕВА: СПАЛЬНЫЕ ПОЧТОВЫЕ ЯЧЕЙКИ №880–888  |  СПРАВА: ГЛАВНЫЙ СОРТИРОВОЧНЫЙ КОЛОДЕЦ (-800М)"
+font_size = 24
+outline_size = 8
+
+[node name="Cell884Plaque3D" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.5, 2.5, 0.8)
+pixel_size = 0.0075
+modulate = Color(1, 0.88, 0.45, 1)
+text = "ПОЧТОВАЯ ЖИЛАЯ ЯЧЕЙКА №884 (КУРЬЕР СМЕНЫ)
+Тесная комната по типу почтовой ячейки • Выход на галерею Сектора 12-C"
+font_size = 24
+outline_size = 8
+
+[node name="Cell882Plaque3D" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 2.6, -10.0)
+pixel_size = 0.008
+modulate = Color(0.85, 0.94, 1, 1)
+text = "СПАЛЬНЫЕ ЯЧЕЙКИ КУРЬЕРОВ №880–883 (ЖИЛОЙ ЯРУС 12-C)
+Сортировщики и курьеры спят в бетонных сотах прямо у конвейерной шахты"
+font_size = 24
+outline_size = 8
+
+[node name="PlayerPersonalBunk884" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 0.8)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/courier_bunk_bench.glb"
+
+[node name="PlayerPersonalDesk884" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 0, 2.4)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/bureau_desk.glb"
+
+[node name="PodsLeftTier1" type="Node3D" parent="."]
+transform = Transform3D(2.2, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -7.2, 0, -10.5)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="PodsLeftTier2" type="Node3D" parent="."]
+transform = Transform3D(2.2, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -7.2, 8.8, -10.5)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="PodsLeftTier3" type="Node3D" parent="."]
+transform = Transform3D(2.2, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -7.2, 17.6, -10.5)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="PodsLeftTier4" type="Node3D" parent="."]
+transform = Transform3D(2.2, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -7.2, 0, -52.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="PodsLeftTier5" type="Node3D" parent="."]
+transform = Transform3D(2.2, 0, 0, 0, 2.0, 0, 0, 0, 2.0, -7.2, 8.8, -52.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="PodsOppositeWall1" type="Node3D" parent="."]
+transform = Transform3D(-4.0, 0, 0, 0, 4.0, 0, 0, 0, -4.0, 42.0, 4.0, -25.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="PodsOppositeWall2" type="Node3D" parent="."]
+transform = Transform3D(-4.0, 0, 0, 0, 4.0, 0, 0, 0, -4.0, 42.0, 22.0, -25.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/living_pod_stack.glb"
+
+[node name="CourierRestBenches" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -10.5)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/courier_bunk_bench.glb"
+
+[node name="PushCartLiving" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, -14.0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/mail_push_cart.glb"
+
+[node name="NeighborCourierNPC" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.8, 0, -9.5)
+script = ExtResource("2_npc")
+interactable_kind = 2
+custom_text = "«Видишь эти спальные капсулы в стене, 884-й? На Жилом Ярусе наши комнаты ничем не отличаются от почтовых ячеек: узкая койка, стол и гул пневмотруб. А справа за парапетом — Главная Почтовая Шахта без пола и потолка.»"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NeighborCourierNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_npc")
+
+[node name="WorkerGlb" type="Node3D" parent="NeighborCourierNPC"]
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_courier_mailbag.glb"
+
+[node name="DispatcherBoothNPC" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -20.0)
+script = ExtResource("2_npc")
+interactable_kind = 1
+custom_title = "Окно выдачи Жилого Блока 12-C"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DispatcherBoothNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("BoxShape3D_booth")
+
+[node name="BoothGlb" type="Node3D" parent="DispatcherBoothNPC"]
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/courier_booth.glb"
+
+[node name="CorneliusClerkGlb" type="Node3D" parent="DispatcherBoothNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 0.4)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_postal_worker.glb"
+
+[node name="BoothLabel3D" type="Label3D" parent="DispatcherBoothNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 1.1)
+pixel_size = 0.0085
+modulate = Color(1, 0.88, 0.45, 1)
+text = "КУРЬЕРСКАЯ СТАНЦИЯ ЖИЛОГО БЛОКА 12-C
+СТАРШИЙ СМЕНЫ КОРНЕЛИЙ [E]"
+font_size = 28
+outline_size = 8
+
+[node name="BoothWarmLight" type="OmniLight3D" parent="DispatcherBoothNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 1.8)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 2.8
+omni_range = 18.0
+
+[node name="LocalRoom_14" parent="." instance=ExtResource("3_room")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.5, 0, -25)
+room_sector = "SECTOR 12-C"
+room_number = 14
+hard_spot_variant = 0
+spawn_rare_note = true
+fixed_note_text = "«Записка смотрителя Отсека №14: За дверью открывается внутренняя сортировочная шахта Мегаструктуры высотой полтора километра. Поднимись по пологому пандусу слева на верхний консольный мост (+4.0м) и сбрось посылку на паллет приёма.»"
+
+[node name="LocalRoom_22" parent="." instance=ExtResource("3_room")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.5, 0, -60)
+room_sector = "SECTOR 12-C"
+room_number = 22
+hard_spot_variant = 0
+spawn_rare_note = true
+fixed_note_text = "«Памятка 22-й шахты: Паллет приёма расположен на верхней антресоли (+4.0м) над бездной. Поднимись по пандусу слева, пройди по стальному мосту и аккуратно опусти коробку клавишей [G] или [ЛКМ].»"
+
+[node name="PneumoPipeLiving" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.5, -7.8, 12.5, -36)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/pneumatic_pipe.glb"
+
+[node name="PickablePropStart" parent="." instance=ExtResource("5_phys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.45, 2.2)
+prop_display_name = "Талон на горячий паёк жильца ячейки №884"
+is_story_parcel = false
+
+[node name="Cell884WarmLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 3.6, 0.8)
+light_color = Color(1, 0.82, 0.52, 1)
+light_energy = 2.6
+omni_range = 16.0
+
+[node name="LivingPodsHighlightLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 4.5, -10.5)
+light_color = Color(1, 0.85, 0.60, 1)
+light_energy = 2.8
+omni_range = 22.0
+
+[node name="GalleryLight1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, -28)
+light_color = Color(0.84, 0.9, 1, 1)
+light_energy = 2.6
+omni_range = 28.0
+
+[node name="GalleryLight2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.0, -56)
+light_color = Color(0.84, 0.9, 1, 1)
+light_energy = 2.6
+omni_range = 28.0
+
+[node name="FreightElevatorToQueueHall" parent="." instance=ExtResource("4_elev")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -75)
+travel_height = -42.0
+travel_duration = 7.5
+elevator_title = "ШАХТНЫЙ ЛИФТ В ЗАЛ ОЧЕРЕДЕЙ (БЮРО МАРШРУТОВ, -42М)"
+requires_act2 = true
+
+[node name="Act2_GiantQueueHall" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -42, -78)
+
+[node name="QueueHallStaticBody" type="StaticBody3D" parent="Act2_GiantQueueHall"]
+
+[node name="FloorMonolithCol" type="CollisionShape3D" parent="Act2_GiantQueueHall/QueueHallStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -400.0, -38)
+shape = SubResource("BoxShape3D_lower_monolith")
+
+[node name="LeftWallCol" type="CollisionShape3D" parent="Act2_GiantQueueHall/QueueHallStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 150.0, -38)
+shape = SubResource("BoxShape3D_hall_wall")
+
+[node name="RightWallCol" type="CollisionShape3D" parent="Act2_GiantQueueHall/QueueHallStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 150.0, -38)
+shape = SubResource("BoxShape3D_hall_wall")
+
+[node name="HallFloorMonolithGigaWall" type="CSGBox3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -401.1, -41.0)
+size = Vector3(27.2, 800.0, 74.0)
+
+[node name="HallFloorTopPaving" type="CSGBox3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -40.5)
+size = Vector3(28.0, 1.0, 75.0)
+
+[node name="HallLeftGigaWall" type="CSGBox3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 7.0, -40.5)
+size = Vector3(1.0, 13.8, 74.0)
+
+[node name="HallRightGigaWall" type="CSGBox3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 7.0, -40.5)
+size = Vector3(1.0, 13.8, 74.0)
+
+[node name="HallCeilingVis" type="CSGBox3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.3, -40.5)
+size = Vector3(28.0, 0.6, 74.0)
+
+[node name="PortalArchEntry" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, -4)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/tunnel_arch_portal.glb"
+
+[node name="CeilingRib_01" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(2.4, 0, 0, 0, 2.6, 0, 0, 0, 2.0, 0, 0, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/ceiling_rib_arch.glb"
+
+[node name="CeilingRib_02" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(2.4, 0, 0, 0, 2.6, 0, 0, 0, 2.0, 0, 0, -38)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/ceiling_rib_arch.glb"
+
+[node name="CeilingRib_03" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(2.4, 0, 0, 0, 2.6, 0, 0, 0, 2.0, 0, 0, -58)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/ceiling_rib_arch.glb"
+
+[node name="FilingWallLeft" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -11.8, 0, -24)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/incident_filing_wall.glb"
+
+[node name="FilingWallRight" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(-1, 0, 0, 0, 1.5, 0, 0, 0, -1.5, 11.8, 0, -24)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/incident_filing_wall.glb"
+
+[node name="QuarantineUnitLeft" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -46)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/quarantine_locker.glb"
+
+[node name="AnomalyCageDisplay" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -44)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/anomaly_cage_table.glb"
+
+[node name="GhostChuteDisplay" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.2, 0, -56)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/ghost_drop_chute.glb"
+
+[node name="AcousticScannerGate" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, -12)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/acoustic_scanner_arch.glb"
+
+[node name="BureauDeskRow_01" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -22)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/bureau_desk.glb"
+
+[node name="BureauDeskRow_02" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -38)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/bureau_desk.glb"
+
+[node name="BureauDeskRow_03" type="Node3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -30)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/indoors/bureau_desk.glb"
+
+[node name="QueueCourier_01" type="StaticBody3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.2, 0, -24)
+script = ExtResource("2_npc")
+interactable_kind = 2
+custom_text = "«Я спустился сюда с 412-го сортировочного яруса Мегаструктуры. Всех, кто отработал местную норму, Бюро Маршрутов переводит на дальние мосты в Глубокую Зону 9.»"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Act2_GiantQueueHall/QueueCourier_01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_npc")
+
+[node name="WorkerGlb" type="Node3D" parent="Act2_GiantQueueHall/QueueCourier_01"]
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_postal_worker.glb"
+
+[node name="QueueCourier_02" type="StaticBody3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.2, 0, -42)
+script = ExtResource("2_npc")
+interactable_kind = 2
+custom_text = "«Иди к 14-му окну Инспектора в конце зала. Твой номер 884 уже вызвали на маршрут Дальнего Следования.»"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Act2_GiantQueueHall/QueueCourier_02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("BoxShape3D_npc")
+
+[node name="WorkerGlb" type="Node3D" parent="Act2_GiantQueueHall/QueueCourier_02"]
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_postal_worker.glb"
+
+[node name="RouteBureauInspectorNPC" type="StaticBody3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -58)
+script = ExtResource("2_npc")
+interactable_kind = 3
+custom_title = "Инспектор Бюро Маршрутов"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Act2_GiantQueueHall/RouteBureauInspectorNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("BoxShape3D_booth")
+
+[node name="InspectorBoothGlb" type="Node3D" parent="Act2_GiantQueueHall/RouteBureauInspectorNPC"]
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/courier_booth.glb"
+
+[node name="InspectorWorkerGlb" type="Node3D" parent="Act2_GiantQueueHall/RouteBureauInspectorNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 0.5)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_postal_worker.glb"
+
+[node name="InspectorBanner3D" type="Label3D" parent="Act2_GiantQueueHall/RouteBureauInspectorNPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 1.2)
+pixel_size = 0.009
+modulate = Color(1, 0.85, 0.4, 1)
+text = "ASSIGNMENT HUB — ОКНО №14
+НАЗНАЧЕНИЕ ДАЛЬНЕГО СЛЕДОВАНИЯ [E]"
+font_size = 30
+outline_size = 8
+
+[node name="GiantWallRouteMapBoard" type="Label3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.1, 8.5, -36)
+pixel_size = 0.014
+modulate = Color(0.75, 0.92, 1, 1)
+text = "БЮРО МАРШРУТОВ МЕГАСТРУКТУРЫ // ASSIGNMENT HUB
+[045612] ───► [192834] ───► [ROUTING HUB 412] ───► [DEEP ZONE 9]
+[892833] ───► [SECTOR C-7] ──► [QUARANTINE Z-9] ───► [VOID BRIDGE 04]"
+font_size = 28
+outline_size = 8
+
+[node name="DeepZoneBlastGate" type="StaticBody3D" parent="Act2_GiantQueueHall" groups=["deep_zone_blast_gate"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, -73)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Act2_GiantQueueHall/DeepZoneBlastGate"]
+shape = SubResource("BoxShape3D_gate")
+
+[node name="GateVisual" type="CSGBox3D" parent="Act2_GiantQueueHall/DeepZoneBlastGate"]
+size = Vector3(8.0, 6.0, 0.8)
+material = SubResource("StandardMaterial3D_gate")
+
+[node name="GateSign3D" type="Label3D" parent="Act2_GiantQueueHall/DeepZoneBlastGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.5)
+pixel_size = 0.01
+modulate = Color(1, 0.9, 0.5, 1)
+text = "EXIT — DEEP ZONE 9 (ТРАНЗИТНЫЙ КАНЬОН ПОЧТОВОЙ МЕГАСТРУКТУРЫ)
+[Получите назначение у Инспектора в Окне №14]"
+font_size = 28
+outline_size = 8
+
+[node name="HallLight_01" type="OmniLight3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, -20)
+light_color = Color(0.82, 0.92, 1, 1)
+light_energy = 3.0
+omni_range = 28.0
+
+[node name="HallLight_02" type="OmniLight3D" parent="Act2_GiantQueueHall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, -52)
+light_color = Color(0.82, 0.92, 1, 1)
+light_energy = 3.0
+omni_range = 28.0
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -42, -154)

@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/parkour/course/ServiceCourse.gd" id="1"]
+[ext_resource type="PackedScene" path="res://player/PlayerCourier.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://addons/megapost_menu/PauseMenu.tscn" id="3"]
+
+[node name="ServiceCourse" type="Node3D"]
+script = ExtResource("1")
+
+[node name="CourseStructure" type="Node3D" parent="."]
+
+[node name="PlayerCourier" parent="." instance=ExtResource("2")]
+position = Vector3(-8.6, 494.045, 35)
+
+[node name="PauseMenu" parent="." instance=ExtResource("3")]

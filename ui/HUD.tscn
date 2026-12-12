@@ -1,0 +1,311 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/HUD.gd" id="1_hud"]
+[ext_resource type="Script" path="res://ui/NotebookModal.gd" id="2_notebook"]
+[ext_resource type="Script" path="res://ui/ChipRouteLine.gd" id="3_chiproute"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="VBoxContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 28.0
+offset_top = 18.0
+offset_right = -540.0
+offset_bottom = 120.0
+grow_horizontal = 2
+
+[node name="DeliveriesLabel" type="Label" parent="RootControl/TopBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "ДОСТАВЛЕНО: 0"
+
+[node name="DistrictLabel" type="Label" parent="RootControl/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "ЖИЛОЙ — отсек 12-С"
+
+[node name="ObjectiveLabel" type="Label" parent="RootControl/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 17
+text = "ЗАДАЧА: Подойдите к окну Местной Курьерской Станции [E]"
+autowrap_mode = 2
+
+[node name="OrderPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -520.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 136.0
+grow_horizontal = 0
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/OrderPanel"]
+layout_mode = 2
+
+[node name="ClassLabel" type="Label" parent="RootControl/OrderPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "РУКИ СВОБОДНЫ"
+
+[node name="AddressLabel" type="Label" parent="RootControl/OrderPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Можно нести посылку или поднимать предметы [E]"
+
+[node name="HintLabel" type="Label" parent="RootControl/OrderPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ожидание следующего отправления"
+
+[node name="ChipRouteLine" type="Control" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_chiproute")
+
+[node name="ChipPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -196.0
+offset_right = 300.0
+offset_bottom = -52.0
+grow_vertical = 0
+modulate = Color(1, 1, 1, 0.92)
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/ChipPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ChipHeader" type="Label" parent="RootControl/ChipPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.44, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "ЧИП · СЛУЖЕБНЫЙ КОНТУР"
+
+[node name="ChipRoute" type="Label" parent="RootControl/ChipPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+text = "ПРОГРАММА · ОЖИДАНИЕ ЗАКАЗА"
+
+[node name="ChipDeadline" type="Label" parent="RootControl/ChipPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "--:--"
+
+[node name="ChipRating" type="Label" parent="RootControl/ChipPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+text = "РЕЙТИНГ 0.62"
+
+[node name="ChipAnomaly" type="Label" parent="RootControl/ChipPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 12
+text = "НОРМА 0%"
+
+[node name="ChipAnomalyBar" type="ProgressBar" parent="RootControl/ChipPanel/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+show_percentage = false
+value = 0.0
+
+[node name="ChipMessage" type="Label" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -238.0
+offset_right = 640.0
+offset_bottom = -200.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.44, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+autowrap_mode = 2
+
+[node name="Crosshair" type="Label" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
+text = "·"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -95.0
+offset_right = 460.0
+offset_bottom = -52.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
+theme_override_font_sizes/font_size = 19
+text = ""
+horizontal_alignment = 1
+
+[node name="ControlsHint" type="Label" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -42.0
+offset_right = 1520.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.68, 0.74, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "[WASD] Шаг   [Shift] Бег   [Пробел] Прыжок/вольт/волран/уступ   [Ctrl] Подкат-кувырок   [Q] Разворот 180°   [E] Взаимодействие   [R] Блокнот   [ЛКМ / G] Положить посылку   [F9] Вид от третьего лица (тело)   [F2] Графика"
+
+[node name="StatusBanner" type="Label" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -210.0
+offset_right = 520.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 20
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StartupCover" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.065, 0.088, 0.115, 1)
+
+[node name="LoadingPanel" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 150.0
+offset_right = 260.0
+offset_bottom = 205.0
+grow_horizontal = 2
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/LoadingPanel"]
+layout_mode = 2
+
+[node name="LoadingLabel" type="Label" parent="RootControl/LoadingPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "ЗАГРУЗКА МИРА"
+horizontal_alignment = 1
+
+[node name="LoadingProgress" type="ProgressBar" parent="RootControl/LoadingPanel/VBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+show_percentage = false
+
+[node name="DialogueModal" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -340.0
+offset_right = 480.0
+offset_bottom = -105.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/DialogueModal"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/DialogueModal/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SpeakerLabel" type="Label" parent="RootControl/DialogueModal/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.42, 1)
+theme_override_font_sizes/font_size = 20
+text = "▌ СТАРШИЙ СМЕНЫ КОРНЕЛИЙ"
+
+[node name="DialogueBody" type="Label" parent="RootControl/DialogueModal/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Текст сюжетного диалога..."
+autowrap_mode = 2
+
+[node name="ChoicesLabel" type="Label" parent="RootControl/DialogueModal/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "[1 / E] Продолжить"
+horizontal_alignment = 2
+
+[node name="NotebookModal" type="Control" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_notebook")

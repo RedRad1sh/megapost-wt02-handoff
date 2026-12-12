@@ -1,0 +1,230 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="2_room"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_main_walk"]
+size = Vector3(8.5, 1.0, 48.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cross_bridge"]
+size = Vector3(26.0, 1.0, 7.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_ledge"]
+size = Vector3(7.0, 1.0, 48.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_giga_wall"]
+size = Vector3(2.0, 800.0, 9.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_giga"]
+albedo_color = Color(0.28, 0.32, 0.36, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truss"]
+albedo_color = Color(0.32, 0.35, 0.38, 1)
+metallic = 0.6
+roughness = 0.6
+
+[node name="Chunk_02_StraightBridge" type="Node3D"]
+
+[node name="TransitCanyonStaticBody" type="StaticBody3D" parent="."]
+
+[node name="CenterBridgeCol" type="CollisionShape3D" parent="TransitCanyonStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -24)
+shape = SubResource("BoxShape3D_main_walk")
+
+[node name="CrossBridgeCol" type="CollisionShape3D" parent="TransitCanyonStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -24)
+shape = SubResource("BoxShape3D_cross_bridge")
+
+[node name="LeftWallLedgeCol" type="CollisionShape3D" parent="TransitCanyonStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, -0.5, -24)
+shape = SubResource("BoxShape3D_side_ledge")
+
+[node name="RightWallLedgeCol" type="CollisionShape3D" parent="TransitCanyonStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, -0.5, -24)
+shape = SubResource("BoxShape3D_side_ledge")
+
+[node name="LeftGigaBuildingWallCol" type="CollisionShape3D" parent="TransitCanyonStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0, -4.5)
+shape = SubResource("BoxShape3D_giga_wall")
+
+[node name="RightGigaBuildingWallCol" type="CollisionShape3D" parent="TransitCanyonStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, -4.5)
+shape = SubResource("BoxShape3D_giga_wall")
+
+[node name="LeftGigaWallTowerVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.8, 0, -4.5)
+size = Vector3(10.0, 900.0, 8.8)
+material = SubResource("StandardMaterial3D_giga")
+
+[node name="RightGigaWallTowerVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 0, -4.5)
+size = Vector3(10.0, 900.0, 8.8)
+material = SubResource("StandardMaterial3D_giga")
+
+[node name="LeftGigaFacadeDetail_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, -16.8, 6.0, -12)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/giga_facade_module.glb"
+
+[node name="LeftGigaFacadeDetail_02" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, -16.8, 6.0, -36)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/giga_facade_module.glb"
+
+[node name="RightGigaFacadeDetail_01" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.5, 0, 0, 0, -1, 16.8, 6.0, -12)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/giga_facade_module.glb"
+
+[node name="RightGigaFacadeDetail_02" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1.5, 0, 0, 0, -1, 16.8, 6.0, -36)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/giga_facade_module.glb"
+
+[node name="LeftWallCantileverLedgeVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, -0.5, -24)
+size = Vector3(7.0, 1.0, 48.0)
+material = SubResource("StandardMaterial3D_truss")
+
+[node name="RightWallCantileverLedgeVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, -0.5, -24)
+size = Vector3(7.0, 1.0, 48.0)
+material = SubResource("StandardMaterial3D_truss")
+
+[node name="CenterWalkwayVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -24)
+size = Vector3(8.5, 1.0, 48.0)
+material = SubResource("StandardMaterial3D_truss")
+
+[node name="CrossBridgeLeftVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.125, -0.52, -24)
+size = Vector3(3.60, 0.92, 7.0)
+material = SubResource("StandardMaterial3D_truss")
+
+[node name="CrossBridgeRightVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.125, -0.52, -24)
+size = Vector3(3.60, 0.92, 7.0)
+material = SubResource("StandardMaterial3D_truss")
+
+[node name="BridgeTrussCrossSpan" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -0.15, -24)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/bridge_truss.glb"
+
+[node name="BridgeTrussUpperSpan" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 18.0, -14)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/bridge_truss.glb"
+
+[node name="BridgeTrussLowerSpan" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -16.0, -34)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/bridge_truss.glb"
+
+[node name="LeftStrutBracket_01" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.0, 0, -10)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/support_strut_bracket.glb"
+
+[node name="LeftStrutBracket_02" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12.0, 0, -38)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/support_strut_bracket.glb"
+
+[node name="RightStrutBracket_01" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0, 0, -10)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/support_strut_bracket.glb"
+
+[node name="RightStrutBracket_02" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0, 0, -38)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/support_strut_bracket.glb"
+
+[node name="LeftSuspensionCables" type="Node3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 4.5, 0, 0, 0, 1.5, -8.5, 16.0, -16)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/hanging_cables.glb"
+
+[node name="RightSuspensionCables" type="Node3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 4.5, 0, 0, 0, 1.5, 8.5, 16.0, -32)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/hanging_cables.glb"
+
+[node name="RightWallCagedLadder" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 2.0, 0, 1, 0, 0, 14.2, 12.0, -8)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/caged_wall_ladder.glb"
+
+[node name="LeftLedgeCourierWithCart" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -14)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/npc_postal_worker.glb"
+
+[node name="LeftLedgePushCart" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0, -16.2)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/mail_push_cart.glb"
+
+[node name="LeftLedgeSign3D" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.9, -0.2, -14)
+pixel_size = 0.011
+modulate = Color(0.85, 0.92, 0.98, 1)
+text = "LEVEL 412 - ROUTING HUB"
+font_size = 28
+outline_size = 8
+
+[node name="RightLedgeSign3D" type="Label3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.9, -0.2, -14)
+pixel_size = 0.011
+modulate = Color(0.85, 0.92, 0.98, 1)
+text = "CANAL 7 - SECTOR G"
+font_size = 28
+outline_size = 8
+
+[node name="HoveringPatrolDrone_01" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 7.5, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/searchlight_drone.glb"
+
+[node name="DroneSearchlight_01" type="SpotLight3D" parent="HoveringPatrolDrone_01"]
+transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, 0, -0.2, 0.8)
+light_color = Color(0.75, 0.94, 1, 1)
+light_energy = 4.5
+spot_range = 38.0
+spot_angle = 28.0
+
+[node name="HoveringPatrolDrone_02" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 11.5, -36)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/props/searchlight_drone.glb"
+
+[node name="DroneSearchlight_02" type="SpotLight3D" parent="HoveringPatrolDrone_02"]
+transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, 0, -0.2, 0.8)
+light_color = Color(0.75, 0.94, 1, 1)
+light_energy = 4.5
+spot_range = 38.0
+spot_angle = 28.0
+
+[node name="WalkInGigaBuildingLeft" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.8, 0, -24)
+
+[node name="WalkInGigaBuildingRight" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.8, 0, -24)
+
+
+[node name="UnderChunkGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -351.08, -24.0)
+size = Vector3(7.7, 700.0, 47.2)
+
+[node name="UnderLeftLedgeGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, -351.08, -24.0)
+size = Vector3(6.6, 700.0, 47.2)
+
+[node name="UnderRightLedgeGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, -351.08, -24.0)
+size = Vector3(6.6, 700.0, 47.2)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)

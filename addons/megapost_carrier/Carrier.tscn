@@ -1,0 +1,19 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://addons/megapost_carrier/Carrier.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/megapost_carrier/Porter.glb" id="2"]
+[ext_resource type="ArrayMesh" path="res://addons/megapost_carrier/PorterShadow.res" id="3_shadow"]
+[ext_resource type="ArrayMesh" path="res://addons/megapost_carrier/PorterMid.res" id="4_mid"]
+[ext_resource type="ArrayMesh" path="res://addons/megapost_carrier/PorterFar.res" id="5_far"]
+[ext_resource type="ArrayMesh" path="res://addons/megapost_carrier/PorterNearRig.res" id="6_rig"]
+[ext_resource type="ArrayMesh" path="res://addons/megapost_carrier/PorterNearChassis.res" id="7_chassis"]
+
+[node name="Carrier" type="Node3D"]
+script = ExtResource("1")
+city_shadow_mesh = ExtResource("3_shadow")
+city_mid_mesh = ExtResource("4_mid")
+city_far_mesh = ExtResource("5_far")
+city_near_rig = ExtResource("6_rig")
+city_near_chassis = ExtResource("7_chassis")
+
+[node name="Rig" parent="." instance=ExtResource("2")]

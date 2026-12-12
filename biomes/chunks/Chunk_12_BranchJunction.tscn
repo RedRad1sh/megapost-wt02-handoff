@@ -1,0 +1,59 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://world/interactables/WalkInDeliveryRoom.tscn" id="2_room"]
+[ext_resource type="PackedScene" path="res://world/interactables/IndustrialElevator.tscn" id="3_elev"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_center"]
+size = Vector3(16.0, 1.0, 28.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wing"]
+size = Vector3(12.0, 1.0, 10.0)
+
+[node name="Chunk_12_BranchJunction" type="Node3D"]
+
+[node name="SolidJunctionBody" type="StaticBody3D" parent="."]
+
+[node name="CenterCol" type="CollisionShape3D" parent="SolidJunctionBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -14)
+shape = SubResource("BoxShape3D_center")
+
+[node name="LeftWingCol" type="CollisionShape3D" parent="SolidJunctionBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -0.5, -14)
+shape = SubResource("BoxShape3D_wing")
+
+[node name="RightWingCol" type="CollisionShape3D" parent="SolidJunctionBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -0.5, -14)
+shape = SubResource("BoxShape3D_wing")
+
+[node name="JunctionHubSlot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/platform_junction_hub.glb"
+
+[node name="CenterVisual" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -14)
+size = Vector3(16.0, 1.0, 28.0)
+
+[node name="StairsDownDecor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -18)
+script = ExtResource("1_slot")
+model_path = "res://assets/models/chunks/platform_stairs_down.glb"
+
+[node name="WalkInRoomLeftWing" parent="." instance=ExtResource("2_room")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.5, 0, -14)
+
+[node name="SideFreightElevator" parent="." instance=ExtResource("3_elev")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -10)
+travel_height = 24.0
+travel_duration = 5.5
+elevator_title = "ВЕРТИКАЛЬНЫЙ ЛИФТ ОБЗОРНОЙ БАШНИ (+24М)"
+requires_act2 = false
+
+
+[node name="UnderChunkGigaWall" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -351.08, -14.0)
+size = Vector3(35.2, 700.0, 27.2)
+
+[node name="ExitSocket_01" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)

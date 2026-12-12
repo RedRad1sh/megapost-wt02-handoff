@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/interactables/ReceivingCell.gd" id="1_cell"]
+
+[node name="ReceivingCell" type="Node3D" groups=["receiving_cell"]]
+script = ExtResource("1_cell")

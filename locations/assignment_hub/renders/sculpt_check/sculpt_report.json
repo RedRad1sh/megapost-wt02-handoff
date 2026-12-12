@@ -1,0 +1,23 @@
+{
+ "object": "worker_standing",
+ "faces": 1365,
+ "vertices": 752,
+ "dimensions_m": [
+  0.5946,
+  0.3629,
+  1.8316
+ ],
+ "multires_levels": 0,
+ "scale_applied": true,
+ "non_manifold_edges": 0,
+ "open_boundary_edges": 0,
+ "loose_vertices": 0,
+ "mirror_error_mean_pct": 0.314,
+ "mirror_error_max_pct": 2.327,
+ "busy_face_share_pct": 10.55,
+ "checks": {
+  "scale applied": true,
+  "no non-manifold edges": true,
+  "no loose vertices": true
+ }
+}

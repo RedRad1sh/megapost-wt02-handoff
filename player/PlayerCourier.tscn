@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://player/PlayerCourier.gd" id="1_player"]
+[ext_resource type="Script" path="res://core/AutoModelSlot.gd" id="2_slot"]
+[ext_resource type="Script" path="res://player/CourierAvatar.gd" id="3_body"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_courier"]
+radius = 0.42
+height = 1.85
+
+[node name="PlayerCourier" type="CharacterBody3D" groups=["player_courier"]]
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("CapsuleShape3D_courier")
+
+[node name="Body" type="Node3D" parent="."]
+script = ExtResource("3_body")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+rotation = Vector3(-0.34906585, 0, 0)
+current = true
+fov = 68.0
+near = 0.35
+far = 9000.0
+
+[node name="InteractRay" type="RayCast3D" parent="Head/Camera3D"]
+target_position = Vector3(0, 0, -3.8)
+collide_with_areas = true
+
+[node name="SpotLight3D" type="SpotLight3D" parent="Head/Camera3D"]
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 1.6
+spot_range = 34.0
+spot_angle = 44.0
+
+[node name="HandSocket" type="Node3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.28, -0.58)
+
+[node name="HeldParcelSlot" type="Node3D" parent="Head/Camera3D/HandSocket"]
+script = ExtResource("2_slot")
+model_path = "res://assets/models/parcels/parcel_box.glb"
+generate_trimesh_collision = false
+
+[node name="WhiteboxFallback" type="CSGBox3D" parent="Head/Camera3D/HandSocket/HeldParcelSlot"]
+size = Vector3(0.38, 0.28, 0.38)

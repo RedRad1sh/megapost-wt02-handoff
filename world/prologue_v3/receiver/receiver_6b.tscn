@@ -1,0 +1,70 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://world/prologue_v3/receiver/receiver_6b.gd" id="1"]
+[ext_resource type="Script" path="res://world/prologue_v3/receiver/intake_visual.gd" id="2"]
+[ext_resource type="Script" path="res://world/prologue_v3/receiver/prologue_order_adapter.gd" id="3"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+size = Vector3(0.24, 0.18, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tape"]
+size = Vector3(0.26, 0.02, 0.05)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_glue"]
+size = Vector2(0.12, 0.03)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_strand"]
+radius = 0.012
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="Mat_glue"]
+transparency = 1
+albedo_color = Color(0.7, 0.68, 0.5, 1.0)
+
+[sub_resource type="BoxShape3D" id="Shape_tray"]
+size = Vector3(0.4, 0.1, 0.4)
+
+[node name="Receiver6B" type="Node3D"]
+script = ExtResource("1")
+adapter_path = NodePath("OrderAdapter")
+
+[node name="OrderAdapter" type="Node" parent="."]
+script = ExtResource("3")
+use_autoload = true
+autoload_node = NodePath("/root/PrologueOrder")
+
+[node name="Tray" type="StaticBody3D" parent="."]
+
+[node name="TrayCol" type="CollisionShape3D" parent="Tray"]
+shape = SubResource("Shape_tray")
+
+[node name="TrayMesh" type="MeshInstance3D" parent="Tray"]
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Box" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("BoxMesh_box")
+visible = false
+
+[node name="Tape" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("BoxMesh_tape")
+visible = false
+
+[node name="Glue" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("PlaneMesh_glue")
+material_override = SubResource("Mat_glue")
+visible = false
+
+[node name="Strand0" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("CapsuleMesh_strand")
+
+[node name="Strand1" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("CapsuleMesh_strand")
+
+[node name="Strand2" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("CapsuleMesh_strand")
+
+[node name="SndTape" type="AudioStreamPlayer3D" parent="."]
+
+[node name="SndThunk" type="AudioStreamPlayer3D" parent="."]

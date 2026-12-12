@@ -1,0 +1,37 @@
+[font_size=16][b]МЕГАПОЧТА · ЛИЦЕНЗИИ И АВТОРЫ[/b][/font_size]
+
+Краткая выписка из CREDITS.md проекта. Полные ссылки, манифесты и хеши — в файле CREDITS.md и в лицензиях рядом с ассетами. Авторы ассетов не поддерживают и не одобряют игру.
+
+[b]КОД[/b]
+Godot Engine 4.7 — MIT License, © Juan Linietsky, Ariel Manzur и участники проекта Godot.
+Beehave (addons/beehave) — MIT License, © 2023 bitbrain.
+Система меню (addons/megapost_menu): главное меню, пауза, настройки, переназначение клавиш, лицензии — оригинальная работа проекта, MIT License. Иконки рисуются кодом, внешних изображений нет.
+HUD (addons/megapost_hud), процедурная архитектура, геймплей, тексты блокнота — оригинальная работа проекта.
+
+[b]ШРИФТЫ[/b]
+DejaVu Sans Mono, DejaVu Sans Condensed (шрифт HUD и меню) — Bitstream Vera License, © 2003 Bitstream, Inc.; изменения DejaVu — public domain. LICENSE: addons/megapost_hud/fonts/LICENSE.txt
+BadScript, MarckScript, IBM Plex Serif, IBM Plex Mono — SIL Open Font License 1.1 (Google Fonts / IBM). Тексты лицензий: assets/fonts/*-OFL.txt
+
+[b]МОДЕЛИ · POLY HAVEN — CC0 1.0 (public domain dedication)[/b]
+Old Bed Frame (Luca B); Painted Wooden Table, Painted Wooden Nightstand, Painted Wooden Cabinet (Kirill Sannikov); Wooden Bookshelf Worn, Metal Stool 02, Industrial Caged Sconce (Ulan Cabanilla); Binder Notebook (DaDrood); Vintage Radio Transceiver, Metal Toolbox, Adjustable Wrench (Mateusz Sadek); Screwdrivers 02 (BKS); Utility Box 02 (James Ray Cock); Exterior Aircon Unit (Monsta3D); Tool Cart (Savva Zakharov); Electric Stove, Pot Enamel 01, Modular Pipes, Modular Electric Cables (Kuutti Siitonen); Vintage Electric Kettle (SV Garip); Book Encyclopedia Set 01 (John Malcolm); Rubber Boots (L); Cassette Player (Oday Abuzaeed); Throw Pillows 01 (Serhii Khromov); Vintage Day Bed (Aron Łyczek); Rough Linen (colormass — фото / Rico Cilliers — обработка); Modern Arm Chair 01 (Vibrant Nordic). Полный список: polyhaven.com/license.
+
+[b]МОДЕЛИ · ДРУГИЕ ИСТОЧНИКИ[/b]
+Delivery_Male_01 — Microsoft Rocketbox, MIT License (assets/models/interior_staff/Rocketbox_LICENSE.txt).
+Mechanic Low Poly Character — 00amza / Hamza Sajid, Sketchfab, [b]CC BY 4.0[/b].
+Filthy Metal Sink — Mark Peters, Sketchfab, [b]CC BY 4.0[/b].
+An old metal cup — Netiks, Sketchfab, [b]CC BY 4.0[/b].
+Small Old Rusted oven — Sousinho, Sketchfab, [b]CC BY 4.0[/b].
+Old Rusted Light Bulb — OPREXT, Sketchfab, [b]CC BY 4.0[/b].
+Antique Book Set — FrodoUndead, Sketchfab, [b]CC BY 4.0[/b].
+Old Paper & Cardboard Boxes — TooManyDemons, Sketchfab, [b]CC BY 4.0[/b].
+Simple Old Metal Table — MaX3Dd, Sketchfab Standard (не CC0; только внутри сцены).
+Post apocalyptic furniture pack — assetfactory, Sketchfab Standard (не CC0; только внутри сцены).
+
+[b]ТЕКСТУРЫ[/b]
+Бетон, сталь, ржавчина, решётка, крашеный металл, архивная бумага — ambientCG, CC0 1.0. Манифест: assets/materials/manifest.json.
+
+[b]ЗВУК[/b]
+Гул мегаструктуры, шаги, сканеры, бумага и штампы — процедурный синтез в коде проекта (оригинальная работа). Фоновая музыка не входит в сборку; свои треки кладите в assets/audio/music/ только со свободной лицензией (CC0 / CC BY / OFL-совместимой) и указывайте автора здесь и в CREDITS.md.
+
+[b]КАК ЭТО ПРАВИЛЬНО ЦИТИРОВАТЬ[/b]
+CC BY 4.0 требует указания автора, лицензии и источника; при изменении — пометки об изменениях. Все изменения моделей и материалов выполнены проектом MegaPost; оригинальные встроенные уведомления авторов сохранены.
