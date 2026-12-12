@@ -40,6 +40,7 @@ var departure := false
 var meter: Label
 var lift_level: Label
 var reticle: Label
+var moves := {}
 
 func _label(parent: CanvasLayer,y: float,size: int) -> Label:
 	var label := Label.new()
@@ -97,6 +98,8 @@ func setup(root: Node) -> void:
 	reticle.text = "·"
 	_resize()
 	GameSettings.changed.connect(_setting_changed)
+	GameSettings.bindings_changed.connect(_movement_labels)
+	_movement_labels()
 	order.changed.connect(_on_change)
 	sound.play(q,Vector3(99,-26,59),"pump",-9.0,29)
 	sound.play(q,Vector3(3,-40.6,68.4),"rail",-15.0,11)
@@ -106,6 +109,58 @@ func setup(root: Node) -> void:
 
 	for id in ["SndTape","SndThunk"]:
 		session.receiver.get_node(id).bus = &"SFX"
+
+# Text only. No input capture, automatic turn, time dilation or quest gate.
+func _movement_labels() -> void:
+	var j := GameSettings.binding_label("jump")
+	var sprint := GameSettings.binding_label("sprint")
+	var forward := GameSettings.binding_label("move_forward")
+	var duck := GameSettings.binding_label("crouch")
+	var turn := GameSettings.binding_label("parkour_turn_180")
+	var wall := "правой" if q.mirrored else "левой"
+	var out := "влево" if q.mirrored else "вправо"
+	moves = {
+		"low": "[%s]  Пригнись или проскользни под лентой" % duck,
+		"vault": "[%s]  Перемахни через борт" % j,
+		"gap": "[%s]  Разбег     [%s]  Прыгни с белой полосы на кожух" % [sprint,j],
+		"under": "[%s]  Под трубу" % duck,
+		"lift": "Лицом к светлой кромке   ·   [%s] + [%s]  Вверх" % [forward,j],
+		"wall": "Разбег вдоль %s стены  [%s]   ·   У края зажми [%s]\nУ двух полос поверни %s и снова нажми [%s]" % [wall,sprint,j,out,j],
+		"run": "У двух полос поверни %s к огням   ·   [%s]  Оттолкнись" % [out,j],
+		"drain": "Вдоль лотка к уклону   ·   Вернись к разбегу",
+		"grip": "К светлой кромке   ·   Держи [%s] и [%s] до зацепа" % [forward,j],
+		"hang": "[%s]  Подтянись" % forward,
+		"face": "Забеги на стену между огнями  [%s] + [%s]\nНа стене  [%s]  и сразу ещё раз  [%s]" % [forward,j,turn,j],
+		"turn": "[%s]  Разворот     [%s]  Отскок" % [turn,j],
+		"push": "[%s]  Оттолкнись" % j,
+		"truss": "[%s]  Перепрыгни стык фермы" % j
+	}
+
+func _movement_hint(p: Vector3) -> String:
+	var motor: ParkourMotor = session.player.parkour
+	if motor.state==ParkourMotor.S.LEDGE_HANG: return moves.hang
+	if motor.state==ParkourMotor.S.LEDGE_PULLUP: return ""
+	if p.x>108 and p.x<116 and p.z>53 and p.z<65 and p.y < -20.45:
+		if motor.state==ParkourMotor.S.WALLCLIMB:
+			return moves.push if motor.walls.turn_180_active or motor.walls.has_turned else moves.turn
+		if session.player.is_on_floor(): return moves.face
+	if p.z>58 and p.z<65 and p.y > -14 and p.y < -9 and p.x>64 and p.x<77:
+		return moves.truss
+	if p.z>82 and p.z<86 and p.x>75.5 and p.x<85.5 and p.y < -31.7:
+		return moves.grip
+	if p.y > -37: return ""
+	if p.z>=66 and p.z<=71 and p.x<43:
+		if p.x>-6 and p.x<5.6: return moves.low
+		if p.x>16 and p.x<23.1: return moves.vault
+		if p.x>=23.1 and p.x<32.3: return moves.lift if p.y < -43 else moves.gap
+		if p.x>=32.3 and p.x<37.5: return moves.under
+	if p.x>48 and p.x<76 and p.z>=66:
+		if motor.state==ParkourMotor.S.WALLRUN: return moves.run
+		if p.y < -43.6 or (p.z>73.6 and p.x<61): return moves.drain
+		if p.z<71.1 and p.x<=60 and session.player.is_on_floor(): return moves.wall
+		if p.x>71.3 and p.z<68.3 and session.player.is_on_floor(): return moves.lift
+		if p.x>=69.5 and p.x<75.3 and p.z>=68.3: return moves.under
+	return ""
 
 func _setting_changed(key: String, _value: Variant) -> void:
 	if key == "interface/ui_scale":
@@ -192,7 +247,10 @@ func advance(p: Vector3,dt: float) -> void:
 	clock += dt
 	title.text = order.address()
 	meter.text = "КУРЬЕР   /   884" if order.state!="done" else "884   /   СЛЕДУЮЩИЙ АДРЕС"
-	hint.text = session.player.get_interaction_prompt()
+	var prompt: String = session.player.get_interaction_prompt()
+	if prompt.is_empty() and order.state=="ready" and not session.player._recovering:
+		prompt = _movement_hint(p)
+	hint.text = prompt
 	reticle.visible = not session.player._recovering
 	if clock >= clear_at:
 		caption.text = ""

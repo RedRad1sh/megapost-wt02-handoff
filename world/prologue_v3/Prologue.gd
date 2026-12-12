@@ -173,7 +173,10 @@ func _physics_process(dt: float) -> void:
 	if player.is_on_floor() and order.state == "ready":
 		for key: String in POINTS:
 			var offset: Vector3 = p - POINTS[key][0]
-			if absf(offset.y) < 0.34 and Vector2(offset.x,offset.z).length() < 2.85:
+			var nearby := Vector2(offset.x,offset.z).length()<2.85
+			if key=="BeforeWall":
+				nearby = p.x>=109 and p.x<=115 and p.z>=55 and p.z<=65
+			if absf(offset.y)<0.34 and nearby:
 				recovery.confirm_support(key)
 	var current := recovery.current_checkpoint_id()
 	if p.y < -48 or (current == &"BeforeUpperGap" and p.y < -15) or (current == &"BeforeWall" and p.y < -29):

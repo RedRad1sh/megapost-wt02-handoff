@@ -40,20 +40,20 @@ func _sorting() -> void:
 func _seam() -> void:
 	section("ExpansionJoint")
 	# Face at z=66. The far cowl is above and sideways from the takeoff.
-	box("OuterWall",Vector3(65,-40.9,65.79),Vector3(18,10.4,0.42),"wall")
+	box("OuterWall",Vector3(65,-39.7,65.79),Vector3(18,8.0,0.42),"wall")
 	box("CowlRoof",Vector3(72.5,-41.25,71),Vector3(6,0.90,5.2),"iron")
 	ramp("CowlTail",Vector3(75.5,-40.8,70.7),Vector3(78,-42,70.7),3.4,"iron")
 	box("LowPipe",Vector3(74.8,-39.1,71),Vector3(0.92,0.86,5.2),"dark")
 	pipe(Vector3(74.8,-39.1,66),Vector3(74.8,-39.1,73.62),0.46,"oxide")
 	# Misses land below the line. The only rising drain leads back to takeoff.
-	box("Drain",Vector3(65,-46.32,70.25),Vector3(10,0.44,8.5),"dark")
-	box("DrainTurn",Vector3(64.75,-46.28,79),Vector3(10.5,0.36,9),"floor")
+	box("Drain",Vector3(66,-46.32,70.25),Vector3(12,0.44,8.5),"dark")
+	box("DrainTurn",Vector3(65.75,-46.28,79),Vector3(12.5,0.36,9),"floor")
 	ramp("Return",Vector3(58,-46.1,81),Vector3(58,-42,71),3.0)
 	box("CatchTurn",Vector3(58,-46.28,82.25),Vector3(3,0.36,2.5),"floor")
 	# A late wall dismount can still catch this narrow maintenance balcony.
-	box("Balcony",Vector3(72.75,-43.14,67),Vector3(2.6,0.38,2),"pale")
-	box("BalconyLamp",Vector3(72.75,-43.43,67.84),Vector3(1.6,0.12,0.22),"lamp",false)
-	lamp(Vector3(72.75,-43.58,68.18),Color("ffe7c5"),0.94,5)
+	box("Balcony",Vector3(72.75,-41.99,67),Vector3(2.6,0.38,2),"pale")
+	box("BalconyLamp",Vector3(72.75,-42.28,67.84),Vector3(1.6,0.12,0.22),"lamp",false)
+	lamp(Vector3(72.75,-42.43,68.18),Color("ffe7c5"),0.94,5)
 	ramp("Riser",Vector3(78,-42,70.7),Vector3(82.5,-39,70.7),3.4)
 	box("ElbowA",Vector3(84,-39.18,70.7),Vector3(3,0.36,3.4),"floor")
 	ramp("RiserB",Vector3(84,-39,72.4),Vector3(84,-35,82.5),3)

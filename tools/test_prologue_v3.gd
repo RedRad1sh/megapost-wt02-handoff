@@ -206,9 +206,12 @@ func wall_run() -> bool:
 	Input.action_press("sprint")
 	Input.action_press("move_forward")
 	if not await cross_x(59.1):return false
+	var side := "правой" if scene.mirrored else "левой"
+	check(scene.staging.hint.text.contains(side) and scene.order.checkpoint==&"BeforeSeam","wall-side hint and run-up saved")
 	await jump()
 	if not await cross_x(65.35):return false
 	if not check(actor.parkour.state==ParkourMotor.S.WALLRUN,"wall run above drain"):return false
+	check(scene.staging.hint.text.contains("влево" if scene.mirrored else "вправо"),"wall exit cue")
 	face(Vector3(1,0,0.54))
 	await jump()
 	await wait_ticks(31)
@@ -237,6 +240,7 @@ func kick_turn() -> bool:
 	Input.action_press("sprint")
 	Input.action_press("move_forward")
 	if not await cross_x(112.21):return false
+	check(scene.order.checkpoint==&"BeforeWall" and scene.staging.hint.text==scene.staging.moves.face,"turn controls shown before launch")
 	Input.action_press("jump")
 	for i in 22:
 		await wait_ticks(1)
@@ -248,6 +252,7 @@ func kick_turn() -> bool:
 	await wait_ticks(2)
 	Input.action_release("parkour_turn_180")
 	await wait_ticks(14)
+	if not check(actor.parkour.walls.turn_180_active and scene.staging.hint.text==scene.staging.moves.push,"turn active, ready to kick"):return false
 	await jump()
 	await wait_ticks(53)
 	await stop()
