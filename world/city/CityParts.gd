@@ -1,6 +1,7 @@
 extends RefCounted
 ## Пакет геометрии: боксы и трубы в два MultiMesh с одним материалом. Без коллизий.
 
+const FINISH_KIT := "res://world/city/SurfaceKitV6.gd"
 const SHADER := preload("res://world/city/Megastructure.gdshader")
 const TEXTURE := preload("res://assets/materials/postal/aggregate.png")
 const C := preload("res://world/city/CityConfig.gd")
@@ -48,15 +49,31 @@ const MIN_SOLID := 0.25
 const PROP_RANGE := 110.0
 
 
+# SurfaceKit заранее загружает все девять карт. Проверяем комплект до загрузки скрипта.
+static func _has_finishes() -> bool:
+	if not C.V6_MATERIALS:
+		return false
+	for id in ["finish", "tex_concrete", "nrm_concrete", "tex_panel", "nrm_panel",
+			"tex_metal", "nrm_metal", "tex_deck", "nrm_deck"]:
+		var path := "res://world/city/finish_v6/%s.png" % id
+		if not ResourceLoader.exists(path):
+			push_warning("Нет %s. Используются базовые материалы города." % path)
+			return false
+	return true
+
+
 static func material() -> ShaderMaterial:
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
 		_material.set_shader_parameter("aggregate", TEXTURE)
-		var root := "res://assets/materials/"
-		for pair in [["concrete", "concrete_seamless"], ["panel", "wall_panel"], ["metal", "steel_rust"], ["deck", "deck_plate"]]:
-			_material.set_shader_parameter("tex_" + pair[0], load(root + pair[1] + "/albedo.jpg"))
-			_material.set_shader_parameter("nrm_" + pair[0], load(root + pair[1] + "/normal.jpg"))
+		if _has_finishes():
+			load(FINISH_KIT).apply(_material)
+		else:
+			var root := "res://assets/materials/"
+			for pair in [["concrete", "concrete_seamless"], ["panel", "wall_panel"], ["metal", "steel_rust"], ["deck", "deck_plate"]]:
+				_material.set_shader_parameter("tex_" + pair[0], load(root + pair[1] + "/albedo.jpg"))
+				_material.set_shader_parameter("nrm_" + pair[0], load(root + pair[1] + "/normal.jpg"))
 		_box_mesh = BoxMesh.new()
 		_box_mesh.size = Vector3.ONE
 		_tube_mesh = CylinderMesh.new()
@@ -326,6 +343,12 @@ static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3) 
 		mm.set_instance_color(i, p[1])
 		mm.set_instance_custom_data(i, p[2])
 		var b := xf * unit
+		# Предел поворота лопастей с учётом перекладки MultiMesh по высотным ячейкам.
+		var info:Color=p[2]
+		if info.r==10.0 or info.r==11.0:
+			var offset:=Vector3(0,info.b,info.g) if info.r==10.0 else Vector3(info.g,info.b,0)
+			var radius:=offset.length()+b.size.length()*0.5
+			b=AABB(xf.origin+offset-Vector3.ONE*radius,Vector3.ONE*radius*2.0)
 		bounds = b if i == 0 else bounds.merge(b)
 	mm.custom_aabb = bounds
 	var node := MultiMeshInstance3D.new()

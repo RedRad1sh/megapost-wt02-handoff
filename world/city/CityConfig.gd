@@ -222,3 +222,18 @@ const V5_WING_LIMIT := 49.0
 const V5_ROOF_CLEAR := 5.0
 const V5_FINE_LO := 120.0
 const V5_FINE_HI := 1040.0
+
+# V6. Внешняя архитектура, объекты галерей, PBR-покрытия.
+const V6_LANDMARKS := true
+const V6_STATION_CHANCE := 0.31
+const V6_FURNITURE := true
+const V6_MATERIALS := true
+
+## V7. Разрывы в метрах. При изменении скоростей проверьте и обратное направление.
+const V7_ROUTES := true
+const V7_UPPER_PERCENT := 38
+const V7_JUMP := 2.85
+const V7_WALL := 7.6
+const V7_LEDGE := 2.05
+const V7_STREET_PERCENT := 16
+const V7_OTHER_PERCENT := 5

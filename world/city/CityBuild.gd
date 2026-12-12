@@ -4,6 +4,7 @@ extends RefCounted
 ##   mass(..., near=true)  — то же + детали (рёбра, трубы, навесные модули, кабели, кронштейны) + коллизии стен.
 ##   walk(...)             — проходимый слой полосы ярусов: коллизии полов, парапеты, лифты.
 
+const Overcity := preload("res://world/city/OvercityV6.gd")
 const Facade := preload("res://world/city/FacadeV5.gd")
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
@@ -25,17 +26,19 @@ const CourierRoutes := preload("res://world/parkour/FacadeRoutes.gd")
 const TransferPipe := preload("res://world/parkour/TierTransferPipe.gd")
 const FacadeGrips := preload("res://world/parkour/FacadeGrips.gd")
 
+const Bypass = preload("res://world/city/BypassV7.gd")
 const SLAB := 1.4
 const PARAPET_H := 1.15
 const PARAPET_T := 0.45
 const METAL := Color("#4a4d52")
-const RUST := Color("#6b5443")
+const RUST := Color("#51585b")
 const DECK_TINT := Color("#77776f")
 
 
 # ---------------------------------------------------------------- масса
 
 static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void:
+	Overcity.build(parts,key,near)
 	ceiling(parts, key, near)
 	vault(parts, key)
 	Slums.ground(parts, solids, key, near)
@@ -82,11 +85,12 @@ static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void
 			for nest in Res.nests(key, t):
 				ResBuild.build(parts, solids, nest)
 		parts.collide = true
-	_high_links(parts, key, tint)
+	_high_links(parts, key, tint, near)
 	_beacons(parts, key, l)
 	# Рельеф граней строится отдельными шагами (faces()), чтобы не было пиков кадра.
 	for t in P.deck_tiers(key):
 		_gallery_slab(parts, key, t)
+		Bypass.mass(parts,key,t,near)
 		var p := P.platform(key, t)
 		if not p.is_empty():
 			_platform_slab(parts, p, near)
@@ -165,12 +169,13 @@ static func ceiling(parts: Parts, key: Vector2i, near: bool) -> void:
 
 
 ## Высотная связь: балка с рёбрами снизу, пучок труб под ней, башмаки у стен.
-static func _high_links(parts: Parts, key: Vector2i, tint: Color) -> void:
+static func _high_links(parts: Parts, key: Vector2i, tint: Color, near: bool) -> void:
 	var spans:=P.high_links(key)
 	# Соседние балки одной опоры утапливаются в фасад на разную глубину.
 	for index in spans.size():
 		var lk: Dictionary = spans[index]
 		var inset := 0.64 * float(index)
+		if Overcity.on(): Overcity.spine(parts,key,lk,spans,near)
 		var axis := Vector3(1, 0, 0) if int(lk.axis) == 0 else Vector3(0, 0, 1)
 		var side := Vector3(0, 0, 1) if int(lk.axis) == 0 else Vector3(1, 0, 0)
 		var a: float = lk.from
@@ -203,7 +208,7 @@ static func _high_links(parts: Parts, key: Vector2i, tint: Color) -> void:
 static func _beacons(parts: Parts, key: Vector2i, l: Dictionary) -> void:
 	if float(l.top) < 1300.0:
 		return
-	var col := Color("#c89060") if P.r(key.x, key.y, 0, 410) < 0.7 else Color("#b8b0a0")
+	var col := Color("#c89060") if P.r(key.x, key.y, 0, 410) < 0.07 else Color("#afbfbd")
 	var yy := 1150.0
 	while yy < float(l.top) - 40.0:
 		var rect := P.rect_at(l, yy)
@@ -527,6 +532,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 	J.prof["w_warren"] = float(J.prof.get("w_warren", 0.0)) + float(t3 - t2) / 1000.0
 
 	var gaps := P.gallery_gaps(key, t)
+	Bypass.walk(key,t,solids,gaps)
 	# Extend a local copy only. Each opening already has a solid return landing.
 	var service_gaps := TransferPipe.parapet_gaps(key,t)
 	if not service_gaps.is_empty():

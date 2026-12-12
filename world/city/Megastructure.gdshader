@@ -27,6 +27,8 @@ uniform float horizon_end = 3400.0;
 uniform float distance_softness : hint_range(0.5, 2.0) = 1.0;
 // 7 — индикатор приёмки, 8 — видимая за затвором каретка.
 // Время синхронно для частей дока, индивидуальный сдвиг задаёт info.a.
+uniform sampler2D finish_v6 : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool coated_v6 = false;
 uniform float logistics_speed : hint_range(0.0, 3.0) = 1.0;
 uniform float facade_contrast : hint_range(0.0, 1.0) = 0.51;
 uniform float ambient_return : hint_range(0.0, 1.0) = 0.70;
@@ -35,11 +37,29 @@ varying vec3 wp;
 varying vec3 wn;
 varying flat vec4 info;
 
+// Барабан вращается вокруг локальной оси за 180 с. Движутся только лопасти.
+vec3 rotor(vec3 v, bool across_x, float sn, float cs) {
+	vec2 q = across_x ? v.zy : v.xy;
+	q = vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);
+	return across_x ? vec3(v.x,q.y,q.x) : vec3(q,v.z);
+}
+
 void vertex() {
 	box_coord = VERTEX;
+	info = INSTANCE_CUSTOM;
+	if (info.r > 9.5 && info.r < 11.5) {
+		bool x_axis = info.r < 10.5;
+		vec3 pivot = x_axis ? vec3(0.0,info.b,info.g) : vec3(info.g,info.b,0.0);
+		float angle = (TIME * logistics_speed) * 0.034906585 * info.a;
+		float sn = sin(angle), cs = cos(angle);
+		mat3 basis_world = mat3(MODEL_MATRIX);
+		mat3 inv_world = inverse(basis_world);
+		VERTEX = inv_world * (rotor(basis_world*VERTEX - pivot,x_axis,sn,cs) + pivot);
+		NORMAL = normalize(inv_world * rotor(basis_world*NORMAL,x_axis,sn,cs));
+		info = vec4(1.0,0.0,0.0,0.0);
+	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	info = INSTANCE_CUSTOM;
 }
 
 float aa_line(float coord, float pitch, float width) {
@@ -71,6 +91,10 @@ void fragment() {
 	float tile = set == 0 ? tile_m.x : (set == 1 ? tile_m.y : (set == 2 ? tile_m.z : tile_m.w));
 	float mean = set == 0 ? mean_lin.x : (set == 1 ? mean_lin.y : (set == 2 ? mean_lin.z : mean_lin.w));
 	vec2 tuv = uv / tile + info.a * 3.7;
+	if (coated_v6 && set != 0) {
+		// Плиточные швы и рифление имеют одно направление на всей плоскости.
+		tuv = uv / tile;
+	}
 	vec2 tuv2 = vec2(tuv.y, -tuv.x) * 0.43 + 0.31;
 	vec2 dx = dFdx(tuv), dy = dFdy(tuv);
 	vec2 dx2 = dFdx(tuv2), dy2 = dFdy(tuv2);
@@ -90,11 +114,12 @@ void fragment() {
 	}
 	float macro = texture(aggregate, uv * 0.006 + info.a).r;
 	float blend_uv = set == 3 ? 0.0 : smoothstep(0.35, 0.65, macro);
+	if (coated_v6) { blend_uv = 0.0; }
 	// В Compatibility выборка альбедо и средняя яркость должны быть в одном пространстве.
 	float norm_mean = OUTPUT_IS_SRGB ? 1.055*pow(max(mean,0.0032),1.0/2.4)-0.055 : mean;
 	vec3 alb = mix(a1, a2, blend_uv) / max(norm_mean,0.001);
 	if (set == 2) {
-		alb = mix(alb,vec3(dot(alb,vec3(0.2126,0.7152,0.0722)))*vec3(0.95,1.01,1.04),0.72);
+		alb = mix(alb, vec3(dot(alb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.95, 1.01, 1.04), coated_v6 ? 0.83 : 0.72);
 	}
 	// Обратный поворот второй пары касательных перед смешиванием.
 	n1 = mix(n1, vec3(1.0 - n2.y, n2.x, n2.z), blend_uv);
@@ -170,12 +195,12 @@ void fragment() {
 	}
 	if (set == 2) {
 		float rust = smoothstep(0.55, 0.85, streak + macro * 0.2);
-		col = mix(col, col * vec3(1.3, 0.92, 0.72), rust * 0.12);
+		col = mix(col, col * vec3(1.3, 0.92, 0.72), rust * (coated_v6 ? 0.095 : 0.12));
 	}
 	if (set == 0 && !top) {
 		// Ржавые подтёки на бетоне: узкие тёплые потёки по сильным стрикам (без доп. сэмплов).
 		float crust = smoothstep(0.72, 0.95, streak + big * 0.10);
-		col = mix(col, col * vec3(1.14, 0.84, 0.64), crust * 0.10);
+		col = mix(col, col * vec3(1.14, 0.84, 0.64), crust * (coated_v6 ? 0.085 : 0.10));
 	}
 	float h = clamp((wp.y - abyss_y) / (sky_y - abyss_y), 0.0, 1.0);
 	float sky = mix(0.3, 1.0, pow(h, 0.9));
@@ -193,6 +218,21 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_ws, 0.0)).xyz);
 	ROUGHNESS = set == 2 ? 0.65 : 0.92;
 	METALLIC = set == 2 ? 0.3 : 0.0;
+	if (coated_v6) {
+		vec4 response = textureGrad(finish_v6, tuv, dx, dy);
+		float gloss_map = set == 0 ? response.r : (set == 1 ? response.g : (set == 2 ? response.b : response.a));
+		// Гладкость глазури, вода на настиле и шероховатая окалина на стали.
+		ROUGHNESS = mix(ROUGHNESS, clamp(gloss_map, 0.14, 0.97), tex_fade);
+		if (set == 2 || set == 3) {
+			METALLIC = (1.0 - smoothstep(0.59, 0.84, gloss_map)) * (set == 2 ? 0.62 : 0.39);
+		}
+		if (set == 0 && !top && !bottom) {
+			float mineral_field = texture(aggregate, vec2(uv.x * 0.014,uv.y * 0.003) + info.a).r;
+			float salt = smoothstep(0.47,0.79,mineral_field * 0.53 + streak * 0.63);
+			ALBEDO *= mix(vec3(1.025),vec3(0.64,0.72,0.71),salt);
+			ROUGHNESS = clamp(ROUGHNESS - 0.12*salt,0.27,0.98);
+		}
+	}
 	if (k == 7 || k == 8) {
 		float cycle = fract(TIME * logistics_speed / 24.0 + info.a - info.b);
 		float open_time = smoothstep(0.05,0.12,cycle)*(1.0-smoothstep(0.45,0.53,cycle));
@@ -213,6 +253,11 @@ void fragment() {
 			METALLIC = 0.46;
 			ROUGHNESS = 0.65;
 		}
+	} else if (k == 9) {
+		// Волна сигналов проходит по реальным секциям кольца за 42 секунды.
+		float offset = abs(fract(TIME * logistics_speed / 42.0 - info.a + 0.5) - 0.5);
+		EMISSION = col * (0.035 + 3.2 * (1.0 - smoothstep(0.0,0.068,offset)));
+		ALBEDO = col * 0.12;
 	} else if (k == 5) {
 		ALBEDO = col * 0.15;
 		EMISSION = col * 2.6;

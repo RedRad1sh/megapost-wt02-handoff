@@ -2,6 +2,7 @@ extends RefCounted
 ## Стены, внешние залы и входы. Крупные тела и их проёмы одинаковы для обоих LOD.
 const P := preload("res://world/city/CityPlan.gd")
 const C := preload("res://world/city/CityConfig.gd")
+const Street := preload("res://world/city/StreetV6.gd")
 const A := preload("res://world/city/FacadePlanV5.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const CON := Parts.CONCRETE
@@ -12,9 +13,9 @@ const GLOW := Parts.LAMP
 const STEEL := Color("#434b50")
 const BLACK := Color("#20282c")
 const IRON := Color("#323b3e")
-const OXIDE := Color("#85634d")
+const OXIDE := Color("#51595b")
 const PALE := Color("#aaa799")
-const AMBER := Color("#efb574")
+const AMBER := Color("#c0cece")
 const WHITE := Color("#c8d9da")
 # Независимый набор мотивов по роли. Первые три позиции определяют характер всей стороны.
 # 0 жилые террасы, 1 сортировочные ленты, 2 хранилище, 3 пневматика, 4 жалюзи, 5 устой.
@@ -317,7 +318,7 @@ static func _dock(t: Wall,q: Dictionary,m: Dictionary) -> void:
 	t.box(u,slot_y,-d+0.32,slot_w,2.46,0.25,BLACK,DARK,false)
 	t.box(u,slot_y-1.31,-d+0.5,slot_w+0.2,0.18,0.68,OXIDE,METAL,false)
 	t.box(u,slot_y+1.31,-d+0.5,slot_w+0.2,0.18,0.68,STEEL,METAL,false)
-	t.box(u,slot_y,-d+0.54,slot_w,2.15,0.13,Color("#bba487"),Parts.CARRIER,false,phase)
+	t.box(u,slot_y,-d+0.54,slot_w,2.15,0.13,Color("#9aa4a4"),Parts.CARRIER,false,phase)
 	var braces:=clampi(roundi(slot_w/2.72),2,6)
 	for i in range(braces+1):
 		var x := u+slot_w*(float(i)/braces-0.5)
@@ -519,7 +520,7 @@ static func _collector(p: Parts,k: Vector2i,q: Dictionary,near: bool) -> void:
 	t.box(x,feet+1.94,-r*0.55+0.48,3.35,3.5,1.15,BLACK,METAL)
 	t.box(x,feet+1.81,-r*0.55+1.09,2.2,3.04,0.16,STEEL,PANEL,false)
 	t.box(x,feet+3.42,-r*0.55+1.2,1.6,0.22,0.26,AMBER,GLOW,false)
-	t.box(u,feet-4.5,r+0.04,0.72,12.0,0.11,Color("#4f4638"),DARK,false)
+	t.box(u,feet-4.5,r+0.04,0.72,12.0,0.11,Color("#40484a"),DARK,false)
 
 ## Деталь ближнего яруса создаётся только в Walk. Ни один элемент не меняет физику.
 static func gallery(p: Parts,k: Vector2i,tier: int,deck: Dictionary) -> void:
@@ -534,6 +535,7 @@ static func gallery(p: Parts,k: Vector2i,tier: int,deck: Dictionary) -> void:
 		var b := axis.y
 		var frame := Wall.new(p,s,P._edge(wall,s),true,IRON)
 		var holes: Array[Vector2] = []
+		var placed:=false
 		for group: Array in [m.doors[s],m.lift[s]]:
 			for mask: Rect2 in group:
 				if mask.position.y < y+6.6 and mask.end.y > y-0.25:
@@ -542,6 +544,14 @@ static func gallery(p: Parts,k: Vector2i,tier: int,deck: Dictionary) -> void:
 			var w := iv.y-iv.x
 			if w<2.8: continue
 			var mid := (iv.x+iv.y)*0.5
+			var busy:=false
+			if not placed and depth>=8.5 and tier>=-4 and tier<=6 and s!=P.lot(k).lift_side:
+				var clear:=true
+				for gap:Vector2 in openings[s]:
+					if mid+4.5>gap.x and mid-4.5<gap.y:clear=false
+				if clear:
+					busy=Street.furnish(frame,k,tier,s,mid,y,w,m.role)>=0
+					placed=busy
 			frame.box(mid,y+0.16,0.12,w,0.31,0.28,IRON,METAL,false)
 			frame.box(mid,y+0.012,0.64,w,0.024,0.52,STEEL,METAL,false)
 			frame.box(mid,y+0.029,0.64,w,0.014,0.18,BLACK,DARK,false)
@@ -549,6 +559,7 @@ static func gallery(p: Parts,k: Vector2i,tier: int,deck: Dictionary) -> void:
 			var n := maxi(1,roundi(w/16.0))
 			for j in n:
 				var u := iv.x+(j+0.5)*w/n
+				if busy and absf(u-mid)<5.9:continue
 				var lum := A.draw(k,tier*37+P.SIDES.find(s)*101+j,7690)
 				frame.box(u,y+4.09,0.22,0.12,0.82,0.14,STEEL,METAL,false)
 				frame.box(u,y+3.65,0.22,2.47,0.36,0.54,IRON,METAL,false)
