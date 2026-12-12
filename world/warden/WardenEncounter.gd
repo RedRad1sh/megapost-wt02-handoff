@@ -1,10 +1,9 @@
 extends Node
-## Beehave выбирает действие. Анимации, инерция, эффекты и точки контакта — у рига.
+## Наблюдение и защита поста. Только receive_courier_strike назначает противника.
 
 const T := preload("res://world/warden/WardenTuning.gd")
 const Steer := preload("res://world/warden/WardenSteering.gd")
 const Footing := preload("res://world/warden/WardenFooting.gd")
-const TreeScene := preload("res://world/warden/WardenBehavior.tscn")
 const Unit := preload("res://addons/megapost_warden/Warden.gd")
 
 enum Order { COMMIT, MELEE, PULSE, CHASE, SEARCH, AIM, RETURN, PATROL }
@@ -14,7 +13,13 @@ var site: Dictionary
 var actor: Unit
 var target: CharacterBody3D
 var tactical_state: StringName = &"patrol"
-var _tree: BeehaveTree
+enum Attention { NONE, LISTEN, INSPECT, RELEASE }
+var _attention := Attention.NONE
+var _hidden := 0.0
+var _eye_time := 0.0
+var _watch_left := 0.0
+var _alert_left := 0.0
+var _witness: CharacterBody3D
 var _gm: Node
 var _home: Vector3
 var _footing := Footing.new()
@@ -70,31 +75,116 @@ func _ready() -> void:
 	actor.add_to_group(&"warden_781")
 	actor.action_cue.connect(_on_action_cue)
 	actor.palm_fired.connect(_on_palm_fired)
-	_tree = TreeScene.instantiate() as BeehaveTree
-	_tree.actor = self
-	# In Beehave, manual mode disables ticking on the tree, not on its owner.
-	_tree.enable()
-	add_child(_tree)
-
-
-func _exit_tree() -> void:
-	# Beehave 2.9.3 releases its metric on exit; drop the runtime debugger entry too.
-	var debug := get_tree().root.get_node_or_null("BeehaveGlobalDebugger")
-	if is_instance_valid(_tree) and debug != null:
-		debug.call(&"unregister_tree", _tree)
 
 
 func set_awake(on: bool) -> void:
-	if _tree.enabled == on and is_physics_processing() == on:
-		return
+	if is_physics_processing() == on: return
 	set_physics_process(on)
-	if on:
-		_tree.enable()
-		_think_left = 0.0
-	else:
-		_tree.disable()
+	_think_left = 0.0
+	if not on:
+		_end_watch()
 		_clear_target()
 		actor.halt_drive()
+
+
+func _end_watch() -> void:
+	if _attention != Attention.NONE:
+		_watch_left = T.WATCH_COOLDOWN
+		_patrol_pause = 0.75
+	_attention = Attention.NONE
+	_witness = null
+	actor.meet_eyes = false
+	_eye_time = 0.0
+	_hidden = 0.0
+	_look = Vector3.INF
+	actor.interrupt_watch()
+	actor.clear_look_target()
+
+
+func _courier_eyes(person: CharacterBody3D) -> Vector3:
+	var head := person.get_node_or_null("Head") as Node3D
+	return head.global_position if head != null else person.global_position + Vector3.UP * 1.55
+
+
+func _can_observe(person: CharacterBody3D) -> bool:
+	if not is_instance_valid(person) or not person.is_inside_tree() or person.is_queued_for_deletion():
+		return false
+	if not person.is_in_group(&"player_courier") or person.collision_layer == 0: return false
+	var from := actor.global_position + Vector3.UP * 2.0
+	var to := _courier_eyes(person)
+	var offset := to - from
+	if offset.length_squared() > T.NOTICE_RADIUS * T.NOTICE_RADIUS: return false
+	var view := Steer.flat(actor.global_basis.z).dot(Steer.flat(offset).normalized())
+	if view < (0.20 if _attention == Attention.NONE else -0.18): return false
+	var q := PhysicsRayQueryParameters3D.create(from, to, actor.pulse_mask, _eyes_ignore)
+	q.hit_from_inside = true
+	var hit := actor.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or hit.get("collider") == person
+
+
+func _meet_eyes() -> void:
+	# Only the camera of the visible courier can elicit a stare.
+	var cam := _witness.get_node_or_null("Head/Camera3D") as Camera3D
+	var direct := false
+	if _attention == Attention.INSPECT and cam != null:
+		var eye := actor.global_position + Vector3.UP * 2.02 + actor.global_basis.z * 0.18
+		direct = -cam.global_basis.z.dot(cam.global_position.direction_to(eye)) >= 0.988
+	_eye_time = _eye_time + T.THINK_STEP if direct else 0.0
+	actor.meet_eyes = _eye_time >= 0.45
+
+
+func _gesture(stage: Attention) -> void:
+	_eye_time = 0.0
+	actor.meet_eyes = false
+	_attention = stage
+	_goal = Vector3.INF
+	_fast = false
+	_detour_left = 0.0
+	_path_left = 0.0
+	tactical_state = [&"patrol", &"listen", &"inspect", &"release"][stage]
+	if stage == Attention.RELEASE:
+		actor.interrupt_watch()
+		actor.clear_look_target()
+		_look = Vector3.INF
+	actor.perform(Unit.WATCH[stage - 1])
+
+
+func _observe() -> bool:
+	if _has_target() or _returning or _watch_left > 0.0: return false
+	if _attention == Attention.NONE:
+		if actor.is_action_busy() or not actor.is_on_floor(): return false
+		var nearest := INF
+		for node in get_tree().get_nodes_in_group(&"player_courier"):
+			var candidate := node as CharacterBody3D
+			if not _can_observe(candidate): continue
+			var sq := actor.global_position.distance_squared_to(candidate.global_position)
+			if sq < nearest:
+				nearest = sq
+				_witness = candidate
+		if not is_instance_valid(_witness): return false
+		_gesture(Attention.LISTEN)
+	if _attention == Attention.RELEASE:
+		if actor.is_watching(): return true
+		_end_watch()
+		return false
+	if _can_observe(_witness):
+		_hidden = 0.0
+		_look = _courier_eyes(_witness)
+		_meet_eyes()
+		actor.set_look_target(_look, false)
+	else:
+		# Hold the last visible point during the grace period.
+		_hidden += T.THINK_STEP
+		_eye_time = 0.0
+		actor.meet_eyes = false
+	if _hidden >= T.OCCLUSION_GRACE:
+		_gesture(Attention.RELEASE)
+	elif not actor.is_watching():
+		if _attention == Attention.LISTEN and _hidden == 0.0 and actor.global_position.distance_to(_witness.global_position) <= T.INSPECT_RADIUS:
+			_gesture(Attention.INSPECT)
+		else:
+			_gesture(Attention.RELEASE)
+	return true
 
 
 func receive_courier_strike(courier: CharacterBody3D) -> void:
@@ -103,6 +193,8 @@ func receive_courier_strike(courier: CharacterBody3D) -> void:
 	if actor.is_defeated or not is_physics_processing():
 		return
 	var first := not is_instance_valid(target)
+	if _attention != Attention.NONE: _end_watch()
+	_alert_left = T.ALERT_TIME
 	target = courier
 	_route_ignore = [actor.get_rid(), target.get_rid()]
 	_last_seen = target.global_position
@@ -117,7 +209,7 @@ func receive_courier_strike(courier: CharacterBody3D) -> void:
 		_melee_left = maxf(_melee_left, 0.28)
 	if first:
 		_pulse_left = maxf(_pulse_left, 0.9)
-		if is_instance_valid(_gm):
+		if is_instance_valid(_gm) and _gm.has_signal(&"status_message"):
 			_gm.emit_signal(&"status_message", "Надзиратель 781: тревога")
 
 
@@ -125,6 +217,7 @@ func _physics_process(dt: float) -> void:
 	if actor.is_queued_for_deletion() or actor.is_defeated:
 		return
 	if actor.global_position.y < _home.y - 0.45:
+		_end_watch()
 		_clear_target()
 		actor.halt_drive()
 		actor.global_position = _home + Vector3.UP * 0.04
@@ -138,6 +231,8 @@ func _physics_process(dt: float) -> void:
 		actor.set_move_input(Vector2.ZERO)
 		_think_left = 0.0
 		return
+	_watch_left -= dt
+	_alert_left -= dt
 	_melee_left -= dt
 	_pulse_left -= dt
 	_reaction_left -= dt
@@ -147,6 +242,7 @@ func _physics_process(dt: float) -> void:
 	_sight_left -= dt
 	if _has_target():
 		_seen_age += dt
+		if _alert_left <= 0.0: _clear_target()
 	elif _last_seen != Vector3.INF:
 		_clear_target()
 	if actor.is_casting_palm():
@@ -183,6 +279,7 @@ func _perceive() -> void:
 
 
 func _choose() -> void:
+	if _observe(): return
 	var live := _valid_target()
 	var visible := live and _visible
 	var horizontal := INF
@@ -202,21 +299,29 @@ func _choose() -> void:
 			var place := _footing.project(trailing)
 			if here.distance_squared_to(place) > 0.07:
 				_close_to = place
-	var bb := _tree.blackboard
-	bb.set_value(&"busy", actor.is_drive_locked())
-	bb.set_value(&"melee", visible and close_height and not actor.is_casting_palm() and _melee_left <= 0.0 and horizontal <= T.LUNGE_DISTANCE)
-	bb.set_value(&"pulse", visible and not actor.is_action_busy() and _pulse_left <= 0.0 \
-		and distance <= T.PALM_RANGE and distance >= T.PALM_MIN \
-		and (not close_height or distance >= T.PALM_ON_DECK or _close_to == Vector2.INF))
-	bb.set_value(&"chase", _close_to != Vector2.INF)
-	bb.set_value(&"search", _has_target() and not visible and _last_seen != Vector3.INF)
-	bb.set_value(&"aim", visible)
-	bb.set_value(&"return", _returning)
-	_tree.tick()
+	# Movement and a mobile pulse may run together. Melee always owns the pose.
+	if actor.is_drive_locked():
+		execute_order(Order.COMMIT)
+		return
+	if visible and close_height and not actor.is_casting_palm() and _melee_left <= 0.0 and horizontal <= T.LUNGE_DISTANCE:
+		if execute_order(Order.MELEE): return
+	if _close_to != Vector2.INF:
+		execute_order(Order.CHASE)
+	elif _has_target() and not visible and _last_seen != Vector3.INF:
+		execute_order(Order.SEARCH)
+	elif visible:
+		execute_order(Order.AIM)
+	elif _returning:
+		execute_order(Order.RETURN)
+	else:
+		execute_order(Order.PATROL)
+	if visible and _pulse_left <= 0.0 and distance <= T.PALM_RANGE and distance >= T.PALM_MIN:
+		if not close_height or distance >= T.PALM_ON_DECK or _close_to == Vector2.INF:
+			execute_order(Order.PULSE)
 
 
 func execute_order(order: int) -> bool:
-	# The secondary Beehave branch never owns movement or changes the primary order.
+	# A palm pulse never changes the primary order.
 	if order == Order.PULSE:
 		return _pulse()
 	var next: StringName = STATES[order]
@@ -305,6 +410,12 @@ func _waypoint(wanted: Vector3) -> Vector3:
 
 
 func _drive(dt: float) -> void:
+	if actor.is_watching() and _look != Vector3.INF:
+		# The head leads. Turn the torso only when the observer leaves the centre.
+		var toward := Steer.flat(_look - actor.global_position).normalized()
+		if actor.elapsed > 0.46 and Steer.flat(actor.global_basis.z).dot(toward) < 0.93:
+			Steer.turn(actor, _look, dt, 0.82)
+		return
 	if actor.is_drive_locked():
 		return
 	var d := Steer.flat(_goal - actor.global_position) if _goal != Vector3.INF else Vector2.ZERO
@@ -392,5 +503,5 @@ func _clear_target() -> void:
 
 
 func _modal() -> bool:
-	return is_instance_valid(_gm) and bool(_gm.call("is_modal_open"))
+	return is_instance_valid(_gm) and _gm.has_method(&"is_modal_open") and bool(_gm.call("is_modal_open"))
 

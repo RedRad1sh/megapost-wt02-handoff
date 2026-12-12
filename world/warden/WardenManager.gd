@@ -1,5 +1,5 @@
 extends Node3D
-## One test encounter at a time. The original rig is never loaded at city startup.
+## Один пост вблизи курьера. Риг загружается только при приближении к активной площадке.
 
 const Encounter := preload("res://world/warden/WardenEncounter.gd")
 const Sites := preload("res://world/warden/WardenSites.gd")
@@ -108,7 +108,7 @@ func _spawn(scene: PackedScene, site: Dictionary, distance: float) -> void:
 
 func _set_awake(on: bool) -> void:
 	_awake = on
-	_actor.set_physics_process(on)
+	if not _brain.actor.is_defeated: _actor.set_physics_process(on)
 	_brain.set_awake(on)
 
 
@@ -116,7 +116,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Y):
 		return
 	var gm := get_node_or_null("/root/GameManager")
-	if not is_instance_valid(player) or (gm != null and gm.call("is_modal_open")):
+	if not is_instance_valid(player) or (gm != null and gm.has_method("is_modal_open") and gm.call("is_modal_open")):
 		return
 	get_viewport().set_input_as_handled()
 	if is_instance_valid(_marker):
@@ -125,7 +125,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var site := _locator_site(player.global_position)
 	if site.is_empty():
-		if gm != null:
+		if gm != null and gm.has_signal(&"status_message"):
 			gm.emit_signal(&"status_message", "Постов Надзирателя поблизости нет")
 		return
 	_marked = site.origin
@@ -138,18 +138,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	_marker.font_size = 36
 	_marker.pixel_size = 0.0018
 	_marker.outline_size = 8
-	_marker.modulate = Color("#f9a977")
+	_marker.modulate = Color("#abbfc2")
 	var distance := roundi(player.global_position.distance_to(_marked))
 	_marker.text = "НАДЗИРАТЕЛЬ 781\n%d м" % distance
 	add_child(_marker)
 	_marker.global_position = _marked + Vector3.UP * 5.0
-	if gm != null:
+	if gm != null and gm.has_signal(&"status_message"):
 		gm.emit_signal(&"status_message", "Надзиратель 781: участок (%d, %d), ярус %d, %d м" % [id.x, id.z, id.y, distance])
 
 
 func _locator_site(pos: Vector3) -> Dictionary:
-	var lot := Sites.Plan.lot_of(pos)
-	var tier := Sites.Plan.tier_of(pos.y)
+	if Sites.Plan == null:
+		return _site
+	var lot: Vector2i = Sites.Plan.lot_of(pos)
+	var tier: int = Sites.Plan.tier_of(pos.y)
 	if lot == Vector2i.ZERO and tier == Sites.TRIAL.y:
 		return Sites.at(Vector2i(Sites.TRIAL.x, Sites.TRIAL.z), tier)
 	if is_instance_valid(_actor):

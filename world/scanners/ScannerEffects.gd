@@ -1,18 +1,21 @@
 extends Node3D
 ## Все светящиеся детали находятся снаружи курьера. Никаких оболочек, OmniLight у глаз и полноэкранных вспышек.
 
+const SHEET := preload("res://world/scanners/ScanSheet.gdshader")
 const RANGE := 24.0
 const EYE_RADIUS := 1.55
 const RAY_COLOR := Color(0.13,0.58,0.53)
-const AMBER := Color(1.0,0.43,0.075)
+const ALERT := Color(0.87,0.21,0.24)
 const ARC_COLOR := Color(0.55,0.79,0.96)
 
+var _fan: MeshInstance3D
+var _sheet: ShaderMaterial
 var _beam: MeshInstance3D
 var _lamp: MeshInstance3D
 var _arc: MeshInstance3D
 var _arc_time := 0.0
 var _scan_mat: StandardMaterial3D
-var _amber_mat: StandardMaterial3D
+var _alert_mat: StandardMaterial3D
 var _zap_mat: StandardMaterial3D
 var _charge: AudioStreamPlayer3D
 var _snap: AudioStreamPlayer3D
@@ -38,8 +41,8 @@ func _part(label: String, mesh: Mesh, mat: Material) -> MeshInstance3D:
 
 func _sfx(asset: String, db: float) -> AudioStreamPlayer3D:
 	var speaker := AudioStreamPlayer3D.new()
-	speaker.bus = &"SFX"
-	speaker.stream = load("res://assets/audio/scanner/" + asset + ".wav") as AudioStream
+	speaker.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
+	speaker.stream = load("res://assets/audio/scanner/observer/" + asset + ".wav") as AudioStream
 	speaker.volume_db = db
 	speaker.unit_size = 8.0
 	speaker.max_distance = 45.0
@@ -47,8 +50,17 @@ func _sfx(asset: String, db: float) -> AudioStreamPlayer3D:
 	return speaker
 
 func _ready() -> void:
-	_scan_mat = _tint(RAY_COLOR,0.36)
-	_amber_mat = _tint(AMBER,0.97)
+	_sheet = ShaderMaterial.new()
+	_sheet.shader = SHEET
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for corner: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ZERO, Vector2.ONE, Vector2.DOWN]:
+		mesh.surface_set_uv(corner)
+		mesh.surface_add_vertex(Vector3((corner.x - 0.5) * (0.04 + 1.36 * corner.y), corner.y, 0.0))
+	mesh.surface_end()
+	_fan = _part("OpticalSheet", mesh, _sheet)
+	_scan_mat = _tint(Color(0.47,0.79,0.77),0.42)
+	_alert_mat = _tint(ALERT,0.97)
 	_zap_mat = _tint(ARC_COLOR,0.90)
 	var line := CylinderMesh.new()
 	line.top_radius = 0.009
@@ -62,11 +74,11 @@ func _ready() -> void:
 	diode.height = 0.126
 	diode.radial_segments = 12
 	diode.rings = 6
-	_lamp = _part("EmitterPilot",diode,_amber_mat)
+	_lamp = _part("EmitterPilot",diode,_alert_mat)
 	_arc = _part("DischargeArc",null,_zap_mat)
 	_arc.top_level = true
-	_charge = _sfx("capacitor_charge",-8.5)
-	_snap = _sfx("capacitor_snap",-7.0)
+	_charge = _sfx("charge",-8.5)
+	_snap = _sfx("pulse",-7.0)
 
 func warning() -> void:
 	_charge.play()
@@ -87,26 +99,37 @@ func _before_eye(a: Vector3, b: Vector3, eye: Vector3) -> Vector3:
 
 func present(mode: String, age: float, from: Vector3, feet: Vector3, aim: Vector3, eye: Vector3, los: bool, dt: float) -> void:
 	var sampling := mode == "SCAN" and los
-	var charging := mode == "CHARGE" and los
+	var charging := mode in ["CHARGE","WARNING"] and los
 	_lamp.visible = sampling or charging
 	if _lamp.visible:
 		_lamp.global_position = from
-		_lamp.material_override = _amber_mat if charging else _scan_mat
-		_lamp.scale = Vector3.ONE * (1.45 if charging else 0.66)
+		_lamp.material_override = _alert_mat if charging else _scan_mat
+		_lamp.scale = Vector3.ONE * ((0.68 + 0.23 * sin(11.0 * age) + (0.62 if mode == "CHARGE" else 0.0)) if charging else 0.40)
 	_beam.visible = sampling
+	_fan.visible = false
 	if sampling:
 		var towards := aim - feet
-		var nominal := feet + towards * (0.42 + 0.20 * sin(age * 2.6))
+		var phase := fposmod(age, 5.8) / 5.8
+		var level := 0.5 + 0.5 * cos(phase * TAU * 2.0)
+		var nominal := feet + towards * (0.16 + 1.38 * level)
 		var to := _before_eye(from,nominal,eye)
 		var len := from.distance_to(to)
 		_beam.visible = len > 0.25
 		if _beam.visible:
+			var axis := from.direction_to(to)
+			var right := axis.cross(Vector3.UP)
+			if right.length_squared() > 0.01:
+				right = right.normalized()
+				_fan.global_transform = Transform3D(Basis(right, axis * len, right.cross(axis)), from)
+				_sheet.set_shader_parameter("phase", phase)
+				_fan.visible = true
 			_beam.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,to.direction_to(from))).scaled_local(Vector3(1,len,1)),from.lerp(to,0.5))
 	if _arc.visible:
 		_arc_time -= dt
 		if _arc_time <= 0.0: _arc.visible = false
 
 func quiet() -> void:
+	_fan.hide()
 	_beam.hide()
 	_lamp.hide()
 	_arc.hide()

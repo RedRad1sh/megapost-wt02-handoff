@@ -5,7 +5,8 @@ extends Node3D
 ## F4 — локатор ближайшего сканера (подсказка в статус-строке).
 
 const SCANNER := preload("res://world/scanners/ScannerUnit.gd")
-const P := preload("res://world/city/CityPlan.gd")
+const CITY_PLAN := "res://world/city/CityPlan.gd"
+var P: Script
 const SECTOR := 1000.0
 const PER_SECTOR := 6
 const LOAD_RADIUS := 760.0
@@ -31,6 +32,11 @@ var _streamer: Node
 
 
 func _ready() -> void:
+	# В автономной мастерской нет городской сетки. В игре используем тот же CityPlan.
+	if not ResourceLoader.exists(CITY_PLAN):
+		set_process(false)
+		return
+	P = load(CITY_PLAN) as Script
 	add_to_group("scanner_manager")
 	_timer = 0.5
 
@@ -90,7 +96,7 @@ func _key(sx: int, sz: int, band: int, i: int) -> String:
 
 ## Точка свободна: ни одна башня рядом (3x3 участка) не перекрывает её с запасом.
 func _is_clear(p: Vector3) -> bool:
-	var lot := P.lot_of(p)
+	var lot: Vector2i = P.lot_of(p)
 	var xz := Vector2(p.x, p.z)
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):

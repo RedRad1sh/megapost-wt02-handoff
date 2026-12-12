@@ -31,7 +31,7 @@ func setup(rig: Skeleton3D, specification: AimProfile) -> void:
 		ready_for_aim = ready_for_aim and parent == arm[2]
 
 ## Call after sampling the base pose. Restore modifications before mixing the next frame.
-func apply_gaze(target: Variant, facing: Basis, delta: float, saved: Dictionary) -> void:
+func apply_gaze(target: Variant, facing: Basis, delta: float, saved: Dictionary, correction := 1.0) -> void:
 	if not ready_for_look: return
 	var goal := Vector2.ZERO
 	var frame := facing.orthonormalized()
@@ -46,7 +46,7 @@ func apply_gaze(target: Variant, facing: Basis, delta: float, saved: Dictionary)
 				target_angles.x = absf(target_angles.x) * _heading
 			var cap: Vector2 = profile.gaze_limits * (PI / 180.0)
 			target_angles = target_angles.clamp(-cap, cap)
-			goal = (target_angles - base_angles).clamp(-cap, cap)
+			goal = (target_angles - base_angles * correction).clamp(-cap, cap)
 	_gaze = _gaze.move_toward(goal, profile.gaze_speed * delta)
 	if _gaze.length_squared() < .000001: return
 	var up := frame.y

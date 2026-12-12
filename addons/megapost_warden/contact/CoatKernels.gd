@@ -7,6 +7,7 @@ static func create() -> RefCounted:
 	if not OS.has_feature("windows") or not OS.has_feature("x86_64"): return null
 	if PackedVector3Array([Vector3.ZERO]).to_byte_array().size() != 12: return null
 	if not ClassDB.class_exists(CLASS):
+		if not FileAccess.file_exists(LIB): return null
 		if GDExtensionManager.load_extension(LIB) != GDExtensionManager.LOAD_STATUS_OK: return null
 	return ClassDB.instantiate(CLASS) as RefCounted
 

@@ -35,9 +35,9 @@ func contact(courier: CharacterBody3D, camera: Camera3D) -> void:
 	var ray := PhysicsRayQueryParameters3D.create(origin, origin - camera.global_basis.z.normalized() * REACH, courier.collision_mask, [courier.get_rid()])
 	ray.hit_from_inside = true
 	var hit := courier.get_world_3d().direct_space_state.intersect_ray(ray)
-	var actor := hit.get("collider") as Node3D
-	if actor == null or not actor.is_in_group(&"warden_781"):
+	# Уведомляем одно тело только на кадре контакта. Первое препятствие закрывает цель.
+	var receiver := hit.get("collider") as Node
+	if receiver == null or not receiver.has_method(&"notify_attacked"):
 		return
-	var encounter := actor.get_node_or_null("Encounter")
-	if encounter != null:
-		encounter.call("receive_courier_strike", courier)
+	if receiver.is_in_group(&"warden_781") or receiver.is_in_group(&"scanner_contact"):
+		receiver.call(&"notify_attacked", courier)

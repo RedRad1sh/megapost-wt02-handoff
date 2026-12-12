@@ -1,12 +1,13 @@
 extends RefCounted
 ## Rare, stable placements on walkable platforms only. No random roll on each reload.
 
-const Plan := preload("res://world/city/CityPlan.gd")
+const PLAN_PATH := "res://world/city/CityPlan.gd"
+static var Plan: Script = load(PLAN_PATH) as Script if ResourceLoader.exists(PLAN_PATH) else null
 const TRIAL := Vector3i(1, 0, 1)  # same tier as the start, reached via the bridges
 
 
 static func at(lot: Vector2i, tier: int) -> Dictionary:
-	return from_platform(lot, tier, Plan.platform(lot, tier)) if _selected(lot, tier) else {}
+	return from_platform(lot, tier, Plan.platform(lot, tier)) if Plan != null and _selected(lot, tier) else {}
 
 
 static func from_platform(lot: Vector2i, tier: int, platform: Dictionary) -> Dictionary:
@@ -42,4 +43,4 @@ static func from_platform(lot: Vector2i, tier: int, platform: Dictionary) -> Dic
 
 
 static func _selected(lot: Vector2i, tier: int) -> bool:
-	return Vector3i(lot.x, tier, lot.y) == TRIAL or Plan.h(lot.x, lot.y, tier, 709) % 10 == 0
+	return Vector3i(lot.x, tier, lot.y) == TRIAL or (Plan != null and Plan.h(lot.x, lot.y, tier, 709) % 10 == 0)

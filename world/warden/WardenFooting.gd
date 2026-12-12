@@ -1,7 +1,7 @@
 extends RefCounted
 ## Local routes over the actual walk slabs around one post. Nothing is baked or
 ## rebuilt while the city streams. Physics still handles scenery and moving cargo.
-const Plan := preload("res://world/city/CityPlan.gd")
+const Sites := preload("res://world/warden/WardenSites.gd")
 const MARGIN := 0.62
 const LEASH := 70.0
 const START := 0
@@ -19,12 +19,12 @@ func setup(site: Dictionary) -> void:
 	_links.clear()
 	var slab: Rect2 = site.platform
 	var raw: Array[Rect2] = [slab]
-	if site.has("id"):
+	if site.has("id") and Sites.Plan != null:
 		var id: Vector3i = site.id
 		var lot := Vector2i(id.x, id.z)
-		raw.append_array(Plan.gallery_rects(lot, id.y))
-		for pair: Array in Plan.bridges_at(lot, id.y):
-			raw.append(Plan.bridge_rect(pair[1]))
+		raw.append_array(Sites.Plan.gallery_rects(lot, id.y))
+		for pair: Array in Sites.Plan.bridges_at(lot, id.y):
+			raw.append(Sites.Plan.bridge_rect(pair[1]))
 	var limit := Rect2(_home - Vector2.ONE * LEASH, Vector2.ONE * LEASH * 2.0)
 	var regions: Array[Rect2] = []
 	for r: Rect2 in raw:

@@ -24,7 +24,7 @@ signal defeated_finished
 var movement_bounds := Rect2() # optional world XZ arena; no limit in the donor demo
 var constrain_step: Callable
 const AimProfile = preload("res://addons/megapost_warden/HumanoidAimProfile.gd")
-@export var aim_profile: AimProfile = preload("res://addons/megapost_warden/WardenAim.tres")
+@export var aim_profile: AimProfile
 @export_flags_3d_physics var pulse_mask := 1
 const STRIKES := {&"Sword_Regular_C":1.00,&"Sword_Attack":0.74,&"Sword_Dash":0.78}
 const DASH_START := 0.69
@@ -58,8 +58,18 @@ var _torso: int
 var _neck: int
 var is_defeated := false
 var _defeat_started := false
-var _visor: StandardMaterial3D
-var _visor_strength := 1.0
+var _optics: Array[StandardMaterial3D] = []
+var _lumens := PackedFloat32Array()
+var _brightness := 0.55
+var meet_eyes := false
+var _eye_lock := 0.0
+var _lens := -1
+const WATCH := [&"Watch_Listen", &"Watch_Inspect", &"Watch_Release"]
+const WATCH_SOUND := {
+ &"Watch_Listen": preload("res://addons/megapost_warden/Latch.wav"),
+ &"Watch_Inspect": preload("res://addons/megapost_warden/Focus.wav"),
+ &"Watch_Release": preload("res://addons/megapost_warden/Index.wav")
+}
 var _strike_coat := preload("res://addons/megapost_warden/AttackCoat.gd").new()
 var _coat := preload("res://addons/megapost_warden/CoatMotion.gd").new()
 var _spell_phase := -1
@@ -97,9 +107,48 @@ const PULSE := preload("res://addons/megapost_warden/Pulse.wav")
 const BACK_TIME := [0.0,.08,.24,.43,.65,.89,1.10,1.58]
 const BACK_DISTANCE := [0.0,.01,.24,.425,.60,.69,.71,.71]
 
+func notify_attacked(courier: CharacterBody3D) -> void:
+	var encounter := get_node_or_null("Encounter")
+	if encounter and encounter.has_method(&"receive_courier_strike"):
+		encounter.call(&"receive_courier_strike", courier)
+
+func is_watching() -> bool:
+	return motion in WATCH
+
+func interrupt_watch() -> void:
+	if not is_watching() or is_defeated: return
+	halt_drive()
+	_switch(&"Idle")
+	clear_look_target()
+
+func _set_optics(level: float) -> void:
+	for i in _optics.size():
+		_optics[i].emission_energy_multiplier = _lumens[i] * level
+
+func _tick_optics(dt: float) -> void:
+	var goal := 0.55
+	if motion == &"Watch_Listen": goal = 0.82
+	elif motion == &"Watch_Inspect": goal = 0.9 + 0.33 * sin(PI * elapsed / anim_length(motion))
+	elif motion == &"Watch_Release": goal = 0.32
+	elif is_casting_palm() or STRIKES.has(motion): goal = 1.55
+	elif motion in HITS: goal = 0.09 if elapsed < 0.16 else 1.3
+	_brightness = lerpf(_brightness,goal,1.0 - exp(-dt * 9.0))
+	_set_optics(_brightness)
+
 func _ready() -> void:
+	# Instance-local materials. A second unit must not inherit focus or brownout.
+	for mesh in $Rig.find_children("*","MeshInstance3D",true,false):
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(surface) as StandardMaterial3D
+			if material == null or not material.emission_enabled: continue
+			var local := material.duplicate() as StandardMaterial3D
+			_optics.append(local)
+			_lumens.append(local.emission_energy_multiplier)
+			mesh.set_surface_override_material(surface, local)
+	_set_optics(_brightness)
 	_player = $Rig.find_children("*","AnimationPlayer",true,false)[0]
 	_rig = $Rig.find_children("*","Skeleton3D",true,false)[0]
+	_lens = _rig.find_bone("WitnessLens")
 	_palm = _rig.find_bone("PalmEmitter")
 	_wrist = _rig.find_bone("hand_r")
 	_upper_arm = _rig.find_bone("upperarm_r")
@@ -136,9 +185,9 @@ func _ready() -> void:
 		_tracks[name_] = tracks
 	_fx_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_fx_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_fx_material.albedo_color = Color(0.55,1.0,0.97,0.94)
+	_fx_material.albedo_color = Color(0.70,0.82,0.86,0.84)
 	_fx_material.emission_enabled = true
-	_fx_material.emission = Color(0.33,0.90,1)
+	_fx_material.emission = Color(0.42,0.64,0.70)
 	_switch(&"Idle")
 
 func set_gait(value: StringName) -> void:
@@ -264,14 +313,6 @@ func defeat() -> bool:
 	_speed = 0.0
 	_drive_local = Vector2.ZERO
 	gait = &"Idle"
-	for mesh in $Rig.find_children("*","MeshInstance3D",true,false):
-		for surface in mesh.mesh.get_surface_count():
-			var material := mesh.get_active_material(surface) as StandardMaterial3D
-			if material == null or material.emission_texture == null: continue
-			_visor = material.duplicate() as StandardMaterial3D
-			_visor_strength = _visor.emission_energy_multiplier
-			mesh.set_surface_override_material(surface,_visor)
-			return true
 	return true
 
 func _tick_defeated(dt: float) -> void:
@@ -288,9 +329,7 @@ func _tick_defeated(dt: float) -> void:
 	var before := elapsed
 	elapsed = minf(elapsed+dt,anim_length(&"Defeated"))
 	_player.advance(dt)
-	if _visor != null:
-		var brownout := 1.0-smoothstep(.30,.80,elapsed)
-		_visor.emission_energy_multiplier = _visor_strength * brownout
+	_set_optics((1.0-smoothstep(.30,.80,elapsed)) * _brightness)
 	if before<.43 and elapsed>=.43: _play_foley(STEP,-7.5,.69)
 	if before<1.20 and elapsed>=1.20:
 		_play_foley(LAND,-3.3,.63)
@@ -317,7 +356,11 @@ func perform(value: StringName) -> bool:
 		_impact_flash(clip)
 		return true
 	if motion not in GAITS or _spell_phase >= 0: return false
-	if clip == &"Jump" or clip == &"Jump_Start":
+	if clip in WATCH:
+		halt_drive()
+		_switch(clip)
+		_play_foley(WATCH_SOUND[clip],-11.0,1.0)
+	elif clip == &"Jump" or clip == &"Jump_Start":
 		if not is_on_floor(): return false
 		_air_speed = _speed
 		_jump_axis = _drive_local.normalized() if _speed>.10 else Vector2(0,1)
@@ -341,6 +384,7 @@ func _switch(clip: StringName) -> void:
 	var transition := .095
 	if STRIKES.has(clip): transition = .34 / melee_clip_rate
 	elif clip in HITS: transition /= hit_clip_rate
+	elif clip in WATCH or previous in WATCH: transition = .23
 	elif clip == &"Intimidate": transition = .34
 	elif STRIKES.has(previous) and clip in GAITS: transition = .30 / melee_clip_rate
 	elif previous in GAITS and clip in GAITS: transition = .28
@@ -513,14 +557,24 @@ func _physics_process(dt: float) -> void:
 		_switch(&"Jump" if _jumping else &"Jump_Land")
 	elif motion == &"Jump_Land" and elapsed >= _player.get_animation(motion).length:
 		_switch(gait)
-	elif (motion in HITS or STRIKES.has(motion) or motion == &"Intimidate") and elapsed >= _player.get_animation(motion).length:
+	elif (motion in WATCH or motion in HITS or STRIKES.has(motion) or motion == &"Intimidate") and elapsed >= _player.get_animation(motion).length:
 		_switch(&"Jump" if _jumping else gait)
 	if live_coat_enabled:
 		_keep_hands_outside_hem()
 	var facing := _skeleton_facing()
 	var look: Variant = _current_target if _current_target != null else _look_target
 	if motion in HITS or STRIKES.has(motion) or motion == &"Intimidate": look = null
-	_aim.apply_gaze(look, facing, dt, _saved)
+	# When stared at, the lens snaps to centre, then the neck catches up.
+	_eye_lock = move_toward(_eye_lock, 1.0 if meet_eyes and motion == &"Watch_Inspect" else 0.0, dt * 5.0)
+	if _eye_lock > 0.0 and _lens >= 0:
+		var pose := _rig.get_bone_pose(_lens)
+		_saved[_lens] = pose
+		var centre := _rig.get_bone_rest(_lens).origin
+		centre.z += 0.0018
+		_rig.set_bone_pose_position(_lens, pose.origin.lerp(centre, smoothstep(0.0,0.44,_eye_lock)))
+	var correction := lerpf(0.24,1.0,_eye_lock) if is_watching() else 1.0
+	_aim.apply_gaze(look, facing, dt, _saved, correction)
+	_tick_optics(dt)
 	_aligned = INF
 	if _current_target != null:
 		_brace_toward_target(_current_target,facing)
@@ -641,6 +695,9 @@ func _footfall() -> void:
 func _play_foley(stream: AudioStream, volume: float, pitch: float) -> void:
 	if not foley_enabled or DisplayServer.get_name() == "headless": return
 	var audio := AudioStreamPlayer3D.new()
+	if AudioServer.get_bus_index(&"SFX") >= 0: audio.bus = &"SFX"
+	if stream in WATCH_SOUND.values(): audio.position = Vector3(0,1.95,0.15)
+	elif stream == PULSE: audio.position = Vector3(-0.4,1.36,0.43)
 	audio.stream = stream
 	audio.volume_db = volume
 	audio.pitch_scale = pitch
@@ -759,7 +816,7 @@ func _shoot() -> void:
 	beam.top_level = true
 	beam.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,start.direction_to(end))),start.lerp(end,0.5))
 	var flash := OmniLight3D.new()
-	flash.light_color = Color("#72fff0")
+	flash.light_color = Color("#a2cad0")
 	flash.omni_range = 3.0
 	flash.light_energy = 3.8
 	beam.add_child(flash)
@@ -782,7 +839,7 @@ func _shoot() -> void:
 
 func _mark_impact(at: Vector3) -> void:
 	var simple := OmniLight3D.new()
-	simple.light_color = Color("#6de8ef")
+	simple.light_color = Color("#a6c9dc")
 	simple.light_energy = 4.0
 	simple.omni_range = 2.6
 	add_child(simple)
@@ -809,7 +866,7 @@ func _ground_discharge(landing: bool) -> void:
 	ring.global_position = global_position + Vector3.UP*.052
 	ring.scale = Vector3(1,.18,1)
 	var lamp := OmniLight3D.new()
-	lamp.light_color = Color("#57cfe5")
+	lamp.light_color = Color("#8db0bf")
 	lamp.light_energy = 1.15 if landing else .80
 	lamp.omni_range = 2.2
 	ring.add_child(lamp)
@@ -824,7 +881,7 @@ func _impact_flash(clip: StringName) -> void:
 	var burst := MeshInstance3D.new()
 	var triangles := ImmediateMesh.new()
 	var tint := _fx_material.duplicate() as StandardMaterial3D
-	tint.albedo_color = Color("#f1c28a")
+	tint.albedo_color = Color("#c9d4d6")
 	triangles.surface_begin(Mesh.PRIMITIVE_TRIANGLES,tint)
 	for i in range(17):
 		var angle := float(i)*2.39996
