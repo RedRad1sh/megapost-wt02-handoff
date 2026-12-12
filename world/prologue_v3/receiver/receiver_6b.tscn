@@ -5,17 +5,17 @@
 [ext_resource type="Script" path="res://world/prologue_v3/receiver/prologue_order_adapter.gd" id="3"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_box"]
-size = Vector3(0.24, 0.18, 0.24)
+size = Vector3(0.38, 0.28, 0.38)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tape"]
-size = Vector3(0.26, 0.02, 0.05)
+size = Vector3(0.048, 0.007, 0.39)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_glue"]
 size = Vector2(0.12, 0.03)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_strand"]
 radius = 0.012
-height = 0.14
+height = 0.032
 
 [sub_resource type="StandardMaterial3D" id="Mat_glue"]
 transparency = 1

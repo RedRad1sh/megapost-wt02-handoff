@@ -1,0 +1,159 @@
+extends Node3D
+## F6 scenario. _enter_tree runs before the streamer queues any mass/walk jobs.
+const Plan := preload("res://world/prologue_v3/QuarterPlan.gd")
+const Quarter := preload("res://world/prologue_v3/Shift.gd")
+const Order := preload("res://world/prologue_v3/Order.gd")
+const Receiver := preload("res://world/prologue_v3/receiver/receiver_6b.tscn")
+const Recovery := preload("res://world/prologue_v3/recovery/PrologueRecovery.gd")
+const Counter := preload("res://world/prologue_v3/Counter.gd")
+const Direction := preload("res://world/prologue_v3/Direction.gd")
+const POINTS := {
+	"Start":[Vector3(4,0,5),Vector3.RIGHT],
+	"Landing":[Vector3(-10,-42,49),Vector3.BACK],
+	"BeforeCowl":[Vector3(25,-42,68.5),Vector3.RIGHT],
+	"BeforeSeam":[Vector3(58.2,-42,68.5),Vector3.RIGHT],
+	"Pump":[Vector3(87,-30,68.25),Vector3.RIGHT],
+	"BeforeWall":[Vector3(113,-24,54),Vector3.BACK],
+	"BeforeUpperGap":[Vector3(67.8,-10.4,61.5),Vector3.LEFT],
+	"Overlook":[Vector3(27,0,62),Vector3.FORWARD],
+	"Receiver":[Vector3(16.5,0,5),Vector3.LEFT]
+}
+@export_range(0,12) var site_index := 0
+@export var mirrored := false
+@export var continue_shift := true
+var slot := ""
+var site: Dictionary
+var q := Quarter.new()
+var order := Order.new()
+var recovery := Recovery.new()
+var staging := Direction.new()
+var receiver: Node3D
+var parcel_display: Node3D
+var started := false
+var last_pos: Vector3
+var last_view: Vector3
+var player: CharacterBody3D
+
+func _enter_tree() -> void:
+	site = Plan.select_site(site_index, mirrored)
+	if site.is_empty():
+		push_error("V3: no clear long span for this layout")
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	if slot.is_empty():
+		slot = "user://prologue_v3_%d_%d_%d.save" % [site.seed, site_index, int(mirrored)]
+	player = $PlayerCourier
+	$PauseMenu.hidden_actions.assign(["grapple","regenerate_route","inspect_or_open"])
+	$PauseMenu.scenario_address = order.address
+	$WorldStreamer.scenario_dock = site
+	$WorldStreamer.protected_cells[Vector3i(site.a.x,site.t,site.a.y)] = true
+	player.transform = _anchor("Start")
+
+func _anchor(id: String) -> Transform3D:
+	var p: Array = POINTS[id]
+	return Transform3D(Basis.looking_at(site.pose.basis * p[1]), site.pose * p[0] + Vector3.UP * 0.06)
+
+func _ready() -> void:
+	if site.is_empty():
+		return
+	GameSettings.apply_session(get_tree())
+	add_child(q)
+	q.build(site)
+	order.name = "Order"
+	add_child(order)
+	order.setup(player,site.id,slot,continue_shift and not OS.get_cmdline_user_args().has("--new-shift"))
+	q.lift.order = order
+	_install_recovery()
+	_install_service()
+	add_child(staging)
+	staging.setup(self)
+	order.changed.connect(_reflect_state)
+	_reflect_state()
+	print("[V3] ",site.id," / ",order.checkpoint)
+
+func _install_recovery() -> void:
+	recovery.player_path = NodePath("../PlayerCourier")
+	recovery.auto_setup = false
+	add_child(recovery)
+	recovery._player = player
+	player.set_recovery_provider(recovery)
+	for key: String in POINTS:
+		recovery.register_anchor(key,POINTS.keys().find(key),_anchor(key))
+	if not recovery.restore_checkpoint(order.checkpoint,false):
+		recovery.restore_checkpoint(&"Start",false)
+	site.spawn = recovery.recovery_target().origin
+	player.transform = recovery.recovery_target()
+	if recovery.current_checkpoint_id() != &"Start":
+		q.lift.restore_lower_landing()
+	recovery.checkpoint_reached.connect(func(id: StringName):
+		order.checkpoint = id
+		order.save())
+
+func _install_service() -> void:
+	q.section("Dispatch")
+	var counter := q.box("Counter",Vector3(10.9,0.525,4.9),Vector3(1.2,1.05,5.6),"iron")
+	counter.set_script(Counter)
+	counter.set("order",order)
+	var pick := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.54,0.38,0.65)
+	pick.shape = shape
+	pick.position = Vector3(-0.2,0.715,0.1)
+	counter.add_child(pick)
+	parcel_display = q.box("Order884",Vector3(10.7,1.19,5),Vector3(0.38,0.28,0.38),"paper",false)
+	q.group = parcel_display
+	q.box("Tape",Vector3(0,0.142,0.07),Vector3(0.39,0.006,0.048),"tape",false)
+	q.box("Tab",Vector3(-0.196,0.15,0.07),Vector3(0.06,0.008,0.048),"tape",false,Vector3(0,0,-0.25))
+	q.section("Intake")
+	receiver = Receiver.instantiate()
+	receiver.position = Vector3(14.71,0.86,5)
+	receiver.rotation.y = PI / 2
+	if mirrored:
+		receiver.basis = receiver.basis * Basis.FLIP_X
+	var adapter := receiver.get_node("OrderAdapter")
+	adapter.use_autoload = false
+	q.group.add_child(receiver)
+	adapter.injected_order = adapter.get_path_to(order)
+	q.group = receiver
+	q.box("SteelTray",Vector3(0,-0.433,-0.13),Vector3(1.76,0.86,1.15),"iron")
+	q.box("Lip",Vector3(0,0,-0.095),Vector3(1.58,0.018,1.09),"pale",false)
+	q.box("Mouth",Vector3(0,0.26,-0.61),Vector3(1.66,0.53,0.16),"rubber")
+	q.box("Baffle",Vector3(0,0.49,-0.39),Vector3(1.62,0.08,0.52),"dark")
+	for side in [-1,1]:
+		q.box("Cheek",Vector3(side*0.75,0.23,-0.39),Vector3(0.11,0.44,0.5),"dark")
+	q.group = q
+	receiver.get_node("Tray/TrayCol").disabled = true
+
+func _reflect_state() -> void:
+	parcel_display.visible = order.state == "counter"
+	if order.state in ["intake","done"]:
+		q.open_exit()
+		recovery.restore_checkpoint(&"Receiver",false)
+
+func _physics_process(dt: float) -> void:
+	if not $WorldStreamer.stream_ready or site.is_empty():
+		return
+	if not started:
+		player._reset_after_warp()
+		last_pos = player.position
+		last_view = player.camera.global_basis.z
+		started = true
+	if player.spectator_mode or GameManager.is_modal_open():
+		return
+	var p := q.to_local(player.global_position)
+	order.tick(dt)
+	if not last_pos.is_equal_approx(player.position) or not last_view.is_equal_approx(player.camera.global_basis.z):
+		order.active_seconds += dt
+	last_pos = player.position
+	last_view = player.camera.global_basis.z
+	staging.advance(p,dt)
+	if player._recovering:
+		return
+	if player.is_on_floor() and order.state == "ready":
+		for key: String in POINTS:
+			var offset: Vector3 = p - POINTS[key][0]
+			if absf(offset.y) < 0.34 and Vector2(offset.x,offset.z).length() < 2.85:
+				recovery._confirm(key)
+	var current := recovery.current_checkpoint_id()
+	if p.y < -48 or (current == &"BeforeUpperGap" and p.y < -15) or (current == &"BeforeWall" and p.y < -29):
+		player.recover_from_fall()

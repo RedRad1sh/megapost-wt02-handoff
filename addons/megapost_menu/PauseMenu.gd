@@ -14,6 +14,8 @@ const SUMMARY_ACTIONS: Array[String] = [
 ]
 const FRAME_MAX := Vector2(1080.0, 650.0)
 
+var hidden_actions: Array[String] = []
+var scenario_address: Callable
 var page := "summary"
 
 var _screen: Control
@@ -209,6 +211,7 @@ func _build() -> void:
 	content.add_child(_summary)
 
 	_settings = SettingsPanel.new()
+	_settings.hidden_actions = hidden_actions
 	_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_settings.back_requested.connect(_show_page.bind("summary"))
 	content.add_child(_settings)
@@ -290,6 +293,8 @@ func _refresh_summary() -> void:
 	_summary_order = VBoxContainer.new()
 	_summary_order.add_theme_constant_override("separation", 3)
 	order.add_child(_summary_order)
+	if scenario_address.is_valid():
+		order_text = scenario_address.call()
 	_summary_line("ЗАКАЗ", order_text, Style.CAUTION if parcel == null else Style.TEXT)
 	_summary_line("ДОСТАВЛЕНО ЗА ВСЁ ВРЕМЯ", "%d" % GameManager.deliveries_total)
 	_summary_line("ПИСЕМ ПРОЧИТАНО", "%d" % JournalManager.read_letters.size())
@@ -309,6 +314,8 @@ func _refresh_summary() -> void:
 	_summary_keys.add_theme_constant_override("v_separation", 3)
 	controls_box.add_child(_summary_keys)
 	for action in SUMMARY_ACTIONS:
+		if action in hidden_actions:
+			continue
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		row.add_child(Style.keycap(GameSettings.binding_label(action)))

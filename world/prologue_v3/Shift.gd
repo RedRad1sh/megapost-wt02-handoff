@@ -1,0 +1,254 @@
+extends "res://world/prologue_v3/Quarter.gd"
+## Moving elements live on the same rigid frame as the services they belong to.
+const WORKER := "res://assets/models/interior_staff/"
+const WARDEN := "res://addons/megapost_warden/Unit781.glb"
+const SCANNER := "res://assets/models/scanner/service/scanner_service.gltf"
+const COURIER := "res://assets/models/courier/Expedition_GameRig_Fixed.glb"
+const PORTER := "res://addons/megapost_carrier/Porter.glb"
+var carriage: Node3D
+var boxes := []
+var cable: MeshInstance3D
+var runner: Node3D
+var run_time := -1.0
+var warden: Node3D
+var head: Skeleton3D
+var head_idx := -1
+var rest: Quaternion
+var watch_time := -1.0
+var scanner: Node3D
+var drive: Node3D
+var freight: Node3D
+var rng := RandomNumberGenerator.new()
+
+func build(site: Dictionary) -> void:
+	super.build(site)
+	rng.seed = hash(site.id)
+	_window()
+	_laundry()
+	_machinery()
+	_far_span()
+	_pump()
+
+func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> Node3D:
+	var actor: Node3D
+	if ResourceLoader.exists(model):
+		var scene := load(model) as PackedScene
+		if scene:
+			actor = scene.instantiate()
+	if actor == null:
+		actor = Node3D.new()
+		var room := group
+		group = actor
+		if id=="Scanner":
+			pipe(Vector3(0,-0.18,0),Vector3(0,0.18,0),0.47,"iron")
+			box("Lens",Vector3(0,-0.19,0.15),Vector3(0.3,0.06,0.16),"cold",false)
+		elif id=="Porter":
+			box("Chassis",Vector3(0,2.1,0),Vector3(2.8,1.6,2.3),"iron",false)
+			for side in [-1,1]:
+				pipe(Vector3(0,2,side),Vector3(-0.55,0.08,side),0.42,"dark")
+				pipe(Vector3(0,2.4,side),Vector3(2.5,1.7,side),0.23,"oxide")
+		else:
+			var tint := "pale" if id=="781" else "cloth"
+			pipe(Vector3(0,0.73,0),Vector3(0,1.43,0),0.23,tint)
+			pipe(Vector3(0,1.38,0),Vector3(0,1.65,0),0.135,"skin" if id!="781" else "pale")
+			for side in [-1,1]:
+				pipe(Vector3(0.105*side,0,0),Vector3(0.13*side,0.81,0),0.1,"dark")
+				pipe(Vector3(0.22*side,1.35,0),Vector3(0.31*side,0.85,0.13),0.076,tint)
+			if id=="781":
+				actor.scale = Vector3.ONE * 1.3
+		group = room
+	actor.name = id
+	actor.position = p
+	actor.rotation.y = yaw
+	group.add_child(actor)
+	var mixers := actor.find_children("*","AnimationPlayer",true,false)
+	if not mixers.is_empty():
+		var mixer: AnimationPlayer = mixers[0]
+		if mixer.has_animation(clip):
+			mixer.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			mixer.play(clip)
+	return actor
+
+func _window() -> void:
+	section("NightWindow")
+	for side in [-1,1]:
+		for i in 7:
+			box("Louvre",Vector3(13+side*1.142,1.72+i*0.1,5),Vector3(0.068,0.052,1.265),"pale",false,
+				Vector3(0.11 if i==3 else 0,0,0.16*side))
+	for i in 2:
+		var z := 3.37 if i==0 else 6.68
+		box("Glass",Vector3(11.15,2.06,z),Vector3(0.038,2.01,2.04),"glass",false)
+		for j in 14:
+			box("Flute",Vector3(11.12,2.06,z-0.96+j*0.145),Vector3(0.023,2.01,0.022),"pale",false)
+	box("Shelf",Vector3(11.18,1.294,5),Vector3(0.26,0.11,1.28),"iron",false)
+	_actor("Cornelius",WORKER+"postal_courier.glb",Vector3(11.65,0,5.15),-PI/2,"ShiftIdle")
+	_actor("Galya",WORKER+"shift_mechanic.glb",Vector3(10.3,-0.35,8.25),-PI/2,"ShiftIdle")
+	box("Cart",Vector3(9.3,0.64,8.3),Vector3(0.74,0.78,1.43),"iron")
+	for i in 3:
+		box("Sack",Vector3(9.3,1.16,7.89+i*0.41),Vector3(0.65,0.27,0.395),"paper",false)
+	for z in [7.84,8.8]:
+		pipe(Vector3(8.8,0.175,z),Vector3(9.0,0.175,z+0.08),0.17,"rubber")
+	pipe(Vector3(9.84,0.55,7.6),Vector3(9.84,1.42,7.6),0.035,"iron")
+	box("Radiator",Vector3(6,0.47,0.3),Vector3(2.7,0.76,0.52),"iron")
+	for i in 21:
+		box("Fin",Vector3(4.78+i*0.12,0.47,0.6),Vector3(0.07,0.75,0.13),"pale",false)
+	for i in 2:
+		var x := 5.81+0.23*i
+		box("Mitten",Vector3(x,0.9,0.47),Vector3(0.16,0.09,0.39),"cloth",false,Vector3(0,0.22*i,0))
+		box("Thumb",Vector3(x+0.078,0.91,0.57),Vector3(0.09,0.075,0.16),"cloth",false)
+	pipe(Vector3(10.8,1.05,3.87),Vector3(10.8,1.82,3.87),0.036,"dark")
+	pipe(Vector3(10.65,1.79,3.99),Vector3(10.75,1.93,3.93),0.166,"iron")
+	lamp(Vector3(10.46,1.71,4.07),Color("ffcf8e"),1.8,3.7)
+	lamp(Vector3(5.3,2.5,1.3),Color("ffddac"),1.0,5.8)
+
+func _laundry() -> void:
+	section("Residential")
+	pipe(Vector3(3.18,3.23,16),Vector3(6.88,3.05,16),0.018,"rubber")
+	for i in 4:
+		var height := rng.randf_range(0.33,0.74)
+		box("Drying",Vector3(3.5+i*0.48,3.2-height/2-0.025*i,16),Vector3(0.39,height,0.047),
+			"cloth" if i%2 else "pale",false,Vector3(0,rng.randf_range(-0.2,0.2),-0.05))
+	for z in [15.5,19.5,22.5]:
+		box("Transom",Vector3(3.14,2.42,z),Vector3(0.1,0.27,0.77),"lamp",false)
+		box("Handle",Vector3(3.19,1.04,z+0.31),Vector3(0.115,0.06,0.18),"pale",false)
+		for i in 5:
+			box("Slot",Vector3(3.135,0.22+i*0.055,z),Vector3(0.016,0.031,0.55),"dark",false)
+	for i in 4:
+		box("Boot",Vector3(3.47,0.14,16.45+i*0.21),Vector3(0.22,0.28,0.145),"rubber",false)
+	pipe(Vector3(-11,3.48,26),Vector3(6.6,3.48,26),0.24,"iron")
+	pipe(Vector3(-11,3.48,26),Vector3(-11,3.48,39.8),0.24,"iron")
+	pipe(Vector3(24.28,2.64,12),Vector3(24.28,2.64,58),0.24,"iron")
+	for i in 6:
+		box("OldEntrance",Vector3(-10,-4-i*6,45.95),Vector3(2.2,3.72,0.075),"dark",false)
+		box("Lintel",Vector3(-10,-2.1-i*6,45.93),Vector3(3.8,0.1,0.12),"pale",false)
+		box("Guide",Vector3(-7.1,-3-i*6,44),Vector3(0.06,0.22,1.48),"cold",false)
+
+func _machinery() -> void:
+	section("SortingLine")
+	for j in 7:
+		var bank := get_node("Sorting/FileBank%d" % j) as Node3D
+		for i in 6:
+			var at := bank.position + Vector3(-0.827,i*0.46-1.18,0)
+			box("Drawer",at,Vector3(0.054,0.39,2.1),"dark",false)
+			box("Tag",at-Vector3.RIGHT*0.04,Vector3(0.025,0.115,0.26),"pale",false)
+	box("Conveyor",Vector3(3.05,-39.89,68.4),Vector3(1.6,0.08,12.8),"dark",false)
+	for i in 5:
+		boxes.append(box("Freight",Vector3(3.05,-39.64,64+i*2),Vector3(0.78,0.42,0.65),"paper",false))
+	scanner = _actor("Scanner",SCANNER,Vector3(4.7,-37.1,68.1),-PI/2,"Drone_Hover_Scan")
+	# Use the carrier's real pickup/set-down cycle when the shipping rig is installed.
+	if ResourceLoader.exists(PORTER):
+		var base: Node3D = load("res://addons/megapost_carrier/Carrier.tscn").instantiate()
+		if base:
+			freight = base
+			freight.position = Vector3(15.7,-42,58)
+			if mirrored:
+				freight.basis = Basis.FLIP_Z
+			group.add_child(freight)
+			var cargo: Node3D = load("res://addons/megapost_carrier/FreightCassette.tscn").instantiate()
+			group.add_child(cargo)
+			cargo.global_transform = freight.dock_transform()
+			freight.motion_finished.connect(_next_load.bind(cargo))
+			freight.pick_up(cargo)
+	else:
+		_actor("Porter",PORTER,Vector3(16,-42,58),0)
+	box("Plinth",Vector3(18.5,-41.78,62.8),Vector3(6,0.44,0.79),"iron")
+	drive = box("Sleeve",Vector3(31,-40.85,70.88),Vector3(0.78,0.25,0.16),"rubber",false)
+	pipe(Vector3(24,-40.85,70.95),Vector3(42,-40.85,70.95),0.092,"iron")
+
+func _next_load(_motion: StringName, cargo: Node3D) -> void:
+	if is_instance_valid(freight.held_cargo):
+		freight.set_down()
+	else:
+		freight.pick_up(cargo)
+
+func _far_span() -> void:
+	group = $FreightBridge
+	for i in 12:
+		var x := 8.8 + i*7.47
+		box("Web",Vector3(x,-34.6,117),Vector3(8.94,0.34,0.44),"pale",true,Vector3(0,0,0.58 if i%2 else -0.58))
+		box("Access",Vector3(x,-35.87,116.52),Vector3(0.9,2.21,0.16),"iron",false)
+		box("Lamp",Vector3(x,-34.67,116.49),Vector3(0.76,0.08,0.14),"cold",false)
+	carriage = box("Cabin",Vector3(46,-35.715,114.55),Vector3(4,2.55,2.6),"pale",false)
+	group = carriage
+	box("Door",Vector3(-0.35,-0.29,-1.34),Vector3(1.06,1.96,0.065),"iron",false)
+	box("Transom",Vector3(-0.35,0.5,-1.39),Vector3(0.94,0.23,0.045),"lamp",false)
+	box("Window",Vector3(0.96,0.28,-1.31),Vector3(1.12,0.94,0.06),"lamp",false)
+	section("SuspendedStreet")
+	for layer in 2:
+		var y := -18.0 + layer*26
+		box("Mass",Vector3(47,y,124),Vector3(129,2.4,11),"wall")
+		pipe(Vector3(-16,y-3,120),Vector3(111,y-3,120),1.56,"iron")
+		for j in 13:
+			var x := -11.0 + j*10
+			box("Cell",Vector3(x,y+3.2,123),Vector3(9.7,4,7.5),"iron",false)
+			box("Slot",Vector3(x,y+3.4,119.2),Vector3(7.8,1.43,0.2),"dark",false)
+			if rng.randf()<0.45:
+				box("Light",Vector3(x,y+3.85,119.07),Vector3(3.24,0.12,0.088),"lamp",false)
+	# Bearing and lower cable trays connect the rib cluster to the cantilever.
+	box("Keel",Vector3(13,-46,12),Vector3(9,92,19),"wall")
+	box("Trunk",Vector3(13,-50,60),Vector3(10,13,117),"wall")
+	box("Collector",Vector3(52,-90,115),Vector3(118,6,14),"dark")
+	box("UpperSlab",Vector3(49,19,87),Vector3(134,5,86),"wall")
+	for x in [1.2,95.3]:
+		pipe(Vector3(x,-88,110),Vector3(x,18,110),1.18,"iron")
+		for i in 9:
+			box("Bracket",Vector3(x,-82+i*11,112),Vector3(2.75,1.1,6.7),"pale",false)
+
+func _pump() -> void:
+	section("Pump")
+	pipe(Vector3(96.8,-28,55),Vector3(96.8,-16,55),0.84,"oxide")
+	for i in 4:
+		var x := 99.0+i*0.35
+		pipe(Vector3(x,-28,55),Vector3(x,-17,55),0.113,"rubber")
+	cable = pipe(Vector3(100.7,-28,55),Vector3(100.7,-17,55),0.103,"rubber")
+	box("Guard",Vector3(100,-23,54.45),Vector3(3,8,0.1),"glass",false)
+	box("Plinth",Vector3(106,-26.05,54.9),Vector3(3,0.9,3),"iron")
+	box("Pier",Vector3(104.98,-24.4,54.5),Vector3(1.16,8,1.35),"wall")
+	warden = _actor("781",WARDEN,Vector3(106,-25.6,54.9),PI)
+	var skeletons := warden.find_children("*","Skeleton3D",true,false)
+	if not skeletons.is_empty():
+		head = skeletons[0]
+		head_idx = head.find_bone("Head")
+		var mixer := warden.find_children("*","AnimationPlayer",true,false)[0] as AnimationPlayer
+		mixer.play("Idle")
+		mixer.advance(0.4)
+		mixer.pause()
+		if head_idx>=0:
+			rest = head.get_bone_pose_rotation(head_idx)
+	box("Shortcut",Vector3(72,-37,98),Vector3(28,0.35,1.3),"iron")
+	for x in [58.5,85.5]:
+		box("Pylon",Vector3(x,-42.5,98.2),Vector3(2,33,2.6),"wall")
+	if ResourceLoader.exists(COURIER):
+		runner = load("res://player/CourierAvatar.gd").new()
+		group.add_child(runner)
+		runner.rotation.y = -PI/2
+		runner.play_clip("Sprint")
+	else:
+		runner = _actor("Courier",COURIER,Vector3.ZERO,PI/2)
+	runner.hide()
+
+func animate_quarter(p: Vector3, t: float, dt: float, order: Node) -> void:
+	carriage.position.x = 48+35*sin(t*0.12)
+	for i in boxes.size():
+		boxes[i].position.z = 62.8+fposmod(i*2.3+t*1.23,11.5)
+	scanner.position.y = -37.1+0.21*sin(t*1.6)
+	drive.position.x = 25+fposmod(t*1.4,16)
+	cable.position.x = 100.7+0.048*sin(t*15)*smoothstep(0,0.9,sin(t*1.16)+0.28)
+	if p.x>57 and p.x<80 and p.z>65 and p.y<-36 and order.mark("runner"):
+		run_time = 0.0
+	if run_time>=0:
+		run_time += dt
+		runner.visible = run_time<3.7
+		runner.position = Vector3(58.75+run_time*7.18,-36.825,98)
+		if not runner.visible:
+			run_time = -1
+	if p.x>97 and p.x<113 and p.z<53 and p.z>47 and p.y<-22 and order.mark("watch"):
+		watch_time = 0.0
+	if watch_time>=0:
+		watch_time += dt
+	if order.events.has("watch"):
+		var u := watch_time if watch_time>=0 else 12.0
+		var yaw := -0.23*smoothstep(0,1.65,u) + 0.42*smoothstep(4.5,6,u)
+		var pitch := -0.34*smoothstep(4.5,6,u)
+		if head_idx>=0:
+			head.set_bone_pose_rotation(head_idx,rest*Quaternion.from_euler(Vector3(pitch,yaw,0)))

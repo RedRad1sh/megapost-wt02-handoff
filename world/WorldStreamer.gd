@@ -27,6 +27,8 @@ const SAFE_LIFT := 1.2
 @export var directional_light: DirectionalLight3D
 @export var vertical_capture_enabled := false
 
+## Optional scenario dock. Owned by this streamer only, set before _ready.
+var scenario_dock: Dictionary = {}
 var stream_ready := false
 var high_gpu_mode := false
 var low_graphics := true
@@ -55,7 +57,7 @@ func _ready() -> void:
 	mass = Layer.new(self, "Mass", func(k: Vector3i, level: int) -> Job:
 		return Job.new(Job.Kind.MASS_NEAR if level == NEAR else Job.Kind.MASS_FAR, k))
 	walk = Layer.new(self, "Walk", func(k: Vector3i, _level: int) -> Job:
-		return Job.new(Job.Kind.WALK, k))
+		return Job.new(Job.Kind.WALK, k, scenario_dock))
 	detail = Detail.new(mass)
 	doors = Doors.new([mass, walk])
 	call_deferred("_initialise")
@@ -75,7 +77,7 @@ func _initialise() -> void:
 	_resume_input = player.is_processing_unhandled_input()
 	player.set_physics_process(false)
 	player.set_process_unhandled_input(false)
-	player.global_position = spawn_point()
+	player.global_position = scenario_dock.get("spawn", spawn_point())
 	_replan(true)
 	startup_trace.append([Time.get_ticks_msec(), "replan"])
 	_ensure_support(player.global_position)
@@ -116,7 +118,8 @@ func _process(delta: float) -> void:
 	if stream_ready:
 		_near_assets.step(delta, pos, walk.current)
 		slowest_work_ms = maxf(slowest_work_ms, last_work_ms)
-		JournalManager.record_visit(cell_for_position(pos))
+		if scenario_dock.is_empty():
+			JournalManager.record_visit(cell_for_position(pos))
 	else:
 		_try_finish_startup()
 

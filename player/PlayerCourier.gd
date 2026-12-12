@@ -128,10 +128,11 @@ func _ready() -> void:
 		avatar.set("courier", self)
 		# В FPS рисуется тот же скелет без головы; движение не зависит от анимации.
 		avatar.call("set_first_person", true)
-	var grapple_view := GrappleView.new()
-	grapple_view.name = "GrappleView"
-	add_child(grapple_view)
-	grapple_view.setup(self, camera, _grapple, avatar)
+	if has_grapple():
+		var grapple_view := GrappleView.new()
+		grapple_view.name = "GrappleView"
+		add_child(grapple_view)
+		grapple_view.setup(self, camera, _grapple, avatar)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	GameManager.parcel_assigned.connect(_on_parcel_assigned)
 	GameManager.parcel_cleared.connect(_on_parcel_cleared)
@@ -190,7 +191,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		parkour.add_look(-event.relative.x * mouse_sensitivity,
 				-event.relative.y * mouse_sensitivity * (-1.0 if invert_y else 1.0))
 
-	if event.is_action_pressed("grapple"):
+	if has_grapple() and event.is_action_pressed("grapple"):
 		_try_grapple()
 		get_viewport().set_input_as_handled()
 		return
@@ -406,14 +407,20 @@ func _process_spectator(delta: float) -> void:
 	velocity = wish
 
 
+func has_grapple() -> bool:
+	return true
+
+
 func _can_use_grapple() -> bool:
-	return not spectator_mode and not _recovering and not _mantle_active \
+	return has_grapple() and not spectator_mode and not _recovering and not _mantle_active \
 		and _ladder == null and not _downpipe.engaged and not GameManager.is_modal_open() \
 		and camera.is_current() and parkour != null and not parkour.turn_180_active \
 		and parkour.state in [parkour.S.GROUND, parkour.S.AIR, parkour.S.DODGE, parkour.S.WALLRUN, parkour.S.WALLCLIMB]
 
 
 func _try_grapple() -> void:
+	if not has_grapple():
+		return
 	if _grapple_active:
 		_grapple_cut_requested = true
 	else:
@@ -459,7 +466,7 @@ func grapple_to_anchor(anchor: Node3D) -> bool:
 
 
 func _start_grapple(edge: Dictionary, eye: Vector3) -> bool:
-	if not _grapple.begin(eye, edge):
+	if not has_grapple() or not _grapple.begin(eye, edge):
 		return false
 	parkour.is_coiling = false
 	parkour.was_jump_grounded = false

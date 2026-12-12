@@ -37,7 +37,10 @@ var _prepared_facades := 0
 static var prof: Dictionary = {}  # детали, уже покрытые боксами _solids
 
 
-func _init(k: int, chunk: Vector3i) -> void:
+var _dock: Dictionary
+
+func _init(k: int, chunk: Vector3i, dock: Dictionary = {}) -> void:
+	_dock = dock
 	kind = k
 	key = chunk
 	var first := Vector2i(chunk.x, chunk.z) * C.CHUNK_LOTS
@@ -77,7 +80,7 @@ func step(deadline: int) -> bool:
 				if int(item[1]) >= 10000:
 					Slums.slums(_parts, _solids, item[0], int(item[1]) - 10000)
 				else:
-					B.walk(_parts, _solids, node, item[0], item[1])
+					B.walk(_parts, _solids, node, item[0], item[1], _dock)
 				prof["walk"] = float(prof.get("walk", 0.0)) + float(Time.get_ticks_usec() - tw) / 1000.0
 			_:
 				var part: int = item[1]

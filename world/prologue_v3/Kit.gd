@@ -1,0 +1,126 @@
+extends Node3D
+## All coordinates refer to the same service wall. Never scale a physics shape.
+const PALETTE := {
+	"wall":"858883", "floor":"72777a", "iron":"485459", "dark":"222b30",
+	"pale":"a3ada9", "oxide":"764c3e", "lamp":"ffcf94", "cold":"bce9ed",
+	"paper":"a6855c", "tape":"9d642d", "cloth":"54656a", "skin":"937361",
+	"rubber":"181b20", "glass":"839895"
+}
+const SURFACES := {"wall":"concrete_seamless","floor":"deck_plate","iron":"steel_structural","dark":"steel_dark"}
+var group: Node3D
+var mirrored := false
+var materials := {}
+
+func section(id: String) -> void:
+	group = Node3D.new()
+	group.name = id
+	add_child(group)
+
+func finish(role: String) -> StandardMaterial3D:
+	if materials.has(role):
+		return materials[role]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(PALETTE[role])
+	m.roughness = 0.88 if role in ["wall","paper","cloth"] else 0.54
+	m.metallic = 0.48 if role in ["iron","pale","floor","oxide"] else 0.0
+	if role in ["lamp","cold"]:
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = 2.3
+	if role == "glass":
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color.a = 0.32
+	if SURFACES.has(role):
+		var base := "res://assets/materials/%s/" % SURFACES[role]
+		if ResourceLoader.exists(base + "albedo.jpg"):
+			m.albedo_texture = load(base + "albedo.jpg")
+			m.albedo_color = m.albedo_color.lightened(0.34)
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			m.uv1_scale = Vector3.ONE / (6.0 if role == "wall" else 1.8)
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			if ResourceLoader.exists(base + "normal.jpg"):
+				m.normal_enabled = true
+				m.normal_scale = 0.38
+				m.normal_texture = load(base + "normal.jpg")
+	materials[role] = m
+	return m
+
+func box(id: String, p: Vector3, size: Vector3, role: String, solid := true, rot := Vector3.ZERO) -> Node3D:
+	var node: Node3D = StaticBody3D.new() if solid else MeshInstance3D.new()
+	node.name = id
+	node.position = p
+	node.rotation = rot
+	group.add_child(node)
+	var skin: MeshInstance3D
+	if solid:
+		if mirrored:
+			node.basis = node.basis * Basis.FLIP_X
+		var hit := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		hit.shape = shape
+		node.add_child(hit)
+		skin = MeshInstance3D.new()
+		node.add_child(skin)
+	else:
+		skin = node
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	skin.mesh = mesh
+	skin.material_override = finish(role)
+	if not solid:
+		skin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+func fit_pipe(mi: MeshInstance3D, a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	mi.transform = Transform3D(Basis(Quaternion(Vector3.UP, d.normalized())).scaled_local(Vector3(1,d.length(),1)), (a + b) * 0.5)
+
+func pipe(a: Vector3, b: Vector3, radius: float, role: String) -> MeshInstance3D:
+	var tube := CylinderMesh.new()
+	tube.top_radius = radius
+	tube.bottom_radius = radius
+	tube.height = 1.0
+	tube.radial_segments = 16
+	var mi := MeshInstance3D.new()
+	mi.mesh = tube
+	mi.material_override = finish(role)
+	group.add_child(mi)
+	fit_pipe(mi,a,b)
+	return mi
+
+func sign_at(message: String, p: Vector3, yaw: float, pixel: float) -> Label3D:
+	var label := Label3D.new()
+	label.position = p
+	label.rotation.y = yaw
+	if mirrored:
+		label.basis = label.basis * Basis.FLIP_X
+	label.text = message
+	label.font_size = 60
+	label.pixel_size = pixel
+	label.outline_size = 0
+	label.modulate = Color("dbd8c5")
+	label.shaded = true
+	group.add_child(label)
+	return label
+
+func lamp(p: Vector3, tint: Color, energy: float, reach: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = p
+	light.light_color = tint
+	light.light_energy = energy
+	light.omni_range = reach
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = maxf(23.0, reach * 2.0)
+	light.distance_fade_length = 10.0
+	group.add_child(light)
+
+## Exact endpoints on the WALKABLE plane, including the normal offset.
+func ramp(id: String, a: Vector3, b: Vector3, width: float, material := "floor") -> void:
+	var delta := b - a
+	var x := delta.normalized()
+	var z := x.cross(Vector3.UP).normalized()
+	var y := z.cross(x)
+	var pose := Basis(x,y,z)
+	box(id,(a+b)*0.5-y*0.16,Vector3(delta.length(),0.32,width),material,true,pose.get_euler())

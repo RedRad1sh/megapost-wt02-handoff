@@ -492,7 +492,7 @@ static func _cables_body(parts: Parts, key: Vector2i) -> void:
 
 # ---------------------------------------------------------------- проходимый слой
 
-static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: int) -> void:
+static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: int, dock: Dictionary = {}) -> void:
 	var d := P.deck(key, t)
 	if d.is_empty():
 		return
@@ -581,7 +581,12 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 			var fixed := P._edge(rect, side) - float(side.x + side.y) * PARAPET_T * 0.5
 			var from := rect.position.y if side.x != 0 else rect.position.x
 			var to := rect.end.y if side.x != 0 else rect.end.x
-			_parapet(parts, solids, side.x != 0, fixed, from, to, y, not bool(b.long))
+			# The owner of a long span also owns both ends of the walkway opening.
+			if not dock.is_empty() and dock.a == key and dock.t == t and dock.axis == b.axis and dock.side == side:
+				_parapet(parts, solids, side.x != 0, fixed, from, dock.at - 1.9, y, false)
+				_parapet(parts, solids, side.x != 0, fixed, dock.at + 1.9, to, y, false)
+			else:
+				_parapet(parts, solids, side.x != 0, fixed, from, to, y, not bool(b.long))
 	var lift := P.lift(key, t)
 	if not lift.is_empty():
 		var node := Lift.build(parent, lift.origin, lift.inward, float(lift.travel))

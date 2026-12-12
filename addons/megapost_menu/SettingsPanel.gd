@@ -38,6 +38,8 @@ var _graphics_checks: Dictionary = {}
 var _graphics_summary: Label
 
 
+var hidden_actions: Array[String] = []
+
 func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
@@ -252,6 +254,8 @@ func _build_input() -> void:
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 2)
 	for action in GameSettings.ACTION_LABELS:
+		if action in hidden_actions:
+			continue
 		var row := KeyBindRow.new(action)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.listening_started.connect(_on_listening_started)

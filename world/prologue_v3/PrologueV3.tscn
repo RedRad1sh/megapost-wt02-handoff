@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+
+[ext_resource type="PackedScene" path="res://player/PlayerCourier.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://dmkfex8ymc3b4" path="res://world/WorldStreamer.gd" id="2_streamer"]
+[ext_resource type="PackedScene" path="res://addons/megapost_menu/PauseMenu.tscn" id="8_menu"]
+
+[ext_resource type="Script" path="res://world/prologue_v3/Prologue.gd" id="9"]
+[ext_resource type="Script" path="res://world/prologue_v3/Courier884.gd" id="10"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.308, 0.365, 0.428, 1)
+sky_horizon_color = Color(0.451, 0.507, 0.544, 1)
+sky_curve = 0.16
+ground_bottom_color = Color(0.122, 0.153, 0.184, 1)
+ground_horizon_color = Color(0.451, 0.507, 0.544, 1)
+ground_curve = 0.08
+sun_angle_max = 8.0
+
+[sub_resource type="Sky" id="Sky_megapost"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Environment_megapost"]
+background_mode = 2
+sky = SubResource("Sky_megapost")
+ambient_light_source = 2
+ambient_light_color = Color(0.471, 0.529, 0.569, 1)
+ambient_light_energy = 0.38
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+fog_enabled = false
+fog_light_color = Color(0.34, 0.42, 0.52, 1)
+fog_density = 0.0011
+volumetric_fog_enabled = false
+volumetric_fog_density = 0.0
+volumetric_fog_albedo = Color(0.24, 0.31, 0.39, 1)
+
+[node name="PrologueV3" type="Node3D"]
+script = ExtResource("9")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1094559858]
+environment = SubResource("Environment_megapost")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1613751597]
+transform = Transform3D(0.913545, -0.38683, 0.125689, 0, 0.309017, 0.951057, -0.406737, -0.868833, 0.282301, 0, 40, 0)
+light_color = Color(0.851, 0.859, 0.851, 1)
+light_energy = 1.09
+shadow_enabled = true
+directional_shadow_max_distance = 220.0
+
+[node name="FillLight3D" type="DirectionalLight3D" parent="." unique_id=1493781403]
+transform = Transform3D(1, 0, 0, 0, -0.173648, 0.984808, 0, -0.984808, -0.173648, 0, -20, 0)
+light_color = Color(0.5, 0.58, 0.68, 1)
+visible = false
+light_energy = 2.5
+
+[node name="PlayerCourier" parent="." unique_id=757928326 instance=ExtResource("1_player")]
+script = ExtResource("10")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 4.5)
+
+[node name="WorldStreamer" type="Node3D" parent="." unique_id=743443155 node_paths=PackedStringArray("player", "world_environment", "directional_light")]
+script = ExtResource("2_streamer")
+player = NodePath("../PlayerCourier")
+world_environment = NodePath("../WorldEnvironment")
+directional_light = NodePath("../DirectionalLight3D")
+
+[node name="PauseMenu" parent="." unique_id=1696060280 instance=ExtResource("8_menu")]
