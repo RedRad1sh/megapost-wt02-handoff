@@ -134,7 +134,7 @@ func _FirstAperture() -> void:
 
 func _Compensator() -> void:
 	section("Compensator")
-	box("Runup", Vector3(59, -42.225, 68.5), Vector3(6, 0.45, 5), "floor")
+	box("Runup", Vector3(58, -42.225, 68.5), Vector3(4, 0.45, 5), "floor")
 
 func _PumpHall() -> void:
 	section("PumpHall")
@@ -157,10 +157,11 @@ func _PumpHall() -> void:
 
 func _TrussBelts() -> void:
 	section("TrussBelts")
-	box("Approach", Vector3(113, -24.225, 58), Vector3(4, 0.45, 12), "floor")
-	box("KickFace", Vector3(115.225, -23.2, 61.5), Vector3(0.45, 7.6, 5), "wall")
-	box("OppositeBelt", Vector3(106, -22.025, 61.45), Vector3(6, 0.45, 5.3), "floor")
-	box("LowerIncline", Vector3(85.944367, -16.265922, 61.5), Vector3(35.860284, 0.35, 5), "iron", true, Vector3(0, 0, -0.323514))
+	box("Approach", Vector3(112, -24.225, 58.5), Vector3(6, 0.45, 13), "floor")
+	box("KickFace", Vector3(115.225, -22.3, 61.5), Vector3(0.45, 9.4, 7), "wall")
+	box("OppositeBelt", Vector3(106.55, -20.075, 61.5), Vector3(7.1, 0.45, 6.4), "floor")
+	# Cantilever above the pump. No vertical support under the lip to climb directly.
+	ramp("LowerIncline",Vector3(103,-19.85,61.5),Vector3(69,-10.4,61.5),5,"iron")
 	box("SeamApproach", Vector3(66.5, -10.625, 61.5), Vector3(5, 0.45, 5), "floor")
 	box("UpperIncline", Vector3(46.89563, -5.21634, 61.5), Vector3(32.508768, 0.35, 5), "iron", true, Vector3(0, 0, -0.315914))
 	box("Pier0", Vector3(37.6, -27.0965, 61.85), Vector3(1.2, 47.807, 4.1), "dark")
@@ -169,11 +170,11 @@ func _TrussBelts() -> void:
 	box("UnderBrace1", Vector3(49.951268, -8.443213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
 	box("Pier2", Vector3(59.6, -30.6825, 61.85), Vector3(1.2, 40.635, 4.1), "dark")
 	box("UnderBrace2", Vector3(60.951268, -12.029213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier3", Vector3(70.6, -32.4755, 61.85), Vector3(1.2, 37.049, 4.1), "dark")
+	box("Pier3", Vector3(70.6, -31.02235, 61.85), Vector3(1.2, 39.95529, 4.1), "dark")
 	box("UnderBrace3", Vector3(71.951268, -15.615213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier4", Vector3(81.6, -34.2685, 61.85), Vector3(1.2, 33.463, 4.1), "dark")
+	box("Pier4", Vector3(81.6, -32.55103, 61.85), Vector3(1.2, 36.89794, 4.1), "dark")
 	box("UnderBrace4", Vector3(82.951268, -19.201213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier5", Vector3(97.1, -36.795, 61.85), Vector3(1.2, 28.41, 4.1), "dark")
+	box("Pier5", Vector3(97.1, -34.70507, 61.85), Vector3(1.2, 32.58985, 4.1), "dark")
 
 func _Overlook() -> void:
 	section("Overlook")

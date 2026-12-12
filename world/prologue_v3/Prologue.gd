@@ -11,9 +11,10 @@ const POINTS := {
 	"Start":[Vector3(4,0,5),Vector3.RIGHT],
 	"Landing":[Vector3(-10,-42,49),Vector3.BACK],
 	"BeforeCowl":[Vector3(25,-42,68.5),Vector3.RIGHT],
-	"BeforeSeam":[Vector3(58.2,-42,68.5),Vector3.RIGHT],
+	"BeforeSeam":[Vector3(53,-42,66.76),Vector3.RIGHT],
+	"BeforeGrip":[Vector3(82,-35,84),Vector3.LEFT],
 	"Pump":[Vector3(87,-30,68.25),Vector3.RIGHT],
-	"BeforeWall":[Vector3(113,-24,54),Vector3.BACK],
+	"BeforeWall":[Vector3(110.4,-24,61.5),Vector3.RIGHT],
 	"BeforeUpperGap":[Vector3(67.8,-10.4,61.5),Vector3.LEFT],
 	"Overlook":[Vector3(27,0,62),Vector3.FORWARD],
 	"Receiver":[Vector3(16.5,0,5),Vector3.LEFT]

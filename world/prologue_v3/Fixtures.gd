@@ -222,11 +222,11 @@ func _service() -> void:
 	q.lamp(Vector3(99,-27.2,52.9),Color("ffd29c"),1.47,9.0)
 	q.lamp(Vector3(106,-22.7,55.2),Color("c5dadf"),1.16,5.8)
 	for i in 9:
-		var a := Vector3(101.9-i*3.74,-23.2+i*1.25,61.5)
+		var a := Vector3(101.9-i*3.74,-20.72+i*3.74*9.45/34,61.5)
 		slab("dark",a,Vector3(0.31,1.7,5.75))
 		for s in [-1,1]:
 			var pos := a+Vector3(0,0,s*2.87)
-			bar("iron",pos-Vector3(2.05,-0.68,0),pos+Vector3(2.05,-0.68,0),0.27)
+			bar("iron",pos-Vector3(2.05,-0.57,0),pos+Vector3(2.05,-0.57,0),0.27)
 
 func _skyline() -> void:
 	_at("SuspendedStreet")
