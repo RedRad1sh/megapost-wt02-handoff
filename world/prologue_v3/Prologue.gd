@@ -190,5 +190,14 @@ func _physics_process(dt: float) -> void:
 			if absf(offset.y)<0.34 and nearby:
 				recovery.confirm_support(key)
 	var current := recovery.current_checkpoint_id()
-	if p.y < -48 or (current == &"BeforeUpperGap" and p.y < -15) or (current == &"BeforeWall" and p.y < -29):
+	# The drain is a playable retry. Later, recover before the courier can
+	# land on one of the remote service galleries underneath a failed jump.
+	var floor_limit := -48.0
+	match current:
+		&"BeforeGrip": floor_limit = -40.0
+		&"Pump": floor_limit = -35.0
+		&"BeforeWall": floor_limit = -28.0
+		&"BeforeUpperGap": floor_limit = -15.0
+		&"Overlook", &"Receiver": floor_limit = -4.5
+	if p.y < floor_limit:
 		player.recover_from_fall()

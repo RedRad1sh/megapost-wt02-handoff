@@ -48,6 +48,17 @@ func run() -> void:
 	player.global_position = scene.q.to_global(Vector3(59,-49,86))
 	for i in 105: await physics_frame
 	check(player.is_on_floor() and player.position.distance_to(point)<0.1 and not player._recovering and player.held_parcel_data==parcel,"void fade to supported run-up without duplication")
+	# A physical fall through the new expansion joint and off the mail
+	# casing must not leave the courier on the lower maintenance galleries.
+	for key in ["BeforeUpperGap","Overlook"]:
+		var at: Vector3 = scene.POINTS[key][0]
+		player.global_position = scene.q.to_global(at+Vector3.UP*0.06)
+		for i in 24: await physics_frame
+		check(str(scene.recovery.current_checkpoint_id())==key,"confirmed "+key)
+		var miss := Vector3(62,-10.41,61.5) if key=="BeforeUpperGap" else Vector3(34,0.8,33)
+		player.global_position = scene.q.to_global(miss)
+		for i in 165: await physics_frame
+		check(player.is_on_floor() and player.position.distance_to(scene.q.to_global(at))<0.11 and player.held_parcel_data==parcel,"fall and same parcel at "+key)
 	scene.order.place_at_receiver(&"6-B")
 	scene.order.tick(5.0)
 	await unload()

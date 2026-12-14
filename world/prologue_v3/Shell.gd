@@ -157,9 +157,9 @@ func _Sorting() -> void:
 func _ReturnBranch() -> void:
 	section("ReturnBranch")
 	box("RunIn", Vector3(25, -42.225, 68.5), Vector3(6, 0.45, 5), "floor")
-	box("North", Vector3(32, -40.4, 65.825), Vector3(20, 7.2, 0.35), "wall")
-	box("South", Vector3(32, -40.4, 71.175), Vector3(20, 7.2, 0.35), "wall")
-	box("Roof", Vector3(32, -36.775, 68.5), Vector3(20, 0.45, 5), "floor")
+	box("North", Vector3(32.225, -40.4, 65.825), Vector3(19.55, 7.2, 0.35), "wall")
+	box("South", Vector3(32.225, -40.4, 71.175), Vector3(19.55, 7.2, 0.35), "wall")
+	box("Roof", Vector3(32.225, -36.775, 68.5), Vector3(19.55, 0.45, 5), "floor")
 	box("CasingLens", Vector3(33, -38.1, 68), Vector3(1.15, 0.1, 0.19), "cold", false)
 	lamp(Vector3(33, -38.3, 68), Color(0.72, 0.87, 0.95, 1), 1.25, 12)
 
@@ -171,8 +171,8 @@ func _FirstAperture() -> void:
 	box("CheekA", Vector3(43, -40.225, 71.4), Vector3(2, 5.55, 0.8), "wall")
 	box("CheekB", Vector3(52.5, -40.225, 71.4), Vector3(7, 5.55, 0.8), "wall")
 	box("Parapet", Vector3(46.5, -42.06, 71.2), Vector3(5, 1.88, 0.4), "iron")
-	box("SlitLeftReveal", Vector3(43.45, -40.9, 74), Vector3(1.1, 7.2, 5.6), "wall")
-	box("SlitRightReveal", Vector3(49.65, -40.9, 74), Vector3(1.3, 7.2, 5.6), "wall")
+	box("SlitLeftReveal", Vector3(43.45, -40.9, 74.3), Vector3(1.1, 7.2, 5.0), "wall")
+	box("SlitRightReveal", Vector3(49.65, -40.9, 74.3), Vector3(1.3, 7.2, 5.0), "wall")
 
 func _Compensator() -> void:
 	section("Compensator")
@@ -205,13 +205,6 @@ func _TrussBelts() -> void:
 	# Cantilever above the pump. No vertical support under the lip to climb directly.
 	ramp("LowerIncline",Vector3(103,-19.85,61.5),Vector3(69,-10.4,61.5),5,"iron")
 	box("SeamApproach", Vector3(66.5, -10.625, 61.5), Vector3(5, 0.45, 5), "floor")
-	box("UpperIncline", Vector3(46.89563, -5.21634, 61.5), Vector3(32.508768, 0.35, 5), "iron", true, Vector3(0, 0, -0.315914))
-	box("Pier0", Vector3(37.6, -27.0965, 61.85), Vector3(1.2, 47.807, 4.1), "dark")
-	box("UnderBrace0", Vector3(38.951268, -4.857213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier1", Vector3(48.6, -28.8895, 61.85), Vector3(1.2, 44.221, 4.1), "dark")
-	box("UnderBrace1", Vector3(49.951268, -8.443213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier2", Vector3(59.6, -30.6825, 61.85), Vector3(1.2, 40.635, 4.1), "dark")
-	box("UnderBrace2", Vector3(60.951268, -12.029213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
 
 func _Overlook() -> void:
 	section("Overlook")
@@ -222,21 +215,20 @@ func _Overlook() -> void:
 
 func _ReturnDuct() -> void:
 	section("ReturnDuct")
-	box("DuctWalk", Vector3(26.5, -0.225, 35), Vector3(5, 0.45, 46), "floor")
-	box("DuctLid", Vector3(26.5, 3.7, 35), Vector3(5, 0.4, 46), "iron")
-	box("DuctW", Vector3(23.85, 1.75, 35), Vector3(0.3, 3.5, 46), "iron")
-	box("DuctE", Vector3(29.15, 1.75, 35), Vector3(0.3, 3.5, 46), "iron")
+	# The pneumatic line goes through a riser. The accessible casing
+	# wraps the outside of it. Only the two ends are enclosed.
+	for z in [18.0,52.0]:
+		box("DuctLid",Vector3(26.5,3.7,z),Vector3(5,0.4,12),"iron")
+		box("DuctE",Vector3(29.15,1.75,z),Vector3(0.3,3.5,12),"iron")
+		box("DuctWalk",Vector3(26.5,-0.225,z),Vector3(5,0.45,12),"floor")
+	box("DuctW",Vector3(23.85,1.75,35.2),Vector3(0.3,3.5,45.6),"iron")
 	box("PipeCoupling0", Vector3(24.26, 2.625, 16.475), Vector3(0.44, 0.77, 0.95), "oxide")
 	box("PipeCoupling1", Vector3(24.26, 2.625, 22.475), Vector3(0.44, 0.77, 0.95), "oxide")
-	box("PipeCoupling2", Vector3(24.26, 2.625, 28.475), Vector3(0.44, 0.77, 0.95), "oxide")
-	box("PipeCoupling3", Vector3(24.26, 2.625, 34.475), Vector3(0.44, 0.77, 0.95), "oxide")
 	box("PipeCoupling4", Vector3(24.26, 2.625, 40.475), Vector3(0.44, 0.77, 0.95), "oxide")
 	box("PipeCoupling5", Vector3(24.26, 2.625, 46.475), Vector3(0.44, 0.77, 0.95), "oxide")
 	box("PipeCoupling6", Vector3(24.26, 2.625, 52.475), Vector3(0.44, 0.77, 0.95), "oxide")
 	box("Strip0Lens", Vector3(26.7, 3.13, 16), Vector3(1.15, 0.1, 0.19), "lamp", false)
 	lamp(Vector3(26.7, 2.93, 16), Color(1, 0.78, 0.50, 1), 1.25, 12)
-	box("Strip1Lens", Vector3(26.7, 3.13, 32), Vector3(1.15, 0.1, 0.19), "lamp", false)
-	lamp(Vector3(26.7, 2.93, 32), Color(1, 0.78, 0.50, 1), 1.25, 12)
 	box("Strip2Lens", Vector3(26.7, 3.13, 49), Vector3(1.15, 0.1, 0.19), "lamp", false)
 	lamp(Vector3(26.7, 2.93, 49), Color(1, 0.78, 0.50, 1), 1.25, 12)
 
@@ -256,8 +248,8 @@ func _ExitGallery() -> void:
 	section("ExitGallery")
 	box("SideExitWalk", Vector3(33, -0.225, 5), Vector3(8, 0.45, 4), "floor")
 	box("SideExitLid", Vector3(33, 3.6, 5), Vector3(8, 0.4, 4), "wall")
-	box("SideExitN", Vector3(33, 1.7, 2.85), Vector3(8, 3.4, 0.3), "wall")
-	box("SideExitS", Vector3(33, 1.7, 7.15), Vector3(8, 3.4, 0.3), "wall")
+	box("SideExitN", Vector3(33.2, 1.7, 2.85), Vector3(7.6, 3.4, 0.3), "wall")
+	box("SideExitS", Vector3(33.2, 1.7, 7.15), Vector3(7.6, 3.4, 0.3), "wall")
 
 func _FreightBridge() -> void:
 	section("FreightBridge")

@@ -17,9 +17,18 @@ const VIEWS := [
 	["04_dispatch",Vector3(10.61,-40.32,70.08),Vector3(3,-33.5,81.65)],
 	["05_slit",Vector3(46.52,-40.32,68.9),Vector3(46.8,-36.6,115)],
 	["06_seam",Vector3(59.51,-40.34,68.71),Vector3(69.1,-41.6,70)],
+	["06_climb",Vector3(84,-37.12,73),Vector3(79.85,-33.5,83.5)],
+	["06_grip",Vector3(82.43,-33.32,84.22),Vector3(74,-31.44,82.8)],
+	["07_ring",Vector3(91.62,-27.9,64.11),Vector3(99.76,-21.6,55.55)],
 	["07_pump",Vector3(103.2,-23.04,50.37),Vector3(105.5,-24.36,54.8)],
-	["08_overlook",Vector3(27,1.64,64.69),Vector3(43,-18.8,115.5)],
+	["07_kick",Vector3(110.45,-22.32,56.12),Vector3(111.35,-20.3,61.73)],
+	["08_main",Vector3(108.79,-18.17,61.25),Vector3(82,-10.51,63.22)],
+	["08_gap",Vector3(67,-8.72,63.4),Vector3(58.28,-10.07,63.33)],
+	["08_cornice",Vector3(48.37,-4.42,65.19),Vector3(39.11,-1.23,64.98)],
+	["08_overlook",Vector3(27,1.68,66.45),Vector3(46,-38,115.5)],
 	["09_return",Vector3(26.51,1.65,50.8),Vector3(26.23,1.56,32.3)],
+	["09_bend",Vector3(26.46,1.66,44.74),Vector3(32.29,4.52,36.16)],
+	["09_shaft",Vector3(31.24,3.24,34.74),Vector3(43.43,6.32,26.5)],
 	["10_intake",Vector3(15.97,1.56,4.78),Vector3(14.8,1.035,5.0)],
 	["11_bridge",Vector3(40,1.6,4.1),Vector3(39.4,1.75,-9.0)]
 ]
@@ -104,7 +113,7 @@ func capture() -> bool:
 			for i in 236: await physics_frame
 		camera.look_at_from_position(q.to_global(view[1]),q.to_global(view[2]),Vector3.UP)
 		camera.fov = 36 if id=="10_intake" else 54
-		if id in ["01_exit","01_gallery","04_sorting","04_dispatch"]:
+		if id in ["01_exit","01_gallery","04_sorting","04_dispatch","06_climb","07_ring","07_kick","08_gap","08_main","09_bend","09_shaft"]:
 			camera.fov = 68
 		if id=="01_entry":
 			camera.global_transform = session.player.camera.global_transform

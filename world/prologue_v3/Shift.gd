@@ -207,7 +207,6 @@ func _far_span() -> void:
 	box("Keel",Vector3(13,-46,12),Vector3(9,92,19),"wall")
 	box("Trunk",Vector3(13,-50,60),Vector3(10,13,117),"wall")
 	box("Collector",Vector3(52,-90,115),Vector3(118,6,14),"dark")
-	box("UpperSlab",Vector3(49,19,87),Vector3(134,5,86),"wall")
 	for x in [1.2,95.3]:
 		pipe(Vector3(x,-88,110),Vector3(x,18,110),1.18,"iron")
 		for i in 9:

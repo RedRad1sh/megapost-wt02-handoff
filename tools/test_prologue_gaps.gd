@@ -82,6 +82,17 @@ func attempts() -> void:
 	Input.action_press("jump")
 	await ticks(80)
 	check(seen.has(ParkourMotor.S.WALLCLIMB) and pos().x>113 and pos().y < -22,"climb without turn and kick drops back")
+	# No invisible deck left in the expansion joint. The two old straight
+	# lines must terminate on solid faces, including on mirrored sites.
+	await start(Vector3(68,-10.4,61.5),Vector3.LEFT)
+	await ticks(148)
+	check(pos().y < -15,"walking off bearing drops below both routes")
+	await start(Vector3(51,-7.12,61.5),Vector3.LEFT)
+	await ticks(126)
+	check(pos().x>47.75 and actor.is_on_floor(),"must go around exhaust")
+	await start(Vector3(26.5,0,46.6),Vector3.FORWARD)
+	await ticks(191)
+	check(pos().z>38.4 and actor.is_on_floor(),"old duct blocked by riser")
 	release()
 
 func run() -> void:

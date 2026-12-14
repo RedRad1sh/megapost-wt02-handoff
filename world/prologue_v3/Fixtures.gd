@@ -523,6 +523,7 @@ func _walkback() -> void:
 	_at("ReturnDuct")
 	for i in 14:
 		var z := 13.9+3.24*i
+		if z>24 and z<47: continue
 		slab("dark",Vector3(26.5,3.39,z),Vector3(5,0.2,0.14))
 		slab("dark",Vector3(28.91,1.69,z),Vector3(0.16,3.35,0.16))
 		slab("iron",Vector3(24.084,1.03,z),Vector3(0.16,2.03,0.17))
@@ -531,8 +532,9 @@ func _walkback() -> void:
 			for k in 8:
 				slab("dark",Vector3(28.79,1.25+0.071*k,z-1.13),Vector3(0.08,0.032,1.2))
 	for x in [24.28,28.67]:
-		bar("dark",Vector3(x,0.24,12),Vector3(x,0.24,57.95),0.135)
-		slab("iron",Vector3(x,0.014,35.05),Vector3(0.52,0.022,45.9))
+		for z in [18.0,52.0]:
+			bar("dark",Vector3(x,0.24,z-5.98),Vector3(x,0.24,z+5.98),0.135)
+			slab("iron",Vector3(x,0.014,z),Vector3(0.52,0.022,11.95))
 	_at("Receiver")
 	for z in [3.72,6.28]:
 		slab("iron",Vector3(14.29,2.28,z),Vector3(0.52,4.56,0.34))

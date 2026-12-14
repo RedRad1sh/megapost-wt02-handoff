@@ -134,7 +134,7 @@ func _movement_labels() -> void:
 		"face": "Забеги на стену между огнями  [%s] + [%s]\nНа стене  [%s]  и сразу ещё раз  [%s]" % [forward,j,turn,j],
 		"turn": "[%s]  Разворот     [%s]  Отскок" % [turn,j],
 		"push": "[%s]  Оттолкнись" % j,
-		"truss": "[%s]  Перепрыгни стык фермы" % j
+		"truss": "[%s]  Разбег     [%s]  Через шов на светлую крышу" % [sprint,j]
 	}
 
 func _movement_hint(p: Vector3) -> String:

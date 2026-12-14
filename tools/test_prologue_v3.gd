@@ -171,17 +171,36 @@ func route() -> void:
 	check(absf(pos().y + 24) < 0.1,"pump +6 m")
 	if not await kick_turn():return
 	if not await path([Vector2(103,61.5),Vector2(74,61.5)]):return
-	Input.action_press("sprint")
-	face(Vector3.LEFT)
-	Input.action_press("move_forward")
-	if not await cross_x(64.7,true): return
-	await jump()
-	if not await cross_x(54,true): return
-	await stop()
-	check(pos().y>-8 and actor.is_on_floor(),"upper gap landing")
-	if not await path([Vector2(31.75,61.5),Vector2(27,62)]):return
+	if retry:
+		# Deliberately leave at walking speed, diagonally to the lower sill.
+		if not await path([Vector2(73.5,63.31)]):return
+		face(Vector3.LEFT)
+		Input.action_press("move_forward")
+		if not await cross_x(65.05,true):return
+		face(Vector3(-1,0,0.55))
+		await jump()
+		if not await cross_x(60.2,true):return
+		face(Vector3.LEFT)
+		if not await cross_x(58.7,true):return
+		await stop()
+		if not check(pos().z>64 and pos().y < -11.7 and actor.is_on_floor(),"short diagonal jump to relief walk"):return
+		if not await path([Vector2(50.6,65.19)]):return
+	else:
+		Input.action_press("sprint")
+		face(Vector3.LEFT)
+		Input.action_press("move_forward")
+		if not await cross_x(64.7,true): return
+		await jump()
+		if not await cross_x(52.62,true): return
+		await stop()
+		check(pos().y>-8 and actor.is_on_floor(),"upper gap landing")
+	if not await path([Vector2(49.52,65.19),Vector2(38.13,65.19)]):return
+	check(pos().z>64 and actor.is_on_floor(),"outer cornice around exhaust")
+	if not await path([Vector2(35.61,61.5),Vector2(31.75,61.5),Vector2(27,62)]):return
 	check(absf(pos().y) < 0.1,"truss +24 m")
-	if not await path([Vector2(26.5,55),Vector2(26.5,6),Vector2(16.7,5)]):return
+	if not await path([Vector2(26.5,55),Vector2(26.5,42.84),Vector2(31.21,42.84),Vector2(31.21,34.81)]):return
+	check(pos().y>1.45 and actor.is_on_floor(),"pneumatic trunk crown")
+	if not await path([Vector2(31.21,26.61),Vector2(26.5,26.61),Vector2(26.5,6),Vector2(16.7,5)]):return
 	if not await interact(Vector3(14.8,0.95,5),"Поставить"):return
 	check(not actor.is_holding_something and scene.order.state == "intake","single transfer")
 	if not await path([Vector2(40,5),Vector2(40,-7)]):return
