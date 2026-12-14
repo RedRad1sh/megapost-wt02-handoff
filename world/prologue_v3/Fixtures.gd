@@ -75,11 +75,11 @@ func _counter() -> void:
 		slab("iron",Vector3(11.04,2.17,z),Vector3(0.20,2.25,0.09))
 	for y in [1.1,3.21]:
 		slab("iron",Vector3(11.07,y,5),Vector3(0.24,0.12,5.26))
-	slab("wall",Vector3(11.59,3.9,5),Vector3(0.81,1.48,5.28))
+	for i in 2:
+		for j in 17:
+			var z := (2.43 if i==0 else 5.716)+j*0.111
+			slab("glass",Vector3(11.074,2.15,z),Vector3(0.024,2,0.035))
 	slab("dark",Vector3(10.908,3.53,5),Vector3(0.078,0.56,2.24))
-	var number: Label3D = q.get_node("Window12C").find_children("*","Label3D",false,false)[0]
-	number.position = Vector3(10.85,3.53,5)
-	number.pixel_size = 0.0056
 	for z in [2.83,7.17]:
 		slab("dark",Vector3(10.261,0.53,z),Vector3(0.09,0.86,0.52))
 		for i in 6:
@@ -94,7 +94,6 @@ func _counter() -> void:
 	for y in [0.16,0.77]:
 		bar("oxide",Vector3(0.3,y,0.24),Vector3(4.75,y,0.24),0.065)
 	# Tool chest and open-ended spanner on Galya's side.
-	slab("dark",Vector3(9.92,0.38,7.16),Vector3(0.52,0.72,0.75))
 	for i in 3:
 		slab("iron",Vector3(9.641,0.19+i*0.213,7.16),Vector3(0.04,0.16,0.68))
 		slab("pale",Vector3(9.61,0.2+i*0.213,7.16),Vector3(0.03,0.025,0.21))

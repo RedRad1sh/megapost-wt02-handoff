@@ -4,7 +4,7 @@ const PALETTE := {
 	"wall":"858883", "floor":"72777a", "iron":"485459", "dark":"222b30",
 	"pale":"a3ada9", "oxide":"764c3e", "lamp":"ffcf94", "cold":"bce9ed",
 	"paper":"a6855c", "tape":"9d642d", "cloth":"54656a", "skin":"937361",
-	"rubber":"181b20", "glass":"839895"
+	"rubber":"181b20", "glass":"839895", "ticket":"e6dbbe"
 }
 const Config := preload("res://world/city/CityConfig.gd")
 const COAT := {"floor":"deck", "wall":"concrete", "iron":"metal", "pale":"panel", "dark":"metal","oxide":"metal"}

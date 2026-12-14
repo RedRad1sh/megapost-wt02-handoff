@@ -33,7 +33,7 @@ func sightlines() -> void:
 	var span := Vector3(46,-38,115.5)
 	check(bridge(low,span) and not bridge(low,seat),"slit reveals only the near span")
 	check(bridge(high,span) and bridge(high,seat),"second view of that span and its bearing")
-	check(hit(Vector3(10,1.4,7.5),Vector3(16.5,1.4,7.5))==q.get_node("SharedWall/Spine"),"no door through service wall")
+	check(hit(Vector3(11.35,1.4,7.5),Vector3(16.5,1.4,7.5))==q.get_node("SharedWall/Spine"),"no door through service wall")
 	var points := [Vector3(5,0,17),Vector3(5,0,26),Vector3(-10,0,26)]
 	for x in [1,4,7,10]:
 		for z in [1.5,5,10.5]:

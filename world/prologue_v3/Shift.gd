@@ -79,23 +79,33 @@ func _window() -> void:
 		for i in 7:
 			box("Louvre",Vector3(13+side*1.142,1.72+i*0.1,5),Vector3(0.068,0.052,1.265),"pale",false,
 				Vector3(0.11 if i==3 else 0,0,0.16*side))
-	for i in 2:
-		var z := 3.37 if i==0 else 6.68
-		box("Glass",Vector3(11.15,2.06,z),Vector3(0.038,2.01,2.04),"glass",false)
-		for j in 14:
-			box("Flute",Vector3(11.12,2.06,z-0.96+j*0.145),Vector3(0.023,2.01,0.022),"pale",false)
-	box("Shelf",Vector3(11.18,1.294,5),Vector3(0.26,0.11,1.28),"iron",false)
+	# Close the booth on all sides. Leave a real opening at eye height
+	# between the exchange shelf and transom, with the duct visible behind.
+	for z in [2.26,7.66]:
+		box("Return",Vector3(11.13,2.325,z),Vector3(1.74,4.65,0.18),"wall")
+	box("Fascia",Vector3(11.55,3.905,4.96),Vector3(0.9,1.49,5.22),"wall")
+	for z in [3.37,6.615]:
+		var glass := box("Glass",Vector3(11.11,2.105,z),Vector3(0.055,2.11,2.075 if z<5 else 1.97),"glass")
+		glass.get_child(1).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	box("Transom",Vector3(11.1,2.63,5.02),Vector3(0.09,1.06,1.24),"iron")
+	box("Shelf",Vector3(11.18,1.232,5.02),Vector3(0.26,0.364,1.24),"iron")
 	_actor("Cornelius",WORKER+"postal_courier.glb",Vector3(11.65,0,5.15),-PI/2,"ShiftIdle")
-	_actor("Galya",WORKER+"shift_mechanic.glb",Vector3(10.3,-0.35,8.25),-PI/2,"ShiftIdle")
+	_actor("Galya",WORKER+"shift_mechanic.glb",Vector3(10.3,0,8.25),-PI/2,"ShiftIdle")
 	box("Cart",Vector3(9.3,0.64,8.3),Vector3(0.74,0.78,1.43),"iron")
 	for i in 3:
-		box("Sack",Vector3(9.3,1.16,7.89+i*0.41),Vector3(0.65,0.27,0.395),"paper",false)
-	pipe(Vector3(8.8,0.175,8.8),Vector3(9.0,0.175,8.8),0.17,"rubber")
+		box("Sack",Vector3(9.3,1.16,7.89+i*0.41),Vector3(0.65,0.27,0.395),"paper")
+	box("ToolChest",Vector3(9.92,0.38,7.16),Vector3(0.52,0.72,0.75),"dark")
+	for x in [8.98,9.62]:
+		for z in [7.84,8.8]:
+			if x<9 and z<8:
+				continue # the skewed caster turns separately
+			pipe(Vector3(x-0.074,0.175,z),Vector3(x+0.074,0.175,z),0.17,"rubber")
+			pipe(Vector3(x-0.098,0.175,z),Vector3(x+0.098,0.175,z),0.053,"iron")
 	var window := group
 	wheel = Node3D.new()
 	wheel.name = "BentCaster"
 	window.add_child(wheel)
-	wheel.position = Vector3(8.91,0.175,7.84)
+	wheel.position = Vector3(8.98,0.175,7.84)
 	group = wheel
 	pipe(Vector3(-0.074,0,0),Vector3(0.074,0,0),0.17,"rubber")
 	pipe(Vector3(-0.094,0,0),Vector3(0.098,0,0),0.047,"pale")

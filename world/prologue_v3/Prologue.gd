@@ -106,22 +106,31 @@ func _install_recovery() -> void:
 
 func _install_service() -> void:
 	q.section("Dispatch")
-	var counter := q.box("Counter",Vector3(10.9,0.525,4.9),Vector3(1.2,1.05,5.6),"iron")
-	counter.set_script(Counter)
-	counter.set("order",order)
+	q.box("Counter",Vector3(10.9,0.525,4.9),Vector3(1.2,1.05,5.6),"iron")
+	# The desk stays solid after pickup. Centre the selectable volume in the
+	# room frame, never in the counter's mirror-corrected physics frame.
+	var parcel := Counter.new()
+	parcel.name = "Pickup"
+	parcel.order = order
+	parcel.position = Vector3(10.7,1.19,5)
+	if mirrored:
+		parcel.basis = Basis.FLIP_X
+	q.group.add_child(parcel)
 	parcel_hit = CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(0.54,0.38,0.65)
+	shape.size = Vector3(0.42,0.3,0.44)
 	parcel_hit.shape = shape
-	parcel_hit.position = Vector3(-0.2,0.715,0.1)
-	counter.add_child(parcel_hit)
-	parcel_display = q.box("Order884",Vector3(10.7,1.19,5),Vector3(0.38,0.28,0.38),"paper",false)
+	parcel_hit.position.y = 0.01
+	parcel.add_child(parcel_hit)
+	parcel_display = q.box("Order884",parcel.position,Vector3(0.38,0.28,0.38),"paper",false)
 	q.group = parcel_display
-	q.box("Tape",Vector3(0,0.142,0.07),Vector3(0.39,0.006,0.048),"tape",false)
-	q.box("Tab",Vector3(-0.196,0.15,0.07),Vector3(0.06,0.008,0.048),"tape",false,Vector3(0,0,-0.25))
-	q.box("DispatchTicket",Vector3(-0.192,0,0),Vector3(0.003,0.086,0.161),"pale",false)
-	var ticket: Label3D = q.sign_at("884",Vector3(-0.195,0,0),-PI/2,0.001)
+	q.box("Tape",Vector3(0,0.142,0.101),Vector3(0.388,0.006,0.048),"tape",false)
+	q.box("Fold",Vector3(-0.192,0,0.101),Vector3(0.006,0.28,0.048),"tape",false)
+	q.box("Tab",Vector3(-0.215,0.149,0.101),Vector3(0.049,0.006,0.048),"tape",false,Vector3(0,0,-0.25))
+	q.box("DispatchTicket",Vector3(-0.192,0.01,-0.041),Vector3(0.004,0.113,0.181),"ticket",false)
+	var ticket := q.sign_at("6-Б",Vector3(-0.197,0.019,-0.041),-PI/2,0.00125)
 	ticket.modulate = Color("262825")
+	q.box("Postmark",Vector3(-0.195,-0.028,-0.041),Vector3(0.002,0.004,0.137),"dark",false)
 	q.section("Intake")
 	receiver = Receiver.instantiate()
 	receiver.position = Vector3(14.71,0.86,5)

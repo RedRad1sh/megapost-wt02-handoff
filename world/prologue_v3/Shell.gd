@@ -35,7 +35,7 @@ func _Window12C() -> void:
 	box("SouthA", Vector3(1.5, 2.325, 12.175), Vector3(3, 4.65, 0.35), "wall")
 	box("SouthB", Vector3(9.5, 2.325, 12.175), Vector3(5, 4.65, 0.35), "wall")
 	box("Kitchen", Vector3(1.95, 1.25, 3.15), Vector3(1.9, 2.5, 2.7), "iron")
-	sign_at("12-С", Vector3(11.6, 3.3, 5), -1.570796, 0.008)
+	sign_at("12-С", Vector3(10.85, 3.53, 5), -PI/2, 0.0056)
 	box("ServiceLightLens", Vector3(9, 3.67, 5), Vector3(1.15, 0.1, 0.19), "lamp", false)
 	lamp(Vector3(9, 3.47, 5), Color(1, 0.78, 0.50, 1), 1.25, 12)
 
