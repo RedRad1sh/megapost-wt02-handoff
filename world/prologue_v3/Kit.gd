@@ -6,11 +6,12 @@ const PALETTE := {
 	"paper":"a6855c", "tape":"9d642d", "cloth":"54656a", "skin":"937361",
 	"rubber":"181b20", "glass":"839895", "ticket":"e6dbbe",
 	"enamel":"34504e", "brass":"a68a62", "wool":"645647", "ink":"383833",
-	"wet":"332f2c", "oak":"665448", "linen":"adaba0", "felt":"3a434c"
+	"wet":"332f2c", "oak":"665448", "linen":"adaba0", "felt":"3a434c",
+	"ashlar":"bebdb6", "reveal":"575f61", "vault":"e2f1ff", "paving":"929697"
 }
 const Config := preload("res://world/city/CityConfig.gd")
-const COAT := {"floor":"deck", "wall":"concrete", "iron":"metal", "pale":"panel", "dark":"metal","oxide":"metal"}
-const SURFACES := {"wall":"concrete_seamless","floor":"deck_plate","iron":"steel_structural","dark":"steel_dark"}
+const COAT := {"ashlar":"concrete","paving":"concrete","reveal":"concrete","floor":"deck", "wall":"concrete", "iron":"metal", "pale":"panel", "dark":"metal","oxide":"metal"}
+const SURFACES := {"ashlar":"concrete_seamless","paving":"concrete_seamless","reveal":"concrete_seamless","wall":"concrete_seamless","floor":"deck_plate","iron":"steel_structural","dark":"steel_dark"}
 var group: Node3D
 var mirrored := false
 var materials := {}
@@ -42,6 +43,13 @@ func finish(role: String) -> StandardMaterial3D:
 		m.emission_enabled = true
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = 2.1 if role=="lamp" else 1.55
+	if role in ["ashlar","reveal","paving"]:
+		m.roughness = 0.94
+	if role=="vault":
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = 3.8
 	if role=="rubber": m.roughness = 0.38
 	if role=="oxide": m.albedo_color = Color("715849")
 	if role=="iron": m.metallic = 0.38
@@ -72,7 +80,7 @@ func finish(role: String) -> StandardMaterial3D:
 			m.albedo_color = m.albedo_color.lightened(0.34)
 			m.uv1_triplanar = true
 			m.uv1_world_triplanar = true
-			m.uv1_scale = Vector3.ONE / (6.0 if role == "wall" else 1.8)
+			m.uv1_scale = Vector3.ONE / (6.0 if role in ["wall","ashlar","paving","reveal"] else 1.8)
 			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 			if ResourceLoader.exists(base + "normal.jpg"):
 				m.normal_enabled = true

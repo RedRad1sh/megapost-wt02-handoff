@@ -4,9 +4,8 @@ const WORKER := "res://assets/models/interior_staff/"
 const WARDEN := "res://addons/megapost_warden/Unit781.glb"
 const SCANNER := "res://assets/models/scanner/service/scanner_service.gltf"
 const COURIER := "res://assets/models/courier/Expedition_GameRig_Fixed.glb"
-const PORTER := "res://addons/megapost_carrier/Porter.glb"
 var carriage: Node3D
-var boxes := []
+var line := preload("res://world/prologue_v3/FreightLine.gd").new()
 var cables: Array[MeshInstance3D] = []
 var wheel: Node3D
 var mug: Node3D
@@ -19,10 +18,7 @@ var head: Skeleton3D
 var head_idx := -1
 var rest: Quaternion
 var watch_time := -1.0
-var scanner: Node3D
 var drive: Node3D
-var freight: Node3D
-var trip := -1
 var rng := RandomNumberGenerator.new()
 
 func build(site: Dictionary) -> void:
@@ -33,6 +29,7 @@ func build(site: Dictionary) -> void:
 	_machinery()
 	_far_span()
 	_pump()
+	preload("res://world/prologue_v3/Courts.gd").new().build(self)
 	preload("res://world/prologue_v3/Fixtures.gd").new().install(self)
 
 func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> Node3D:
@@ -48,11 +45,6 @@ func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> No
 		if id=="Scanner":
 			pipe(Vector3(0,-0.18,0),Vector3(0,0.18,0),0.47,"iron")
 			box("Lens",Vector3(0,-0.19,0.15),Vector3(0.3,0.06,0.16),"cold",false)
-		elif id=="Porter":
-			box("Chassis",Vector3(0,2.1,0),Vector3(2.8,1.6,2.3),"iron",false)
-			for side in [-1,1]:
-				pipe(Vector3(0,2,side),Vector3(-0.55,0.08,side),0.42,"dark")
-				pipe(Vector3(0,2.4,side),Vector3(2.5,1.7,side),0.23,"oxide")
 		elif id in ["Cornelius","Galya"]:
 			preload("res://world/prologue_v3/WindowStaff.gd").new().build(self,actor,id=="Cornelius")
 			if id=="Cornelius":
@@ -183,44 +175,10 @@ func _laundry() -> void:
 
 func _machinery() -> void:
 	section("SortingLine")
-	for j in 7:
-		var bank := get_node("Sorting/FileBank%d" % j) as Node3D
-		for i in 6:
-			var at := bank.position + Vector3(-0.827,i*0.46-1.18,0)
-			box("Drawer",at,Vector3(0.054,0.39,2.1),"dark",false)
-			box("Tag",at-Vector3.RIGHT*0.04,Vector3(0.025,0.115,0.26),"pale",false)
-	box("Conveyor",Vector3(3.05,-39.89,68.4),Vector3(1.6,0.08,12.8),"dark",false)
-	for i in 5:
-		boxes.append(box("Freight",Vector3(3.05,-39.64,64+i*2),Vector3(0.78,0.42,0.65),"paper",false))
-	scanner = _actor("Scanner",SCANNER,Vector3(4.7,-37.1,68.1),-PI/2,"Drone_Hover_Scan")
-	# Use the carrier's real pickup/set-down cycle when the shipping rig is installed.
-	if ResourceLoader.exists(PORTER):
-		var base: Node3D = load("res://addons/megapost_carrier/Carrier.tscn").instantiate()
-		if base:
-			freight = base
-			freight.position = Vector3(15.7,-42,58)
-			if mirrored:
-				freight.basis = Basis.FLIP_Z
-			group.add_child(freight)
-			var cargo: Node3D = load("res://addons/megapost_carrier/FreightCassette.tscn").instantiate()
-			group.add_child(cargo)
-			cargo.global_transform = freight.dock_transform()
-			freight.motion_finished.connect(_next_load.bind(cargo))
-			freight.pick_up(cargo)
-	else:
-		_actor("Porter",PORTER,Vector3(16,-42,58),0)
-	box("Plinth",Vector3(18.5,-41.78,62.8),Vector3(6,0.44,0.79),"iron")
+	var drone := _actor("Scanner",SCANNER,Vector3(7.5,-35.95,61.5),-PI/2,"Drone_Hover_Scan")
+	line.build(self,drone)
 	drive = box("Sleeve",Vector3(31,-40.85,70.88),Vector3(0.78,0.25,0.16),"rubber",false)
 	pipe(Vector3(24,-40.85,70.95),Vector3(42,-40.85,70.95),0.092,"iron")
-
-func _next_load(motion: StringName, cargo: Node3D) -> void:
-	match motion:
-		&"Pickup": freight.walk_cycles(1,trip)
-		&"Carry": freight.set_down()
-		&"SetDown":
-			cargo.global_transform = freight.dock_transform()
-			trip = -trip
-			freight.pick_up(cargo)
 
 func _far_span() -> void:
 	group = $FreightBridge
@@ -290,9 +248,7 @@ func _pump() -> void:
 
 func animate_quarter(p: Vector3, t: float, dt: float, order: Node) -> void:
 	carriage.position.x = 48+35*sin(t*0.12)
-	for i in boxes.size():
-		boxes[i].position.z = 62.8+fposmod(i*2.3+t*1.23,11.5)
-	scanner.position.y = -37.1+0.21*sin(t*1.6)
+	line.advance(dt)
 	drive.position.x = 25+fposmod(t*1.4,16)
 	var repair := smoothstep(8.05,8.47,order.elapsed)
 	wheel.rotation.y = -0.39*(1.0-repair)

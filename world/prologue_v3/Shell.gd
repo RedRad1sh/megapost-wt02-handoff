@@ -89,33 +89,50 @@ func _Sorting() -> void:
 	box("VestibuleLid", Vector3(-10, -37.9, 49.5), Vector3(6, 0.4, 7), "wall")
 	box("VestibuleW", Vector3(-13.15, -40.05, 49.5), Vector3(0.3, 3.9, 7), "wall")
 	box("VestibuleE", Vector3(-6.85, -40.05, 49.5), Vector3(0.3, 3.9, 7), "wall")
-	box("Hall", Vector3(3, -42.225, 64), Vector3(38, 0.45, 22), "floor")
-	box("Roof", Vector3(3, -34.225, 64), Vector3(38, 0.45, 22), "floor")
-	box("North1", Vector3(-14.5, -38, 52.8), Vector3(3, 8, 0.4), "wall")
-	box("North2", Vector3(7.5, -38, 52.8), Vector3(29, 8, 0.4), "wall")
-	box("South", Vector3(3, -38, 75.2), Vector3(38, 8, 0.4), "wall")
-	box("Archives", Vector3(-16.2, -38, 64), Vector3(0.4, 8, 22), "wall")
-	box("EndA", Vector3(22.225, -38, 59.5), Vector3(0.45, 8, 13), "wall")
-	box("EndB", Vector3(22.225, -38, 73), Vector3(0.45, 8, 4), "wall")
-	box("FileBank0", Vector3(-9.2, -40.425, 61), Vector3(1.6, 3.15, 8), "iron")
-	box("FileBank1", Vector3(-1.2, -40.425, 57.4), Vector3(1.6, 3.15, 8), "iron")
-	box("FileBank2", Vector3(4.8, -40.425, 63), Vector3(1.6, 3.15, 6), "iron")
-	box("FileBank3", Vector3(8.8, -40.425, 57.5), Vector3(1.6, 3.15, 7), "iron")
-	box("FileBank4", Vector3(12.8, -40.425, 64.4), Vector3(1.6, 3.15, 4), "iron")
-	box("FileBank5", Vector3(0.8, -40.425, 65.2), Vector3(1.6, 3.15, 2.4), "iron")
-	box("FileBank6", Vector3(0.8, -40.425, 71.6), Vector3(1.6, 3.15, 2.4), "iron")
-	box("ReturnBelt", Vector3(3.05, -40.32, 68.325), Vector3(6.5, 0.8, 4.15), "iron")
-	box("LowGuide", Vector3(3.05, -41, 66.125), Vector3(6.5, 2, 0.25), "wall")
-	box("BeltBearing", Vector3(3.05, -41, 70.525), Vector3(6.5, 2, 0.25), "wall")
-	box("Bay0Lens", Vector3(-8, -35.6, 57), Vector3(1.15, 0.1, 0.19), "cold", false)
-	lamp(Vector3(-8, -35.8, 57), Color(0.72, 0.87, 0.95, 1), 1.25, 12)
-	box("Bay1Lens", Vector3(-4, -35.6, 72), Vector3(1.15, 0.1, 0.19), "cold", false)
-	lamp(Vector3(-4, -35.8, 72), Color(0.72, 0.87, 0.95, 1), 1.25, 12)
-	box("Bay2Lens", Vector3(7, -35.6, 64), Vector3(1.15, 0.1, 0.19), "cold", false)
-	lamp(Vector3(7, -35.8, 64), Color(0.72, 0.87, 0.95, 1), 1.25, 12)
-	box("Bay3Lens", Vector3(17, -35.6, 69), Vector3(1.15, 0.1, 0.19), "lamp", false)
-	lamp(Vector3(17, -35.8, 69), Color(1, 0.78, 0.50, 1), 1.25, 12)
-	sign_at("ЗАЛ МАРШРУТОВ", Vector3(-1, -36.8, 53.07), 0, 0.008)
+	# The public floor stops above the freight pit. Its outer wall is
+	# continuous up to the cover, preserving the later reveal at the slit.
+	box("Hall",Vector3(2.5,-42.34,62.05),Vector3(39,0.68,18.1),"paving")
+	box("Pit",Vector3(2.5,-44.71,82.55),Vector3(39,0.64,22.9),"reveal")
+	box("Roof",Vector3(2.5,-5.43,73.5),Vector3(39,1.14,41),"wall")
+	box("North1",Vector3(-15,-24,52.8),Vector3(4,36,0.4),"wall")
+	box("North2",Vector3(7.5,-24,52.8),Vector3(29,36,0.4),"wall")
+	box("Lintel",Vector3(-10,-21.85,52.8),Vector3(6,31.7,0.4),"wall")
+	box("South",Vector3(2.5,-25.2,94.36),Vector3(39,38.4,0.72),"wall")
+	box("Archives",Vector3(-17.35,-25.2,73.5),Vector3(0.7,38.4,41),"wall")
+	box("EndA",Vector3(22.225,-24,59.5),Vector3(0.45,36,13),"wall")
+	box("EndB",Vector3(22.225,-25.2,82.5),Vector3(0.45,38.4,23),"wall")
+	box("ExitSpandrel",Vector3(22.225,-21.5,68.5),Vector3(0.45,31,5),"wall")
+	box("DockFace",Vector3(2.5,-43.535,70.8),Vector3(39,1.71,0.6),"wall")
+	# Returning under the transfer belt is fast. The longer route around
+	# the near end (z=56) stays clear at standing height.
+	box("ReturnBelt",Vector3(3.05,-40.32,68.325),Vector3(6.5,0.8,4.15),"iron")
+	box("LowGuide",Vector3(3.05,-41,66.125),Vector3(6.5,2,0.25),"wall")
+	box("BeltBearing",Vector3(3.05,-41,70.525),Vector3(6.5,2,0.25),"wall")
+	box("Intake",Vector3(5.06,-40.95,62.1),Vector3(2.5,2.1,7.8),"iron")
+	box("Mouth",Vector3(5.06,-40.95,57.22),Vector3(3.12,2.1,1.96),"reveal")
+	box("Hood",Vector3(5.06,-37.41,57.22),Vector3(3.12,0.37,1.96),"wall")
+	for x in [3.64,6.48]:
+		box("Slot",Vector3(x,-38.75,57.22),Vector3(0.28,2.3,1.96),"iron")
+	box("Brush",Vector3(5.06,-38.75,57.03),Vector3(2.84,2.3,0.047),"rubber")
+	box("Belt",Vector3(5.06,-39.917,68.6625),Vector3(2.43,0.034,4.925),"dark",false)
+	# Two protected overlooks on either side of the lowering platen.
+	for span in [Vector2(-17,3.56),Vector2(6.56,22)]:
+		var x: float = (span.x+span.y)*0.5
+		var length: float = span.y-span.x
+		box("Apron",Vector3(x,-42.36,72.58),Vector3(length,0.72,2.96),"paving")
+		box("Coping",Vector3(x,-41.43,73.85),Vector3(length,1.14,0.42),"ashlar")
+	for x in [3.39,6.73]:
+		box("SideGuard",Vector3(x,-40.82,72.37),Vector3(0.34,2.36,2.54),"iron")
+	box("LipGuard",Vector3(5.06,-40.95,70.88),Vector3(2.99,2.1,0.44),"dark")
+	box("Dock",Vector3(14.135,-43.968,84),Vector3(15.73,0.836,20),"reveal")
+	box("Crosshead",Vector3(4.735,-43.97,81.7),Vector3(3.07,0.84,6.94),"iron")
+	box("LiftTower",Vector3(1.652,-15,81.7),Vector3(4.21,18,8.35),"reveal")
+	for x in [0.03,3.29]:
+		for z in [77.95,85.45]:
+			box("Mast",Vector3(x,-34.2,z),Vector3(0.4,20.4,0.44),"iron")
+	for x in [-15.58,-13.94,15.92,17.56,19.2]:
+		box("FileBank",Vector3(x,-40.57,59.79),Vector3(1.58,2.86,6.86),"iron")
+	sign_at("03   /   СОРТИРОВКА",Vector3(11.98,-35.26,53.05),0,0.011)
 
 func _ReturnBranch() -> void:
 	section("ReturnBranch")

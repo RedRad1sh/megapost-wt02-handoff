@@ -358,29 +358,42 @@ func _homes() -> void:
 
 func _archive() -> void:
 	_at("SortingLine")
-	for i in 7:
-		var x := -14.4+i*5.73
-		slab("iron",Vector3(x,-34.83,64),Vector3(0.33,0.67,22))
-		for z in [54.16,73.8]:
-			slab("dark",Vector3(x,-35.27,z),Vector3(0.24,0.44,1.58))
-			slab("cold",Vector3(x,-35.52,z),Vector3(0.16,0.07,1.28))
-	for i in 7:
-		var base: Vector3 = q.get_node("Sorting/FileBank%d" % i).position
-		for j in 6:
-			for s in [-1,1]:
-				var at := base+Vector3(-0.874,j*0.46-1.18,s*0.77)
-				slab("iron",at,Vector3(0.047,0.382,0.69))
-				slab("pale",at+Vector3(-0.032,0.026,0),Vector3(0.042,0.036,0.26))
-				if (j+i+s)%3:
-					slab("paper",at+Vector3(-0.028,-0.068,0),Vector3(0.014,0.068,0.14))
-	# The return flight runs on idlers, carried by the two long stringers.
-	for i in 27:
-		var z := 62.24+i*0.472
-		bar("iron",Vector3(2.19,-39.831,z),Vector3(3.91,-39.831,z),0.065)
-	for x in [2.13,3.97]:
-		slab("iron",Vector3(x,-39.88,68.4),Vector3(0.11,0.33,13.26))
-		for z in [62.6,67.6,73.8]:
-			bar("dark",Vector3(x,-39.87,z),Vector3(x,-34.43,z),0.036)
+	for x in [-15.58,-13.94,15.92,17.56,19.2]:
+		for row in 6:
+			for col in 2:
+				var p := Vector3(x+col*0.762-0.381,-41.68+row*0.45,63.26)
+				slab("dark",p,Vector3(0.718,0.408,0.084))
+				slab("pale",p+Vector3(0,0.031,0.068),Vector3(0.22,0.036,0.059))
+				if (row+col)%3:
+					slab("linen",p+Vector3(0,-0.072,0.047),Vector3(0.12,0.054,0.013))
+	for row in 6:
+		for col in 8:
+			var p := Vector3(-13.11,-41.68+row*0.45,56.84+col*0.84)
+			slab("enamel",p,Vector3(0.102,0.394,0.78))
+			slab("pale",p+Vector3(0.072,0.04,0),Vector3(0.07,0.045,0.227))
+	# Repeated guide rollers pick up the exact width of the six-metre load.
+	for i in 30:
+		var z := 58.26+i*0.433
+		bar("iron",Vector3(3.85,-39.95,z),Vector3(6.27,-39.95,z),0.05)
+	for x in [3.805,6.315]:
+		slab("pale",Vector3(x,-39.91,64.628),Vector3(0.108,0.246,12.85))
+		for z in [59.24,62.45,65.66,68.87,70.96]:
+			slab("dark",Vector3(x,-39.91,z),Vector3(0.13,0.265,0.18))
+	for z in [61.6,64.4]:
+		slab("iron",Vector3(6.55,-39.16,z),Vector3(0.22,5.68,0.41))
+		slab("cold",Vector3(6.425,-37.72,z),Vector3(0.058,1.94,0.13))
+	for x in [0.03,3.29]:
+		for z in [77.95,85.45]:
+			for i in 10:
+				slab("pale",Vector3(x,-43.9+2.03*i,z),Vector3(0.468,0.215,0.48))
+	for x in [0.88,2.42]:
+		slab("dark",Vector3(x,-34.02,85.76),Vector3(0.125,20,0.125))
+	# This matches the files at the hatch, beside the forward feet.
+	for row in 7:
+		var at := Vector3(14.05,-43.22+row*0.36,77.27)
+		slab("enamel",at,Vector3(0.84,0.329,0.96))
+		slab("linen",at-Vector3(0,0,0.49),Vector3(0.176,0.08,0.026))
+		slab("brass",at-Vector3(0,0.093,0.514),Vector3(0.201,0.024,0.086))
 	for i in 6:
 		slab("dark",Vector3(0.32+i*1.1,-40.73,68.36),Vector3(0.065,0.05,3.93))
 	slab("iron",Vector3(22.06,-38.77,68.4),Vector3(0.12,0.62,2.03))
