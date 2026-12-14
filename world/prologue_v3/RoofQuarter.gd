@@ -95,8 +95,7 @@ func _public_hall() -> void:
 	_solid("WestDock",75.5,84.5,-1.42,0,-4,1,"paving")
 	_solid("Dispatch",75.5,90,-1.42,0,1,13.7,"paving")
 	_solid("Receiving",94.1,116,-1.8,0,1,26.8,"paving")
-	_solid("HallTower",98,115.44,0,22.94,14.18,25.63,"wall")
-	_solid("Canopy",94.33,116,8.97,12.41,1.13,15.77,"ashlar")
+	_sorting_loft()
 	_solid("Column",111.87,115.12,0,9.25,2.24,6.94,"reveal")
 	_solid("Shear",75.92,78.18,0,12.5,6.62,13.19,"wall")
 	_solid("Canopy",75.05,88.43,7.22,9.43,3.55,13.71,"ashlar")
@@ -113,7 +112,7 @@ func _public_hall() -> void:
 		slab("cold",Vector3(94.08,-0.28,z),Vector3(0.092,0.115,1.75))
 	_solid("Rail",75.58,89.78,0,0.84,13.4,13.7)
 	_solid("Rail",94.29,98,0,0.86,14.31,14.61)
-	for x in [100.8,106.41,112.02]:
+	for x in [101.28,112.02]:
 		slab("reveal",Vector3(x,3.91,14.06),Vector3(5.12,7.82,0.42))
 		slab("iron",Vector3(x,3.3,13.78),Vector3(4.41,6.56,0.24))
 		for j in 17:
@@ -166,3 +165,46 @@ func _pitch(a: Vector3,b: Vector3,w: float) -> void:
 	for s: int in [-1,1]:
 		var d := Vector3.RIGHT*s*(w*0.5+0.03)-up*0.72
 		bar("iron",a+d,b+d,0.127)
+
+# Walk through the open centre shutter, cross the inside of the tower
+# and emerge on its west elevation. The last flight shares the canopy lip.
+func _sorting_loft() -> void:
+	_solid("Lintel",98.52,115.44,8.97,22.94,14.18,25.63)
+	_solid("Bay",98.52,103.98,0,8.97,14.18,20.9)
+	_solid("Bay",108.86,115.44,0,8.97,14.18,25.63)
+	_solid("Back",98.52,108.86,0,8.97,25.38,25.63)
+	_solid("Canopy",94.33,116,8.97,12.41,1.13,9.37,"ashlar")
+	_solid("Canopy",98.52,116,8.97,12.41,9.37,14.18,"ashlar")
+	# Stair flights fit under the roof girder until the outer turn.
+	_flight(Vector3(106.42,0,13.55),Vector3(106.42,3.54,21.14),4.49)
+	_solid("Landing",104.17,108.86,0,3.54,21.14,25.38,"paving")
+	_flight(Vector3(104.17,3.54,23.24),Vector3(98.39,6.18,23.24),4.16)
+	_solid("Corbel",94.12,98.39,4.92,6.18,21.14,25.46,"paving")
+	_solid("Cheek",94.16,98.39,6.18,7.23,25.14,25.46)
+	_solid("Cheek",94.12,94.47,6.18,7.23,21.14,25.14)
+	_span(Vector3(97.18,-0.5,23.4),Vector3(96.16,5.08,23.4),3.29,1.72)
+	_span(Vector3(105.41,1.37,23.4),Vector3(97.4,5.3,23.4),2.93,1.21)
+	_flight(Vector3(96.37,6.18,21.14),Vector3(96.37,12.41,9.37),4.04)
+	_span(Vector3(99.28,5.21,17.1),Vector3(94.46,7.86,17.1),1.67,1.16)
+	_solid("Head",98.41,115.5,7.61,8.98,13.41,14.2,"reveal")
+	slab("cold",Vector3(106.41,7.51,13.79),Vector3(4.62,0.17,0.25))
+	slab("cold",Vector3(106.41,8.82,24.49),Vector3(4.59,0.33,0.16))
+	q.lamp(Vector3(106.15,7.09,21.51),Color("c4dbe3"),1.53,11)
+	# Ribbed cap and expansion seams stop short of the crossover.
+	for i in 5:
+		var x := 96.58+i*4.3
+		slab("reveal",Vector3(x,12.415,5.23),Vector3(0.055,0.015,8.14))
+		slab("reveal",Vector3(x,10.72,1.11),Vector3(3.96,2.4,0.18))
+		for j in 4:
+			slab("iron",Vector3(x,9.92+j*0.52,1.01),Vector3(3.91,0.27,0.19))
+	_solid("Coping",94.34,115.91,12.41,13.31,1.13,1.45)
+	_solid("Coping",115.58,116,12.41,13.31,1.45,14.16)
+	for z in [4.51,6.29,8.07]:
+		slab("pale",Vector3(94.62,12.421,z),Vector3(0.21,0.025,1.23))
+		slab("cold",Vector3(88.45,9.14,z),Vector3(0.13,0.18,1.12))
+	# Keep the approach clear while tying both canopies into their piers.
+	_solid("Coping",75.16,88.36,9.43,10.29,13.4,13.71)
+	for x in [78.72,83.5]:
+		slab("dark",Vector3(x,8.24,3.51),Vector3(4.62,1.08,0.23))
+		for i in 6:
+			slab("iron",Vector3(x-1.93+i*0.77,8.24,3.39),Vector3(0.25,1.06,0.22))

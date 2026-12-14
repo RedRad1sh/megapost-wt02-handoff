@@ -202,6 +202,21 @@ func outside() -> void:
 	if not check(actor.is_on_floor() and absf(pos().y)<0.1,"freight yard jump"):return
 	if not await path([Vector2(107,5.25),Vector2(107,-7)]):return
 	check(actor.is_on_floor() and absf(pos().y)<0.1,"east gate back to city")
+	if OS.get_cmdline_user_args().has("feed"):
+		await loft()
+
+func loft() -> void:
+	if not await path([Vector2(106.41,6),Vector2(106.41,23.24),Vector2(96.37,23.24),
+			Vector2(96.37,6.62),Vector2(108,6.62)]):return
+	if not check(actor.is_on_floor() and absf(pos().y-12.41)<0.12,"through centre shutter to canopy"):return
+	face(Vector3.LEFT)
+	Input.action_press("sprint")
+	Input.action_press("move_forward")
+	if not await cross_x(94.83,true):return
+	await jump()
+	if not await cross_x(83.62,true):return
+	await stop()
+	check(actor.is_on_floor() and absf(pos().y-9.43)<0.12,"canopy to dispatch roof")
 
 func cornice() -> void:
 	if retry:

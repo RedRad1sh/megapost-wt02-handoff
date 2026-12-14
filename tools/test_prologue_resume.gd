@@ -1,5 +1,5 @@
 extends SceneTree
-## Rebuild the whole map across saves. Force a single missed gap only in this test.
+## Rebuild the whole map across saves. Force missed jumps only in this test.
 var scene: Node
 var slot := "user://test_resume_v3_%d.save" % OS.get_process_id()
 var failures := 0
@@ -50,12 +50,27 @@ func run() -> void:
 	check(player.is_on_floor() and player.position.distance_to(point)<0.1 and not player._recovering and player.held_parcel_data==parcel,"void fade to supported run-up without duplication")
 	# A physical fall through the new expansion joint and off the mail
 	# casing must not leave the courier on the lower maintenance galleries.
-	for key in ["BeforeUpperGap","Overlook"]:
+	var drops := {
+		"BeforeUpperGap":Vector3(62,-10.41,61.5),
+		"Yard":Vector3(62,-10.41,31),
+		"Feed":Vector3(62,-5.34,9.37),
+		"Exchange":Vector3(41,-5.34,14.18),
+		"Gallery":Vector3(41,-5.34,14.18),
+		"Overlook":Vector3(34.19,0.8,22.94)
+	}
+	for key in drops:
 		var at: Vector3 = scene.POINTS[key][0]
 		player.global_position = scene.q.to_global(at+Vector3.UP*0.06)
 		for i in 24: await physics_frame
 		check(str(scene.recovery.current_checkpoint_id())==key,"confirmed "+key)
-		var miss := Vector3(62,-10.41,61.5) if key=="BeforeUpperGap" else Vector3(34,0.8,33)
+		if key=="Overlook":
+			# The old void below the duct is now the return ramp. Check
+			# the ramp first, then miss its north end over the open shaft.
+			player.global_position = scene.q.to_global(Vector3(34,3,33))
+			for i in 65: await physics_frame
+			var landing: Vector3 = scene.q.to_local(player.global_position)
+			check(player.is_on_floor() and absf(landing.x-34)<0.2 and absf(landing.y-1.4)<0.15,"return ramp catches old fall")
+		var miss: Vector3 = drops[key]
 		player.global_position = scene.q.to_global(miss)
 		for i in 165: await physics_frame
 		check(player.is_on_floor() and player.position.distance_to(scene.q.to_global(at))<0.11 and player.held_parcel_data==parcel,"fall and same parcel at "+key)
