@@ -79,10 +79,28 @@ static func _fit(l:Dictionary,m:Dictionary,deny:Array,d:Dictionary,t:int,h:float
 					if not _free(box,ports,m,deny,keep): continue
 					var level:=5.0+float(roll%4)*0.45
 					var joint:=clampf(length*(0.39+float(roll%22)*0.01),19.0,length-19.0)
-					return {"t":t,"origin":o,"x":axis,"z":z,"length":length,"width":width,
+					var q:={"t":t,"origin":o,"x":axis,"z":z,"length":length,"width":width,
 						"height":h,"level":level,"corner":bend,"cavity":box,"ports":ports,
 						"joint":joint,"gap":2.85+0.25*(roll%4),"role":m.role,"roll":roll,"tone":l.tint}
+					_plan_upper(q)
+					return q
 	return {}
+
+## Закладываем марш между опорами до отрисовки, на более длинном крыле.
+## Там, где хватает высоты, верхняя улица огибает фасад и возвращается внутрь.
+static func _plan_upper(q:Dictionary) -> void:
+	var depth:=clampf(q.width*0.31,7.2,10.6)
+	var start:float=1.6+q.level*1.72
+	var end:float=q.length-2.0 if q.corner else q.length-start
+	var a:float=q.joint-q.gap*0.5
+	var b:float=q.joint+q.gap*0.5
+	q.merge({"start":start,"end":end,"depth":depth,"a":a,"b":b,"upper":{}})
+	if q.corner and q.width<=27: return
+	var first:=a-start>end-b
+	var walk:=minf(q.length-5.0,b+6.0) if first else maxf(4.0,a-6.0)
+	var level:=minf(q.height-6.4,q.level+5.4)
+	q.upper={"x":(start+a)*0.5 if first else (b+end)*0.5,"y":level,
+		"z":q.width-6.5,"walk":walk,"loop":level-q.level>=4.75 and (q.corner or q.role in [0,3,5])}
 
 static func _free(box:AABB,ports:Dictionary,m:Dictionary,deny:Array,keep:Array) -> bool:
 	var apron:=Rect2(box.position.x,box.position.z,box.size.x,box.size.z).grow(3.2)

@@ -65,11 +65,11 @@ func court() -> void:
 	var h:=float(q.height)
 	var deck:=float(q.level)
 	var run:=deck*1.72
-	var start:=1.6+run
-	var end:=length-start if not q.corner else length-2.0
-	var a:float=q.joint-q.gap*0.5
-	var b:float=q.joint+q.gap*0.5
-	var depth:=clampf(w*0.31,7.2,10.6)
+	var start:float=q.start
+	var end:float=q.end
+	var a:float=q.a
+	var b:float=q.b
+	var depth:float=q.depth
 	var apron:=6.0
 	flight(Vector3(1.6,0,3.8),Vector3(start,deck,3.8),apron)
 	if q.corner:
@@ -89,12 +89,9 @@ func court() -> void:
 				block(at-1.35,at+1.35,deck-1.29,deck-1.26,depth-0.94,depth-0.69,COLD,Parts.LAMP,false)
 				slope(Vector3(at,0.65,0),Vector3(at,deck-1.12,depth*0.84),0.84,0.72,shadow)
 	# Цель верхнего марша выбирается до расстановки колонн и моста.
-	var upper:=minf(h-6.4,deck+5.4)
-	var deep:=w-6.5
-	var first:=a-start>end-b
-	var cx:=(start+a)*0.5 if first else (b+end)*0.5
-	var walk:=minf(length-5.0,b+6.0) if first else maxf(4.0,a-6.0)
-	var overhead:bool=not q.corner or w>27
+	var overhead:bool=not q.upper.is_empty()
+	var upper:float=q.upper.get("y",0.0)
+	var cx:float=q.upper.get("x",0.0)
 	var count:=maxi(1,floori((length-8.0)/26.0))
 	for i in count:
 		var x:=8.0+i*(length-16.0)/count
@@ -110,16 +107,28 @@ func court() -> void:
 			block(x-1.4,x-0.65,0.3,h-4.0,z-1.96,z-1.8,SEAL,Parts.METAL,false)
 			block(x-1.3,x-0.75,2.4,2.55,z-2.01,z-1.96,COLD,Parts.LAMP,false)
 	if overhead:
+		var deep:float=q.upper.z
+		var walk:float=q.upper.walk
 		block(-2,length if q.corner else length+2,upper-1.26,upper,deep,w,cast)
 		block(walk-3.2,walk+3.2,upper-1.18,upper,0,deep,cast)
-		block(walk-3.2,walk-2.75,upper,upper+0.97,0,deep,stone)
+		if q.upper.loop:
+			_loop(walk,deep,upper,h)
+		else:
+			block(walk-3.2,walk-2.75,upper,upper+0.97,0,deep,stone)
 		# Наружный край верхней улицы, перед входом остаётся открытая ложа.
 		if q.corner:
 			block(-1.9,length-1.7,upper,upper+0.86,w-0.34,w,stone)
 		block(-2,-1.48,upper,upper+0.97,deep,w-0.36,stone)
 		flight(Vector3(cx,deck,depth),Vector3(cx,upper,deep),5.5)
-		block(-1.6,cx-3,upper,upper+0.87,deep,deep+0.44,stone)
-		block(cx+3,length-0.2,upper,upper+0.87,deep,deep+0.44,stone)
+		# Три разрыва ограждения — у лестницы, моста и выхода на консоль.
+		var left:=minf(cx,walk)
+		var right:=maxf(cx,walk)
+		var rail_start:=0.9 if q.upper.loop else -1.6
+		if left-3.0>rail_start:
+			block(rail_start,left-3,upper,upper+0.87,deep,deep+0.44,stone)
+		if right-left>6.0:
+			block(left+3,right-3,upper,upper+0.87,deep,deep+0.44,stone)
+		block(right+3,length-0.2,upper,upper+0.87,deep,deep+0.44,stone)
 		if close:
 			block(walk-2.8,walk+2.8,upper-1.27,upper-1.18,deep-2.0,deep-1.72,COLD,Parts.LAMP,false)
 			for i in 3:
@@ -133,6 +142,24 @@ func court() -> void:
 		block(length,length+1.8,h-1.8,h,0,w,shadow)
 	_relief(length,w,h,deck)
 	mesh.collide=old
+
+## Наружная часть кольца подвешена к выносному ригелю. Через открытые
+## торцы двора видна высота застройки, под плитой остаётся уличный проход.
+func _loop(walk:float,deep:float,y:float,h:float) -> void:
+	block(-2.6,walk-3.2,y-0.98,y,0,5.25,cast)
+	block(-2.6,0,y-0.98,y,5.25,deep,cast)
+	block(-2.6,-2,y-1.11,y,deep,deep+4.0,cast)
+	block(walk-3.2,walk-2.75,y,y+0.97,5.25,deep,stone)
+	block(-2.6,-2.26,y,y+0.91,0,deep+4.0,stone)
+	block(0.45,walk-3.2,y,y+0.91,4.92,5.25,stone)
+	for i in 3:
+		var at:=lerpf(1.0,deep+2.7,i*0.5)
+		block(-2.59,-2.22,y+0.91,h-2.6,at-0.49,at+0.49,STEEL,Parts.METAL)
+		if close:
+			block(-2.67,-2.59,y-0.97,y+1.53,at-0.53,at+0.53,shadow)
+			block(-2.16,-1.91,y-1.09,y-0.98,at-0.55,at+0.55,COLD,Parts.LAMP,false)
+	if close:
+		block(-2.66,-2.6,y-0.54,y-0.29,0.12,deep+3.9,SEAL,Parts.DARK,false)
 
 func _relief(length:float,w:float,h:float,deck:float) -> void:
 	var n:=maxi(2,roundi(length/16.0))
@@ -152,7 +179,7 @@ func _relief(length:float,w:float,h:float,deck:float) -> void:
 			F._panel(wall,at.z if s.x else at.x,pos.y+(lo+hi)*0.5,length/n-0.65,hi-lo,1.25,motif,float((q.roll+i)%17)/17.0,close)
 	if close:
 		# Независимые полосы настила, без дублирующей поверхности пола.
-		for z in [clampf(w*0.31,7.2,10.6)+0.4,w-2.35]:
+		for z in [q.depth+0.4,w-2.35]:
 			block(0.1,length-0.1,0,0.016,z,z+0.17,STEEL,Parts.METAL,false)
 		# Швы опалубки и прерывистая шина на гладкой стене выше зоны касания.
 		for i in n:

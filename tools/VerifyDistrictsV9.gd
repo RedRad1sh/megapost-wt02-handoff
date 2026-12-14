@@ -1,6 +1,7 @@
 extends SceneTree
 ## godot --headless --fixed-fps 60 --path . -s res://tools/VerifyDistrictsV9.gd
 const B=preload("res://world/city/CityBuild.gd")
+const Job=preload("res://world/city/ChunkJob.gd")
 const P=B.P
 const A=B.Facade.A
 const V=B.Viaduct
@@ -9,6 +10,7 @@ var errors:=0
 var actor:CharacterBody3D
 var pose:Transform3D
 var wall_seen:=false
+var meshes:=0
 
 func _initialize():
 	run.call_deferred()
@@ -20,7 +22,7 @@ func check(ok:bool,what:String) -> bool:
 	return ok
 
 func survey():
-	var totals:={"lots":0,"connected":0,"through":0,"corner":0,"deck0":0,"bridges":0,"jump":0,"wall":0}
+	var totals:={"lots":0,"connected":0,"through":0,"corner":0,"loops":0,"deck0":0,"bridges":0,"jump":0,"wall":0}
 	var before:Dictionary={}
 	for i in range(-8,9):
 		for j in range(-8,9):
@@ -34,8 +36,10 @@ func survey():
 			for c:Dictionary in m.courts:
 				check(not used.has(c.t) and c.ports.size()==2,"duplicate or blind court "+str(k))
 				used[c.t]=true
+				geometry(c,false)
 				totals["corner" if c.corner else "through"]+=1
 				totals.deck0+=int(c.t==0)
+				totals.loops+=int(c.upper.get("loop",false))
 				check(not k in B.C.PINNED_LOTS,"pinned lot")
 				check(c.length>=41 and c.width>=23 and c.height>=16,"clearance")
 				for hole:AABB in m.cuts:
@@ -49,6 +53,7 @@ func survey():
 					if v.is_empty(): continue
 					check(not b.long and not k in B.C.PINNED_LOTS and not b.b in B.C.PINNED_LOTS,"reserved span")
 					check(v.joint-v.gap/2-v.entry-v.level*1.94>8.0 and v.exit-v.joint-v.gap/2-v.level*1.94>8.0,"short roof")
+					geometry(v,true)
 					totals["wall" if v.wall else "jump"]+=1
 	A._cache.clear()
 	var keys:=before.keys()
@@ -57,10 +62,61 @@ func survey():
 		check(before[k]==hash(A.plan(k).courts),"stream order "+str(k))
 	check(totals.connected*2>totals.lots and mini(totals.corner,totals.through)>20,"too few distinct courts")
 	check(mini(totals.wall,totals.jump)>10,"missing crossing type")
-	print("17x17 ",JSON.stringify(totals)," reverse order checked ",before.size())
+	print("17x17 ",JSON.stringify(totals)," reverse order checked ",before.size()," meshes ",meshes)
+
+func geometry(q:Dictionary,bridge:bool):
+	for near in [false,true]:
+		var m:=Parts.new()
+		var shapes:=[]
+		if bridge: V.new(m,shapes,q,near).build()
+		else: B.Works.new(m,shapes,q,near).court()
+		check(m.collide and shapes.is_empty()!=near,"collision ownership "+str(q.origin))
+		for group in [m.boxes,m.tubes]:
+			for item in group:
+				var xf:Transform3D=item[0]
+				if not xf.is_finite() or xf.basis.determinant()<=0:
+					check(false,"degenerate geometry "+str(q.origin))
+				meshes+=1
+
+func streaming():
+	# Real chunk coordinates include a negative origin. Switch away and rebuild
+	# with the plan cache empty, then probe both decks and the open joint.
+	var k:=Vector2i(-1,2)
+	var key:=Vector3i(floori(float(k.x)/B.C.CHUNK_LOTS),0,floori(float(k.y)/B.C.CHUNK_LOTS))
+	var c:Dictionary=A.plan(k).courts[0]
+	var frame:=Transform3D(Basis(c.x,Vector3.UP,c.z),c.origin)
+	var space:=root.world_3d.direct_space_state
+	var steps:=0
+	for kind in [Job.Kind.MASS_FAR,Job.Kind.MASS_NEAR,Job.Kind.MASS_FAR,Job.Kind.MASS_NEAR]:
+		A._cache.clear()
+		var job:=Job.new(kind,key)
+		while not job.step(Time.get_ticks_usec()+2000):
+			steps+=1
+			if not check(steps<5000,"chunk stalled"):
+				job.discard()
+				return
+		var chunk:=job.finish()
+		root.add_child(chunk)
+		await physics_frame
+		await physics_frame
+		check(A.plan(k).courts[0]==c,"different court after swap")
+		for pos:Vector3 in [Vector3(c.start+1,c.level,3.8),Vector3(c.joint,0,3.8),Vector3(-1,c.upper.y,6)]:
+			var at:=frame*pos
+			var ray:=PhysicsRayQueryParameters3D.create(at+Vector3.UP*2.1,at-Vector3.UP*0.25)
+			var hit:=space.intersect_ray(ray)
+			if kind==Job.Kind.MASS_NEAR:
+				check(not hit.is_empty() and absf(hit.position.y-at.y)<0.02,"chunk floor "+str(pos))
+			else: check(hit.is_empty(),"stale far collision")
+		if kind==Job.Kind.MASS_NEAR:
+			var at:=frame*Vector3(c.joint,c.level,3.8)
+			check(space.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP,at-Vector3.UP*1.5)).is_empty(),"filled joint")
+		chunk.free()
+		await physics_frame
+	print("ChunkJob ",key," FAR / NEAR / FAR / NEAR, yields=",steps)
 
 func run():
 	if not OS.get_cmdline_user_args().has("quick"): survey()
+	await streaming()
 	await test(Vector2i(-1,0))
 	await test(Vector2i(-1,2))
 	await test(Vector2i(0,1),P.PZ)
@@ -131,7 +187,14 @@ func test(k:Vector2i,side:=Vector2i.ZERO):
 		path.append(Vector3(q.exit,0,-3.0))
 	else:
 		if q.corner:
-			path.append(Vector3(q.length-5,1,lane))
+			var u:Dictionary=q.upper
+			check(u.get("loop",false) and u.x>q.b,"missing upper circuit")
+			# From the second landing up through the court, across the facade and back.
+			var street:float=u.z+1.12
+			path.append_array([Vector3(u.x,1,lane),Vector3(u.x,2,street),
+				Vector3(u.walk,2,street),Vector3(u.walk,2,3.8),Vector3(-1,2,3.8),
+				Vector3(-0.88,2,street),Vector3(u.x,2,street),Vector3(u.x,0,lane)])
+			path.append(Vector3(q.length-5,0,lane))
 			path.append(Vector3(q.length-5,0,q.width+1))
 		else:
 			path.append(Vector3(q.length+1,1,lane))
@@ -142,7 +205,10 @@ func test(k:Vector2i,side:=Vector2i.ZERO):
 	wall_seen=false
 	var passed:=true
 	for step in path:
-		if not await drive(Vector2(step.x,step.z),q.joint-q.gap*0.5-0.88 if step.y>0 else INF):
+		if not await drive(Vector2(step.x,step.z),q.joint-q.gap*0.5-0.88 if step.y==1 else INF):
+			passed=false
+			break
+		if step.y==2 and not check(absf(local_pos().y-q.upper.y)<0.12,"missed top floor "+str(local_pos())):
 			passed=false
 			break
 	check(absf(local_pos().y)<0.15,"exit height "+str(local_pos()))
