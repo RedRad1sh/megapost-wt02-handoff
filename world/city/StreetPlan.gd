@@ -14,9 +14,9 @@ const HALF := 3.1
 const RAIL_OFFSET := 1.94
 # Districts follow CityPlan._district. Repeat the signature more often.
 const GROUPS := [
-	[K.REST,K.REST,K.POST,K.REPAIR],
-	[K.POST,K.POST,K.REST,K.POWER],
-	[K.ARCHIVE,K.ARCHIVE,K.POST,K.REST],
+	[K.RECLAIM,K.RECLAIM,K.POST,K.REPAIR],
+	[K.POST,K.POST,K.RECLAIM,K.POWER],
+	[K.ARCHIVE,K.ARCHIVE,K.POST,K.RECLAIM],
 	[K.PRESSURE,K.PRESSURE,K.POWER,K.REPAIR],
 	[K.REPAIR,K.REPAIR,K.PRESSURE,K.POWER],
 	[K.POWER,K.POWER,K.REPAIR,K.PRESSURE],
@@ -29,8 +29,14 @@ static func _site(out:Array,kind:int,origin:Vector3,front:Vector3,roll:int,zone:
 	out.append({"kind":kind,"origin":origin,"front":front,"roll":roll,"zone":zone})
 
 static func emit(parts,solids:Array,sites:Array) -> void:
+	if sites.is_empty(): return
+	var group := Kit.Parts.new()
 	for site:Dictionary in sites:
-		Kit.new(parts,solids,site)
+		Kit.new(group,solids,site)
+	parts.add_street("case",group.boxes)
+	parts.add_street("pipe",group.tubes)
+	for id in group.street:
+		parts.add_street(id,group.street[id])
 
 ## Called after all parapet openings (including bypasses and pipe landings).
 static func deck(k:Vector2i,t:int,d:Dictionary,gaps:Dictionary) -> Array:

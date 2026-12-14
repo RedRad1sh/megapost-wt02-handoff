@@ -13,7 +13,7 @@ var pieces := 0
 var groups := {}
 var kinds := {}
 var export_file: FileAccess
-var unit := AABB(Vector3.ONE * -0.5,Vector3.ONE)
+const Meshes := Parts.StreetMeshes
 
 func check(ok: bool, message: String) -> void:
 	if ok: return
@@ -87,8 +87,9 @@ func _tier(k:Vector2i,t:int) -> void:
 			check(box.has_volume(),"Empty hull "+label)
 			if site.zone=="bridge": check(box.end.z<0,"Bridge lane obstructed "+label)
 			else: check(box.position.y>=-0.001,"Buried collider "+label)
-		for batch in [geo.boxes,geo.tubes]:
-			for e in batch:
+		for id in geo.street:
+			var unit := Meshes.mesh(id).get_aabb()
+			for e in geo.street[id]:
 				var xf:=Parts.draw_transform(e)
 				check(xf.is_finite() and xf.basis.determinant()>0.0,"Invalid mesh "+label)
 				var box:=local*xf*unit
@@ -124,7 +125,7 @@ func _tier(k:Vector2i,t:int) -> void:
 			check(found,"Landing or stair obstructed "+label)
 
 func _export(geo:Parts) -> void:
-	for e in geo.boxes:
+	for e in geo.street.get("case",[]):
 		var xf:=Parts.draw_transform(e)
 		var s:=xf.basis.get_scale()
 		if xf.basis!=Basis.from_scale(s): continue

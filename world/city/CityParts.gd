@@ -2,6 +2,7 @@ extends RefCounted
 ## Пакет геометрии: боксы и трубы в два MultiMesh с одним материалом. Без коллизий.
 
 const FINISH_KIT := "res://world/city/SurfaceKitV6.gd"
+const StreetMeshes := preload("res://world/city/StreetMeshes.gd")
 const SHADER := preload("res://world/city/Megastructure.gdshader")
 const TEXTURE := preload("res://assets/materials/postal/aggregate.png")
 const C := preload("res://world/city/CityConfig.gd")
@@ -24,6 +25,7 @@ static var _box_mesh: BoxMesh
 static var _tube_mesh: CylinderMesh
 static var _drum_mesh: CylinderMesh
 
+var street := {} # mesh id -> non-colliding instances in the floor’s WALK chunk
 var boxes: Array = []
 var tubes: Array = []
 var drums: Array = []
@@ -223,8 +225,14 @@ func prop(id: String, xf: Transform3D) -> void:
 	props[id].append(xf)
 
 
+func add_street(id: String, entries: Array) -> void:
+	if entries.is_empty(): return
+	if not street.has(id): street[id] = []
+	street[id].append_array(entries)
+
 func count() -> int:
 	var n := boxes.size() + tubes.size() + drums.size()
+	for batch: Array in street.values(): n += batch.size()
 	for id in props:
 		n += (props[id] as Array).size()
 	if inner_parts != null:
@@ -235,6 +243,12 @@ func count() -> int:
 ## Создаёт узлы под parent. origin — начало координат parent в мире.
 func commit(parent: Node3D, origin: Vector3, with_props := true, prepared_facades := 0) -> void:
 	var mat := material()
+	for id: String in street:
+		var detail := _instance(street[id], StreetMeshes.mesh(id), StreetMeshes.material(mat), origin)
+		detail.name = "Street_" + id
+		detail.visibility_range_end = 145.0 if id in ["case","pipe"] else 76.0
+		detail.visibility_range_end_margin = 6.0
+		parent.add_child(detail)
 	if not boxes.is_empty() and (prepared_facades & 1) == 0:
 		parent.add_child(_instance(boxes, _box_mesh, mat, origin))
 	if not tubes.is_empty() and (prepared_facades & 2) == 0:
@@ -333,7 +347,7 @@ static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3) 
 	mm.use_custom_data = true
 	mm.mesh = mesh
 	mm.instance_count = parts.size()
-	var unit := AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
+	var unit := mesh.get_aabb()
 	var bounds := AABB()
 	for i in parts.size():
 		var p: Array = parts[i]

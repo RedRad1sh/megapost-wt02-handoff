@@ -106,12 +106,12 @@ static func _niche(ip: Parts, solids: Array, w: Dictionary, rng: RandomNumberGen
 		ip.tube(W.pt(w, l + 0.1, vv, nh - 0.6 - float(i) * 0.6), W.pt(w, r - 0.1, vv, nh - 0.6 - float(i) * 0.6), rng.randf_range(0.12, 0.25), STEEL.darkened(0.2))
 	ip.tube(W.pt(w, l + 0.35, 0.5, 0.0), W.pt(w, l + 0.35, 0.5, nh), 0.15, Color("#6b5443"))
 	ip.collide = true
-	# Вход обжит: почтовые ящики (жильё) или решётка вентиляции, скамья, хлам у стен выемки.
+	# Вход обжит: почтовые ящики (жильё) или решётка вентиляции, тара, хлам у стен выемки.
 	var box_u := cu + 3.7 if cu + 6.0 < r else cu - 3.7
 	if absf(box_u - cu) > 3.0 and box_u - 2.2 > l and box_u + 2.2 < r:
 		_prop(ip, solids, w, "numbered_mailbox_wall" if bool(w.res) else "vent_louver", Vector2(box_u, nd - 0.32), Vector2(0, -1), true)
 	if rng.randf() < 0.8:
-		_prop(ip, solids, w, "gallery_bench", Vector2(l + 0.35, rng.randf_range(1.5, maxf(1.6, nd - 1.5))), Vector2(1, 0), true)
+		_prop(ip, solids, w, "parcel_stack", Vector2(l + 0.35, rng.randf_range(1.5, maxf(1.6, nd - 1.5))), Vector2(1, 0), true)
 	for j in 1 + rng.randi() % 3:
 		_prop(ip, solids, w, ["parcel_stack", "mailbag_cart", "receiving_pallet", "dispatch_trolley"][rng.randi() % 4], Vector2(r - 0.8, lerpf(1.0, nd - 1.0, (float(j) + 0.5) / 3.0)), Vector2(-1, 0), true)
 

@@ -2,7 +2,7 @@ extends RefCounted
 ## Human-scale equipment. Local +Z faces the usable lane, Y is measured from
 ## the actual slab. One simple collision per large object, never per fastener.
 const Parts := preload("res://world/city/CityParts.gd")
-enum Kind { REST, POST, ARCHIVE, PRESSURE, REPAIR, POWER, LOADING, RELAY, BEACON }
+enum Kind { RECLAIM, POST, ARCHIVE, PRESSURE, REPAIR, POWER, LOADING, RELAY, BEACON }
 
 const BLACK := Color("#222a2e")
 const IRON := Color("#424e53")
@@ -31,7 +31,7 @@ func _init(parts:Parts, bodies:Array, site:Dictionary) -> void:
 	var old:=p.collide
 	p.collide=false
 	match site.kind:
-		Kind.REST: _rest()
+		Kind.RECLAIM: _reclaim()
 		Kind.POST: _cart()
 		Kind.ARCHIVE: _archive()
 		Kind.PRESSURE: _pressure()
@@ -79,11 +79,10 @@ func _parcel(u:float,y:float,v:float,w:float,h:float,d:float,id:int) -> void:
 	box(u+side*w*0.23,y+0.009,v,w*0.11,h-0.018,d+0.014,IRON)
 	box(u+side*w*0.23,y+h,v,w*0.11,0.008,d,IRON)
 	box(u-side*w*0.17,y+h,v+0.03,w*0.29,0.007,d*0.37,BONE,Parts.PANEL)
+	if h>0.29: _waybill(u-side*w*0.18,y+0.1,v+d*0.5)
 
 func _waybill(u:float,y:float,v:float) -> void:
-	box(u,y,v,0.225,0.148,0.014,BONE,Parts.PANEL)
-	for j in 3:
-		box(u-0.037+0.058*j,y+0.025,v+0.008,0.022+0.004*j,0.092,0.009,BLACK)
+	model("label",u,y+0.074,v+0.005,BONE,0.0,Vector3(0.225,0.148,1))
 
 func _trunk(u:float,y:float,v:float,w:float,h:float,d:float) -> void:
 	box(u,y,v,w,h-0.076,d,enamel)
@@ -93,49 +92,58 @@ func _trunk(u:float,y:float,v:float,w:float,h:float,d:float) -> void:
 	box(u,y+h*0.48,v+d*0.5+0.014,w*0.24,0.052,0.035,BONE)
 	if w>1.0: _waybill(u-0.33*w,y+0.105,v+d*0.5+0.004)
 
-## An off-duty courier's seat. The lamp is cantilevered from a single service post.
-func _rest() -> void:
-	var w:=2.35+0.31*float(roll%4)
-	for side in [-1,1]:
-		var a:float=-0.48+side*(w*0.5-0.26)
-		box(a,0,0,0.22,0.38,0.55,IRON)
-		box(a,0.12,-0.26,0.09,0.85,0.095,BLACK)
-		box(a,0.45,0.01,0.053,0.18,0.042,GALV)
-		box(a,0.63,-0.01,0.08,0.055,0.5,IRON)
-	for i in 3:
-		box(-0.48,0.38,-0.16+i*0.2,w,0.077,0.18,enamel)
-	for i in 2:
-		box(-0.48,0.67+0.18*i,-0.205,w-0.033,0.14,0.069,GALV)
-	hull(-0.48,0,0,w,0.457,0.56)
-	hull(-0.48,0.457,-0.24,w-0.06,0.53,0.11)
-	_trunk(2.0,0,0.06,0.92,0.54,0.78)
-	hull(2.0,0,0.06,0.94,0.54,0.8)
-	if roll%3:
-		_parcel(2.08,0.54,0.04,0.49,0.26,0.38,roll)
-		hull(2.08,0.54,0.04,0.49,0.26,0.38)
-	else:
-		post(1.81,0.54,0.16,0.29,0.071,BLACK)
-		post(1.81,0.83,0.16,0.05,0.064,GALV)
-	box(1.37,0,-0.41,0.19,2.52,0.19,IRON)
-	hull(1.37,0,-0.41,0.19,2.52,0.19)
-	box(0.53,2.52,-0.25,1.98,0.16,0.58,BLACK)
-	box(0.47,2.482,-0.11,1.61,0.038,0.175,FROST,Parts.LAMP)
+# One transform per whole model. All coordinates remain in the reserved strip.
+func model(id:String,u:float,y:float,v:float,tone:Color,yaw:=0.0,scale:=Vector3.ONE) -> void:
+	var basis := Basis(x,Vector3.UP,z)*Basis(Vector3.UP,yaw)*Basis.from_scale(scale)
+	p.add_street(id,[[Transform3D(basis,_pt(u,y,v)),tone,Color(Parts.METAL,0,0,0),false]])
 
-	if roll&32:
-		# The wider rain hood sits on two brackets over the same seat.
-		box(-0.31,2.68,-0.01,3.98,0.11,1.19,enamel)
-		box(-1.93,0,-0.47,0.14,2.68,0.12,IRON)
-		hull(-1.93,0,-0.47,0.14,2.68,0.12)
-		hull(-0.31,2.68,-0.01,3.98,0.11,1.19)
-		p.beam(_pt(-1.93,2.08,-0.43),_pt(-1.93,2.68,0.41),0.066,0.088,GALV,Parts.METAL)
+func _drum(u:float,v:float,index:int) -> void:
+	var yaw := 0.095*float(((roll>>(index*3))%9)-4)
+	model("barrel",u,0,v,PAINT[(roll+index)%4] if index!=1 else Color("#646964"),yaw)
+	hull(u,0,v,0.597,0.964,0.597)
+
+func _bag_at(u:float,v:float,k:float) -> void:
+	var scale := Vector3(k,k*(0.84+0.09*((roll>>4)%4)),k*0.93)
+	model("bag",u,0,v,Color("#263035") if k>0.8 else Color("#424a47"),float(roll%9)*0.63+k,scale)
+	hull(u,0,v,0.57*k,0.53*scale.y,0.53*k)
+
+func _waste_paper(u:float,v:float) -> void:
+	model("scrap",u,0,v,WRAP[roll%4],0.5+0.23*(roll%7))
+	model("scrap",u+0.246,0,v-0.058,BONE,-0.41,Vector3(0.71,0.84,0.89))
+
+# The machine accepts sealed drums. Human refuse accumulates at one end,
+# beyond the sensor post. The clear side always faces the moving courier.
+func _reclaim() -> void:
+	_drum(-0.46,0.067,0)
+	_drum(-1.24,-0.076,1)
+	if roll&8:
+		_drum(-2.01,0.063,2)
 	else:
-		box(1.37,1.05,-0.266,0.255,0.46,0.152,enamel)
-		strip(1.37,1.405,-0.18,0.13)
-		_lead(Vector3(1.37,1.51,-0.24),Vector3(1.24,2.53,-0.31),0.28,0.022)
-	# A folded route sheet left on the slats.
-	if roll%5<3:
-		box(-0.8,0.457,0.02,0.36,0.014,0.258,BONE,Parts.PANEL)
-		box(-0.74,0.471,0.06,0.178,0.008,0.134,IRON,Parts.PANEL)
+		model("carton",-2.08,0,-0.075,Color.WHITE,0.12)
+		hull(-2.08,0,-0.075,0.67,0.34,0.46)
+	# Weigh-in reader, protected optics, cable gland and skirt.
+	box(0.32,0,-0.22,0.43,0.097,0.52,BLACK)
+	box(0.32,0.097,-0.22,0.275,1.43,0.36,IRON)
+	box(0.32,1.21,-0.015,0.38,0.361,0.194,enamel)
+	box(0.32,1.258,0.084,0.301,0.227,0.04,BLACK)
+	strip(0.32,1.394,0.109,0.207)
+	box(0.32,1.571,-0.004,0.462,0.048,0.35,GALV)
+	_waybill(0.32,0.728,-0.036)
+	hull(0.32,0,-0.164,0.355,1.6,0.47)
+	for i in 4: box(0.32,0.21+0.065*i,-0.033,0.198,0.032,0.042,BLACK)
+	_lead(Vector3(0.14,1.282,-0.056),Vector3(0.19,0.118,-0.284),0.17,0.023)
+	_bag_at(1.015,-0.102,1.03)
+	if roll&2:
+		_bag_at(1.609,0.082,0.714)
+		_waste_paper(1.794,0.425)
+	else:
+		model("carton",1.886,0,-0.138,Color.WHITE,-0.19)
+		hull(1.886,0,-0.138,0.68,0.37,0.48)
+		_waste_paper(1.492,0.374)
+	model("tin",0.713,0,0.293,GALV)
+	if roll%3:
+		model("tin",0.561,0,0.365,IRON)
+		model("scrap",-1.663,0,0.41,WRAP[2],-0.56)
 
 ## Sorting trolley with recessed axle hubs, push bar and an open loading side.
 func _cart() -> void:
@@ -173,6 +181,11 @@ func _cart() -> void:
 	_trunk(1.56,0,-0.1,1.36,0.67,1.07)
 	hull(1.56,0,-0.1,1.39,0.67,1.09)
 
+	if roll&16:
+		model("carton",2.652,0,0.058,Color.WHITE,-0.13,Vector3.ONE*0.84)
+		hull(2.652,0,0.058,0.55,0.29,0.41)
+	_waste_paper(0.497,0.37)
+
 func _archive() -> void:
 	# Return slots, a shuttered section and envelopes left in the side tray.
 	var n:=2+roll%2
@@ -195,6 +208,9 @@ func _archive() -> void:
 	for i in 5:
 		box(end-0.26+i*0.13,0.98,-0.05,0.1,0.22+(i*3+roll)%5*0.045,0.48,WRAP[(roll+i)%4],Parts.PANEL)
 	hull(end,0,0,0.78,1.28,0.84)
+
+	_waste_paper(end-0.58,0.52)
+	if roll%3==0: _bag_at(end+0.871,-0.089,0.82)
 
 func _pressure() -> void:
 	var n:=2+roll%3
@@ -219,6 +235,8 @@ func _pressure() -> void:
 	strip(a-0.045,1.53,0.406,0.23)
 	tube(Vector3(a+0.2,0.48,0),Vector3(first,0.48,0),0.12,GALV)
 	hull(a,0,0,0.57,1.76,0.75)
+
+	if roll&8: _drum(-first+0.934,0,1)
 
 func _bench() -> void:
 	box(-0.4,0,0,1.08,0.9,0.75,IRON)
@@ -257,6 +275,9 @@ func _bench() -> void:
 		var v:=-0.26+0.225*i
 		tube(Vector3(2.12,r,v),Vector3(2.12,r,v+0.08),r*0.87,enamel)
 
+	model("tin",-1.522,0.98,-0.052,IRON)
+	if roll&32: _bag_at(-2.37,0,0.89)
+
 func _power() -> void:
 	box(0,0,0,3.46,0.25,1.26,BLACK)
 	box(0,0.25,0,3.3,1.56,1.11,enamel)
@@ -271,6 +292,8 @@ func _power() -> void:
 	tube(Vector3(-1.12,2.63,-0.14),Vector3(1.12,2.63,-0.14),0.053,IRON)
 	hull(0,0,0,3.38,1.81,1.21)
 	hull(0,1.81,-0.14,2.37,0.86,0.27)
+
+	if roll%3==0: _drum(-2.274,0.085,2)
 
 ## A two-legged travelling hoist on a shipping pad. Cargo sits on the rollers.
 func _loading() -> void:

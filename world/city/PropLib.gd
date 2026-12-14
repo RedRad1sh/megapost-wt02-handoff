@@ -8,8 +8,8 @@ const HUB_CATALOG := "res://locations/assignment_hub/kit/catalog.json"
 
 ## Темы комнат: floor — у стен на полу, wall — на стене (низ на высоте wall_y), center — посреди большой комнаты.
 const THEMES := {
-	"living": {"floor": ["courier_double_bunk", "sleeping_pod", "courier_locker_bank", "utility_washbasin", "gallery_bench", "water_dispenser"],
-		"wall": ["wall_intercom", "first_aid_cabinet", "courier_memorial", "night_sorter_window", "numbered_mailbox_wall"], "center": ["gallery_bench", "dispatch_trolley"]},
+	"living": {"floor": ["courier_double_bunk", "sleeping_pod", "courier_locker_bank", "utility_washbasin", "mailbag_cart", "water_dispenser"],
+		"wall": ["wall_intercom", "first_aid_cabinet", "courier_memorial", "night_sorter_window", "numbered_mailbox_wall"], "center": ["parcel_stack", "dispatch_trolley"]},
 	"sorting": {"floor": ["sorting_machine_bank", "stamping_station", "parcel_floor_scale", "parcel_stack", "receiving_pallet", "letter_shelves"],
 		"wall": ["sorting_tray_wall", "vent_louver"], "center": ["roller_conveyor", "incline_belt", "mailbag_cart", "dispatch_trolley", "parcel_stack"]},
 	"archive": {"floor": ["letter_shelves", "incident_casefile_wall", "quarantine_locker", "reading_desk", "microfilm_reader", "unclaimed_archive_cage", "postal_history_exhibit"],
