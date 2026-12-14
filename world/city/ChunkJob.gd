@@ -4,6 +4,7 @@ extends RefCounted
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const B := preload("res://world/city/CityBuild.gd")
+const Shuttle := preload("res://world/events/DispatchShuttle.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const Envelope := preload("res://world/city/LandmarkSkin.gd")
 const DC := preload("res://world/city/DetailCollision.gd")
@@ -204,6 +205,10 @@ func finish() -> Node3D:
 	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - tf) / 1000.0
 	if not _solids.is_empty():
 		node.add_child(B.solids_body(_solids, _origin))
+	for route:Dictionary in node.get_meta(&"dispatch_routes",[]):
+		var shuttle:=Shuttle.new()
+		shuttle.configure(route,_origin)
+		node.add_child(shuttle)
 	# Лифты строятся в мировых координатах под node — перевести в локальные.
 	for child in node.get_children():
 		if child is Node3D and (String(child.name).begins_with("Lift_") or String(child.name).begins_with("Interior_") or String(child.name).begins_with("Postal_") or String(child.name).begins_with("HomeDoor_")):

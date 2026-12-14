@@ -62,11 +62,13 @@ func _tier(k:Vector2i,t:int) -> void:
 		var b:=P.bridge(k,side,t)
 		if b.is_empty(): continue
 		var roof:=B.Viaduct.plan(b)
+		var dispatch:=B.Dispatch.plan(b,roof,{})
+		if not dispatch.is_empty(): roof=dispatch
 		var dock:={"a":k,"t":t,"axis":b.axis}
 		check(S.bridge(b,roof,dock).is_empty(),"Scenario dock obstructed")
 		for item in S.bridge(b,roof,{}):
 			if not roof.is_empty():
-				check(item.front==Vector3(roof.side.x,0,roof.side.y),"Viaduct entrance obstructed")
+				check(item.front==Vector3(roof.side.x,0,roof.side.y),"Bridge entrance obstructed")
 			slots.append(item)
 	for site in slots:
 		var label:="%s/%d/%s" % [k,t,site.zone]
