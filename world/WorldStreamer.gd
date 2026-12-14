@@ -458,8 +458,7 @@ func _apply_atmosphere() -> void:
 	if cam:
 		# В Compatibility сохраняем точность глубины на средних планах.
 		# Значение с большим отступом, выбранное автором камеры, не уменьшаем.
-		cam.near = maxf(cam.near, 0.12)
-		cam.far = 6000.0
+		CityLook.apply_projection(cam)
 		CityLook.apply_courier_fill(cam.get_node_or_null("SpotLight3D") as SpotLight3D)
 
 

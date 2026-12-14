@@ -5,6 +5,7 @@ extends RefCounted
 ## Главный стек — объёмы участка (vols): фасадная грамматика CityTower, окна шейдера и коллизия как у башен.
 ## Вторичные стеки, перемычки, шпили, розетки, стрела — build() в чанке массы, теми же деталями CityParts.
 
+const LandmarkSkin := preload("res://world/city/LandmarkSkin.gd")
 const C := preload("res://world/city/CityConfig.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 
@@ -98,28 +99,34 @@ static func plan(key: Vector2i) -> Dictionary:
 const LANDMARK_FOG := 0.00017
 
 
+static func components(key: Vector2i) -> Parts:
+	var Tower = load("res://world/city/CityTower.gd")
+	var parts := Parts.new()
+	var l := plan(key)
+	var vi := 0
+	for v in l.vols:
+		vi += 1
+		_mass(parts, v, l.tint)
+		for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			Tower.face(parts, key, vi, v, s, false, l)
+	build(parts, key, true)
+	return parts
+
+
 ## Узел со всеми гигаструктурами: стеки с фасадной грамматикой башен + надстройки. Без коллизии.
 static func build_landmarks(parent: Node3D) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Gigastructures"
 	parent.add_child(root)
-	var Tower = load("res://world/city/CityTower.gd")
 	var mat: ShaderMaterial = Parts.material().duplicate()
 	mat.set_shader_parameter("fog_density", LANDMARK_FOG)
 	mat.set_shader_parameter("horizon_end", 6000.0)
 	for key in SITES:
-		var parts := Parts.new()
-		var l := plan(key)
-		var vi := 0
-		for v in l.vols:
-			vi += 1
-			_mass(parts, v, l.tint)
-			for s in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				Tower.face(parts, key, vi, v, s, false, l)
-		build(parts, key, true)
+		var parts := components(key)
 		var node := Node3D.new()
 		node.name = "Giga_%s" % SITES[key]
 		root.add_child(node)
+		LandmarkSkin.mount(node, parts, mat)
 		parts.commit(node, Vector3.ZERO)
 		for c in node.get_children():
 			if c is GeometryInstance3D:

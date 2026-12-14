@@ -12,6 +12,7 @@ extends Node3D
 ##  - UAL2 Standard («ual/»): лазание ClimbUp_1m.
 ## set_first_person(false) (спектатор F9, съёмки): целое тело, камера не трогается.
 
+const CityLook := preload("res://core/CityLook.gd")
 const CHARACTER := "res://assets/models/courier/Expedition_GameRig_Fixed.glb"
 const PREVIOUS_MODELS := [
 	"res://assets/models/courier/Expedition_Wardrobe_Sorter.glb",
@@ -519,7 +520,7 @@ func _apply_visibility() -> void:
 		if courier != null:
 			mount.position = courier.get("head_base_position")
 		_camera.position = Vector3.ZERO
-		_camera.near = _base_near
+		_camera.near = CityLook.near_for(_camera, _base_near)
 		_camera.fov = _base_fov
 
 
@@ -699,7 +700,7 @@ func _update_pov(delta: float, motor) -> void:
 	var fov_target := WALL_FOV if wall else REFERENCE_FOV
 	var fov := lerpf(_camera.fov, fov_target, 1.0 - exp(-12.0 * delta))
 	_camera.fov = fov_target if absf(fov - fov_target) < 0.01 else fov
-	_camera.near = NEAR_POV
+	_camera.near = CityLook.near_for(_camera, NEAR_POV)
 
 
 ## Для стены и кувырка кость головы держится позади опорной точки камеры.

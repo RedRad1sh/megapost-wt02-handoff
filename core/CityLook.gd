@@ -4,6 +4,18 @@ const SIZE := 32
 const NEAR_SHADOW_DISTANCE := 12.0
 static var _lut: ImageTexture3D
 
+## POV writes the near clip every frame. Keep the floor on this camera only,
+## so the model preview and other scenes can still use their own close-ups.
+const NEAR_FLOOR := &"city_near_floor"
+
+static func apply_projection(camera: Camera3D) -> void:
+	camera.set_meta(NEAR_FLOOR, 0.12)
+	camera.near = near_for(camera, camera.near)
+	camera.far = 6000.0
+
+static func near_for(camera: Camera3D, requested: float) -> float:
+	return maxf(requested, float(camera.get_meta(NEAR_FLOOR, requested)))
+
 static func apply_lighting(environment: Environment, key: DirectionalLight3D, fill: DirectionalLight3D) -> void:
 	# Не «солнце», а свет из прорехи в своде: холодный, почти отвесный, приглушённый.
 	# Тёплый амбиент заменён на холодный серо-синий — в тон dark-зениту неба и туману материала.

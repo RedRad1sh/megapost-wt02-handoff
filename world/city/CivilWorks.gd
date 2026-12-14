@@ -81,7 +81,7 @@ func court() -> void:
 		block(span.x,span.y,deck-1.14,deck,0,depth,stone,Parts.DECK)
 		block(span.x,span.y,deck-2.1,deck-1.14,0,depth*0.62,shadow)
 		if close:
-			block(span.x,span.y,deck-0.52,deck-0.28,depth,depth+0.08,SEAL,Parts.METAL,false)
+			block(span.x+0.06,span.y-0.06,deck-0.52,deck-0.28,depth-0.04,depth+0.08,SEAL,Parts.METAL,false)
 			var bays:=maxi(1,roundi((span.y-span.x)/9.0))
 			for j in bays:
 				var at:=lerpf(span.x,span.y,(j+0.5)/bays)
@@ -98,7 +98,8 @@ func court() -> void:
 		if overhead and absf(x-cx)<6.0:
 			x=cx-6.0 if x<cx else cx+6.0
 		var z:=w-2.25
-		block(x-1.65,x+1.65,0,h,z-1.8,z+1.8,cast)
+		# Seat the pier in the floor and stop inside the beam, clear of its top.
+		block(x-1.65,x+1.65,-0.12,h-2.85,z-1.8,z+1.8,cast)
 		block(x-2.32,x+2.32,h-3.3,h,0,w,shadow)
 		block(x-2.85,x+2.85,h-4.0,h-3.3,z-3.0,z+2.2,stone)
 		if overhead:
@@ -109,7 +110,7 @@ func court() -> void:
 	if overhead:
 		var deep:float=q.upper.z
 		var walk:float=q.upper.walk
-		block(-2,length if q.corner else length+2,upper-1.26,upper,deep,w,cast)
+		block(-2,length-0.25 if q.corner else length+2,upper-1.26,upper,deep,w,cast)
 		block(walk-3.2,walk+3.2,upper-1.18,upper,0,deep,cast)
 		if q.upper.loop:
 			_loop(walk,deep,upper,h)
@@ -123,7 +124,7 @@ func court() -> void:
 		# Три разрыва ограждения — у лестницы, моста и выхода на консоль.
 		var left:=minf(cx,walk)
 		var right:=maxf(cx,walk)
-		var rail_start:=0.9 if q.upper.loop else -1.6
+		var rail_start:=0.9 if q.upper.loop else -1.48
 		if left-3.0>rail_start:
 			block(rail_start,left-3,upper,upper+0.87,deep,deep+0.44,stone)
 		if right-left>6.0:
@@ -132,7 +133,7 @@ func court() -> void:
 		if close:
 			block(walk-2.8,walk+2.8,upper-1.27,upper-1.18,deep-2.0,deep-1.72,COLD,Parts.LAMP,false)
 			for i in 3:
-				var z0:=2.0+i*1.6
+				var z0:=(5.65 if q.upper.loop else 2.0)+i*1.6
 				block(walk-3.28,walk-3.2,upper-0.72,upper-0.36,z0,z0+1.2,SEAL,Parts.DARK,false)
 	# Портал вынесен за грань лишь над головой. Пол уже образован вырезом CityBuild.
 	block(-2.6,0.0,h-2.6,h,0,w,cast)
@@ -168,10 +169,11 @@ func _relief(length:float,w:float,h:float,deck:float) -> void:
 		var z:=w if back else 0.0
 		var normal:Vector3=-q.z if back else q.z
 		var s:=Vector2i(int(normal.x),int(normal.z))
-		var pos:=point(Vector3(0,0,z))
+		# Sink panel backs into the core instead of aligning them with slab ends.
+		var pos:=point(Vector3(0,0,z))-normal*0.085
 		var wall:=F.Wall.new(mesh,s,pos.x if s.x else pos.z,close,cast)
 		var lo:=deck+4.0
-		if back: lo=0.25
+		if back: lo=0.42
 		var hi:=minf(h-0.35,deck+3.4) if back else h-0.35
 		for i in n:
 			var at:=point(Vector3((i+0.5)*length/n,0,z))
@@ -184,7 +186,7 @@ func _relief(length:float,w:float,h:float,deck:float) -> void:
 		# Швы опалубки и прерывистая шина на гладкой стене выше зоны касания.
 		for i in n:
 			var x:=length*(i+0.5)/n
-			block(x-0.075,x+0.075,0,deck+3.93,0,0.025,STEEL,Parts.METAL,false)
+			block(x-0.075,x+0.075,0.12,deck+3.93,-0.016,0.025,STEEL,Parts.METAL,false)
 			block(x-2.2,x+2.2,deck+3.3,deck+3.44,0.03,0.14,COLD if i%3==0 else SEAL,Parts.LAMP if i%3==0 else Parts.METAL,false)
 
 	if q.corner:

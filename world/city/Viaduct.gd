@@ -107,7 +107,7 @@ func build() -> void:
 		# Глубокие асимметричные упоры у деформационного шва.
 		for x:float in [a-2.2,b+2.2]:
 			var height:=y+(3.8 if x<a else 1.15)
-			block(x-1.5,x+1.5,-4.65,height,w-0.9,w+1.18,cast)
+			block(x-1.5,x+1.5,-4.65,height,w-1.08,w+1.18,cast)
 			block(x-1.18,x+1.18,height,height+0.27,w-0.83,w+1.11,STEEL,Parts.METAL)
 	# Сопряжение лестниц с телом фермы и торцевые экраны.
 	for edge:Vector2 in [Vector2(first,1.0),Vector2(last,-1.0)]:

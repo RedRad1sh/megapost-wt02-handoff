@@ -663,6 +663,10 @@ static func _gallery_lights(parts: Parts, key: Vector2i, t: int, d: Dictionary) 
 				parts.box(sc, Vector3(0.15, 0.35, seg.y - seg.x) if s.x != 0 else Vector3(seg.y - seg.x, 0.35, 0.15), signal_col, Parts.LAMP)
 
 
+## У грани башни intersection() может оставить субмиллиметровый лист.
+## Не создаём из него отдельный меш и коллизию поперёк открытого двора.
+const CUT_EPS := 0.001
+
 ## Вычесть из бокса набор AABB-дыр: результат — непересекающиеся боксы (разрез по осям).
 static func carve(box: AABB, holes: Array[AABB]) -> Array[AABB]:
 	var out: Array[AABB] = [box]
@@ -674,19 +678,19 @@ static func carve(box: AABB, holes: Array[AABB]) -> Array[AABB]:
 				next.append(b)
 				continue
 			# Слои по Y (под/над дырой), затем по X, затем по Z.
-			if i.position.y > b.position.y:
+			if i.position.y > b.position.y + CUT_EPS:
 				next.append(AABB(b.position, Vector3(b.size.x, i.position.y - b.position.y, b.size.z)))
-			if i.end.y < b.end.y:
+			if i.end.y < b.end.y - CUT_EPS:
 				next.append(AABB(Vector3(b.position.x, i.end.y, b.position.z), Vector3(b.size.x, b.end.y - i.end.y, b.size.z)))
 			var y0 := i.position.y
 			var hy := i.size.y
-			if i.position.x > b.position.x:
+			if i.position.x > b.position.x + CUT_EPS:
 				next.append(AABB(Vector3(b.position.x, y0, b.position.z), Vector3(i.position.x - b.position.x, hy, b.size.z)))
-			if i.end.x < b.end.x:
+			if i.end.x < b.end.x - CUT_EPS:
 				next.append(AABB(Vector3(i.end.x, y0, b.position.z), Vector3(b.end.x - i.end.x, hy, b.size.z)))
-			if i.position.z > b.position.z:
+			if i.position.z > b.position.z + CUT_EPS:
 				next.append(AABB(Vector3(i.position.x, y0, b.position.z), Vector3(i.size.x, hy, i.position.z - b.position.z)))
-			if i.end.z < b.end.z:
+			if i.end.z < b.end.z - CUT_EPS:
 				next.append(AABB(Vector3(i.position.x, y0, i.end.z), Vector3(i.size.x, hy, b.end.z - i.end.z)))
 		out = next
 	return out
