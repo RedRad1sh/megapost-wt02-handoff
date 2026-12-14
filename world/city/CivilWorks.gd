@@ -89,8 +89,8 @@ func court() -> void:
 				block(at-1.35,at+1.35,deck-1.29,deck-1.26,depth-0.94,depth-0.69,COLD,Parts.LAMP,false)
 				slope(Vector3(at,0.65,0),Vector3(at,deck-1.12,depth*0.84),0.84,0.72,shadow)
 	# Цель верхнего марша выбирается до расстановки колонн и моста.
-	var upper:=minf(h-5.8,deck+5.4)
-	var deep:=w-5.0
+	var upper:=minf(h-6.4,deck+5.4)
+	var deep:=w-6.5
 	var first:=a-start>end-b
 	var cx:=(start+a)*0.5 if first else (b+end)*0.5
 	var walk:=minf(length-5.0,b+6.0) if first else maxf(4.0,a-6.0)
@@ -100,17 +100,23 @@ func court() -> void:
 		var x:=8.0+i*(length-16.0)/count
 		if overhead and absf(x-cx)<6.0:
 			x=cx-6.0 if x<cx else cx+6.0
-		var z:=w-2.85 if q.corner else w-4.1
+		var z:=w-2.25
 		block(x-1.65,x+1.65,0,h,z-1.8,z+1.8,cast)
 		block(x-2.32,x+2.32,h-3.3,h,0,w,shadow)
-		block(x-2.85,x+2.85,h-5.0,h-3.3,z-3.0,z+2.2,stone)
+		block(x-2.85,x+2.85,h-4.0,h-3.3,z-3.0,z+2.2,stone)
+		if overhead:
+			block(x-2.0,x+2.0,upper-2.26,upper-1.26,z-2.85,z+1.95,shadow)
 		if close:
-			block(x-1.4,x-0.65,0.3,h-5.0,z-1.96,z-1.8,SEAL,Parts.METAL,false)
+			block(x-1.4,x-0.65,0.3,h-4.0,z-1.96,z-1.8,SEAL,Parts.METAL,false)
 			block(x-1.3,x-0.75,2.4,2.55,z-2.01,z-1.96,COLD,Parts.LAMP,false)
 	if overhead:
 		block(-2,length if q.corner else length+2,upper-1.26,upper,deep,w,cast)
 		block(walk-3.2,walk+3.2,upper-1.18,upper,0,deep,cast)
 		block(walk-3.2,walk-2.75,upper,upper+0.97,0,deep,stone)
+		# Наружный край верхней улицы, перед входом остаётся открытая ложа.
+		if q.corner:
+			block(-1.9,length-1.7,upper,upper+0.86,w-0.34,w,stone)
+		block(-2,-1.48,upper,upper+0.97,deep,w-0.36,stone)
 		flight(Vector3(cx,deck,depth),Vector3(cx,upper,deep),5.5)
 		block(-1.6,cx-3,upper,upper+0.87,deep,deep+0.44,stone)
 		block(cx+3,length-0.2,upper,upper+0.87,deep,deep+0.44,stone)

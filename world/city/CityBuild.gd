@@ -6,6 +6,7 @@ extends RefCounted
 
 const Overcity := preload("res://world/city/OvercityV6.gd")
 const Facade := preload("res://world/city/FacadeV5.gd")
+const Viaduct := preload("res://world/city/Viaduct.gd")
 const Works := preload("res://world/city/CivilWorks.gd")
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
@@ -99,6 +100,9 @@ static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void
 			var b := P.bridge(key, s, t)
 			if not b.is_empty():
 				_bridge_slab(parts, b, near)
+				var roof:=Viaduct.plan(b)
+				if not roof.is_empty():
+					Viaduct.new(parts,solids,roof,near).build()
 	for t in range(C.TIER_MIN - 1, C.TIER_MAX + 1):
 		for s: Vector2i in [P.PX, P.PZ]:
 			var st := P.strut(key, s, t)
@@ -586,6 +590,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		var rect := P.bridge_rect(b)
 		var depth := 4.0 if float(b.width) > 12.5 or bool(b.long) else 2.2
 		solids.append([Vector3(rect.size.x, depth, rect.size.y), Transform3D(Basis.IDENTITY, Vector3(rect.get_center().x, y - depth * 0.5, rect.get_center().y))])
+		var roof:=Viaduct.plan(b)
 		for side: Vector2i in ([Vector2i(0, 1), Vector2i(0, -1)] if int(b.axis) == 0 else [Vector2i(1, 0), Vector2i(-1, 0)]):
 			var fixed := P._edge(rect, side) - float(side.x + side.y) * PARAPET_T * 0.5
 			var from := rect.position.y if side.x != 0 else rect.position.x
@@ -595,6 +600,9 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 				var gates: Array = dock.get("gates",[Vector2(dock.at-1.9,dock.at+1.9)])
 				for edge in _cut(from,to,gates):
 					_parapet(parts, solids, side.x != 0, fixed, edge.x, edge.y, y, false)
+			elif not roof.is_empty() and roof.side==side:
+				for edge in _cut(from,to,roof.gates):
+					_parapet(parts, solids, side.x != 0, fixed, edge.x, edge.y, y)
 			else:
 				_parapet(parts, solids, side.x != 0, fixed, from, to, y, not bool(b.long))
 	var lift := P.lift(key, t)

@@ -240,3 +240,4 @@ const V7_OTHER_PERCENT := 5
 
 ## Сквозные и угловые дворы внутри обычных башен. 0 отключает новые вырезы.
 const V9_COURTS_PER_TOWER := 2
+const V9_VIADUCT_PERCENT := 54

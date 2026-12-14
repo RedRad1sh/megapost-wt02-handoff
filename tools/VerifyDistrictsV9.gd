@@ -1,0 +1,154 @@
+extends SceneTree
+## godot --headless --fixed-fps 60 --path . -s res://tools/VerifyDistrictsV9.gd
+const B=preload("res://world/city/CityBuild.gd")
+const P=B.P
+const A=B.Facade.A
+const V=B.Viaduct
+const Parts=B.Parts
+var errors:=0
+var actor:CharacterBody3D
+var pose:Transform3D
+var wall_seen:=false
+
+func _initialize():
+	run.call_deferred()
+
+func check(ok:bool,what:String) -> bool:
+	if not ok:
+		if errors<10: push_error(what)
+		errors+=1
+	return ok
+
+func survey():
+	var totals:={"lots":0,"connected":0,"through":0,"corner":0,"deck0":0,"bridges":0,"jump":0,"wall":0}
+	var before:Dictionary={}
+	for i in range(-8,9):
+		for j in range(-8,9):
+			var k:=Vector2i(i,j)
+			if P.lot(k).is_empty() or P.deck_tiers(k).is_empty(): continue
+			totals.lots+=1
+			var m:=A.plan(k)
+			before[k]=hash(m.courts)
+			if not m.courts.is_empty():totals.connected+=1
+			var used:={}
+			for c:Dictionary in m.courts:
+				check(not used.has(c.t) and c.ports.size()==2,"duplicate or blind court "+str(k))
+				used[c.t]=true
+				totals["corner" if c.corner else "through"]+=1
+				totals.deck0+=int(c.t==0)
+				check(not k in B.C.PINNED_LOTS,"pinned lot")
+				check(c.length>=41 and c.width>=23 and c.height>=16,"clearance")
+				for hole:AABB in m.cuts:
+					if c.cavity!=hole: check(not hole.intersects(c.cavity.grow(2.0)),"overlapping cuts")
+			for t in P.deck_tiers(k):
+				for s in [P.PX,P.PZ]:
+					var b:=P.bridge(k,s,t)
+					if b.is_empty(): continue
+					totals.bridges+=1
+					var v:=V.plan(b)
+					if v.is_empty(): continue
+					check(not b.long and not k in B.C.PINNED_LOTS and not b.b in B.C.PINNED_LOTS,"reserved span")
+					check(v.joint-v.gap/2-v.entry-v.level*1.94>8.0 and v.exit-v.joint-v.gap/2-v.level*1.94>8.0,"short roof")
+					totals["wall" if v.wall else "jump"]+=1
+	A._cache.clear()
+	var keys:=before.keys()
+	keys.reverse()
+	for k in keys:
+		check(before[k]==hash(A.plan(k).courts),"stream order "+str(k))
+	check(totals.connected*2>totals.lots and mini(totals.corner,totals.through)>20,"too few distinct courts")
+	check(mini(totals.wall,totals.jump)>10,"missing crossing type")
+	print("17x17 ",JSON.stringify(totals)," reverse order checked ",before.size())
+
+func run():
+	if not OS.get_cmdline_user_args().has("quick"): survey()
+	await test(Vector2i(-1,0))
+	await test(Vector2i(-1,2))
+	await test(Vector2i(0,1),P.PZ)
+	await test(Vector2i(-2,-1),P.PX)
+	print("V9 errors=",errors)
+	quit(int(errors>0))
+
+func local_pos() -> Vector3:
+	return pose.affine_inverse()*actor.global_position
+
+func drive(target:Vector2,leap:=INF) -> bool:
+	var jumped:=false
+	var release:=0
+	for tick in 1600:
+		var pos:=local_pos()
+		var delta:=target-Vector2(pos.x,pos.z)
+		if delta.length()<0.45: break
+		if pos.y< -1.0 or tick==1599:
+			return check(false,"stopped "+str(pos)+" -> "+str(target)+" state "+str(actor.parkour.state))
+		var d:=pose.basis*Vector3(delta.x,0,delta.y)
+		var yaw:=atan2(-d.x,-d.z)
+		actor.rotation.y=yaw
+		actor.parkour.set_yaw(yaw)
+		Input.action_press("move_forward",minf(1.0,delta.length()/1.6))
+		if delta.length()>3.0: Input.action_press("sprint")
+		else: Input.action_release("sprint")
+		if not jumped and pos.x>=leap:
+			Input.action_press("jump")
+			jumped=true
+			release=tick+5
+		elif tick>=release: Input.action_release("jump")
+		await physics_frame
+		wall_seen=wall_seen or actor.parkour.state==ParkourMotor.S.WALLRUN
+	for action in ["move_forward","sprint","jump"]:Input.action_release(action)
+	for i in 20:await physics_frame
+	return check(actor.is_on_floor() and (leap==INF or jumped),"missed "+str(target)+" "+str(local_pos()))
+
+func test(k:Vector2i,side:=Vector2i.ZERO):
+	var bridge:=side!=Vector2i.ZERO
+	var q:Dictionary=V.plan(P.bridge(k,side,0)) if bridge else A.plan(k).courts[0]
+	if not check(not q.is_empty() and q.t==0,"missing site "+str(k)):return
+	pose=Transform3D(Basis(q.x,Vector3.UP,q.z),q.origin)
+	# Assemble real mass, faces, gallery, parapets and detail shapes, not a surrogate track.
+	var parent:=Node3D.new()
+	root.add_child(parent)
+	var m:=Parts.new()
+	var solids:=[]
+	for key in ([k,k+side] if bridge else [k]):
+		B.mass(m,solids,key,true)
+		for vi in P.lot(key).vols.size():
+			for face in 4:B.face(m,key,vi+1,face,true)
+		B.walk(m,solids,parent,key,q.t)
+	for e in m.solid_specs():
+		var xf:Transform3D=e[0]
+		var size:=xf.basis.get_scale()
+		if absf(xf.origin.y-q.origin.y)>size.length()*0.5+19: continue
+		solids.append([size,Transform3D(xf.basis.orthonormalized(),xf.origin),e[1]==1])
+	parent.add_child(B.solids_body(solids,Vector3.ZERO))
+	var lane:=3.8
+	var from:=Vector3(-1,0.06,lane)
+	var path:Array[Vector3]=[]
+	if bridge:
+		lane=q.width-0.58 if q.wall else q.width*0.5
+		from=Vector3(q.entry,0.06,-3.0)
+		path.append(Vector3(q.entry,0,q.width*0.5))
+		if q.wall: path.append(Vector3(q.joint-11,0,lane))
+		path.append(Vector3(q.exit,1,lane))
+		path.append(Vector3(q.exit,0,-3.0))
+	else:
+		if q.corner:
+			path.append(Vector3(q.length-5,1,lane))
+			path.append(Vector3(q.length-5,0,q.width+1))
+		else:
+			path.append(Vector3(q.length+1,1,lane))
+	actor=load("res://player/PlayerCourier.tscn").instantiate()
+	actor.position=pose*from
+	parent.add_child(actor)
+	for i in 30:await physics_frame
+	wall_seen=false
+	var passed:=true
+	for step in path:
+		if not await drive(Vector2(step.x,step.z),q.joint-q.gap*0.5-0.88 if step.y>0 else INF):
+			passed=false
+			break
+	check(absf(local_pos().y)<0.15,"exit height "+str(local_pos()))
+	if q.get("wall",false): check(wall_seen,"wall run not engaged")
+	print("courier ",k," ",side," passed=",passed," wallrun=",wall_seen," end=",local_pos())
+	for action in ["move_forward","sprint","jump"]:Input.action_release(action)
+	parent.queue_free()
+	await process_frame
+	await physics_frame
