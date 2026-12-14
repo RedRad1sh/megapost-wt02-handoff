@@ -62,6 +62,16 @@ func post(u:float,y:float,v:float,h:float,r:float,tone:Color) -> void:
 func strip(u:float,y:float,v:float,w:float) -> void:
 	box(u,y,v,w,0.046,0.038,FROST,Parts.LAMP)
 
+# A suspended feed cable between two defined terminations. Never spans the path.
+func _lead(a:Vector3,b:Vector3,sag:float,r:float) -> void:
+	var prev:=a
+	for i in range(1,7):
+		var t:=float(i)/6.0
+		var point:=a.lerp(b,t)-Vector3.UP*(4.0*sag*t*(1.0-t))
+		var overlap:=(point-prev).normalized()*r*0.28
+		tube(prev-overlap,point+overlap,r,BLACK)
+		prev=point
+
 ## Folded cartons. The paper, bands and address labels occupy separate planes.
 func _parcel(u:float,y:float,v:float,w:float,h:float,d:float,id:int) -> void:
 	box(u,y,v,w,h,d,WRAP[id%4],Parts.PANEL)
@@ -70,12 +80,18 @@ func _parcel(u:float,y:float,v:float,w:float,h:float,d:float,id:int) -> void:
 	box(u+side*w*0.23,y+h,v,w*0.11,0.008,d,IRON)
 	box(u-side*w*0.17,y+h,v+0.03,w*0.29,0.007,d*0.37,BONE,Parts.PANEL)
 
+func _waybill(u:float,y:float,v:float) -> void:
+	box(u,y,v,0.225,0.148,0.014,BONE,Parts.PANEL)
+	for j in 3:
+		box(u-0.037+0.058*j,y+0.025,v+0.008,0.022+0.004*j,0.092,0.009,BLACK)
+
 func _trunk(u:float,y:float,v:float,w:float,h:float,d:float) -> void:
 	box(u,y,v,w,h-0.076,d,enamel)
 	box(u,y+h-0.076,v,w+0.048,0.076,d+0.045,GALV)
 	for side in [-1,1]:
 		box(u+side*w*0.32,y+h-0.151,v+d*0.5+0.022,0.075,0.119,0.045,BLACK)
 	box(u,y+h*0.48,v+d*0.5+0.014,w*0.24,0.052,0.035,BONE)
+	if w>1.0: _waybill(u-0.33*w,y+0.105,v+d*0.5+0.004)
 
 ## An off-duty courier's seat. The lamp is cantilevered from a single service post.
 func _rest() -> void:
@@ -105,6 +121,22 @@ func _rest() -> void:
 	box(0.53,2.52,-0.25,1.98,0.16,0.58,BLACK)
 	box(0.47,2.482,-0.11,1.61,0.038,0.175,FROST,Parts.LAMP)
 
+	if roll&32:
+		# The wider rain hood sits on two brackets over the same seat.
+		box(-0.31,2.68,-0.01,3.98,0.11,1.19,enamel)
+		box(-1.93,0,-0.47,0.14,2.68,0.12,IRON)
+		hull(-1.93,0,-0.47,0.14,2.68,0.12)
+		hull(-0.31,2.68,-0.01,3.98,0.11,1.19)
+		p.beam(_pt(-1.93,2.08,-0.43),_pt(-1.93,2.68,0.41),0.066,0.088,GALV,Parts.METAL)
+	else:
+		box(1.37,1.05,-0.266,0.255,0.46,0.152,enamel)
+		strip(1.37,1.405,-0.18,0.13)
+		_lead(Vector3(1.37,1.51,-0.24),Vector3(1.24,2.53,-0.31),0.28,0.022)
+	# A folded route sheet left on the slats.
+	if roll%5<3:
+		box(-0.8,0.457,0.02,0.36,0.014,0.258,BONE,Parts.PANEL)
+		box(-0.74,0.471,0.06,0.178,0.008,0.134,IRON,Parts.PANEL)
+
 ## Sorting trolley with recessed axle hubs, push bar and an open loading side.
 func _cart() -> void:
 	var u:=-0.74
@@ -121,10 +153,15 @@ func _cart() -> void:
 		for j in 3:
 			post(u+side*0.99,0.44,(j-1)*0.245,1.41,0.015,IRON)
 	box(u,0.29,0,2.16,0.15,1.17,enamel)
+	for v in [-0.38,0.38]:
+		tube(Vector3(u-0.99,0.635,v),Vector3(u-1.42,1.17,v),0.043,GALV)
+	tube(Vector3(u-1.42,1.17,-0.41),Vector3(u-1.42,1.17,0.41),0.051,BLACK)
+	box(u-0.99,1.28,0.55,0.31,0.224,0.066,enamel)
+	_waybill(u-0.99,1.319,0.589)
 	for j in 3:
 		box(u,0.63+j*0.59,-0.52,1.922,0.055,0.05,GALV)
 	for side in [-1,1]:
-		var n:=1+((roll>>3)%3 if side==1 else 2)
+		var n:=1+(roll>>3)%3 if side==1 else 3
 		for j in n:
 			_parcel(u+side*0.46,0.44+j*0.382,0.023*side,0.87,0.374,0.86,roll+j+int(side))
 	hull(u,0,0,2.16,0.44,1.17)
@@ -202,12 +239,23 @@ func _bench() -> void:
 	hull(-0.25,0,0,3.18,0.98,0.95)
 	hull(-0.26,0.98,-0.4,2.78,1.33,0.15)
 	hull(0.65,0.98,0.047,0.86,0.41,0.58)
+	# Reel feed and a small vice bolted to the front edge of the bench.
+	box(-0.57,0.98,0.29,0.43,0.1,0.31,IRON)
+	for j in 2:
+		box(-0.69+j*0.22,1.08,0.305,0.079,0.165,0.23,enamel)
+		box(-0.69+j*0.22,1.245,0.305,0.102,0.04,0.265,GALV)
+	tube(Vector3(-0.97,1.146,0.302),Vector3(-0.69,1.146,0.302),0.032,BLACK)
+	box(1.074,1.39,-0.27,0.178,0.34,0.19,enamel)
 	var r:=0.44+0.053*float(roll%4)
 	tube(Vector3(2.12,r,-0.36),Vector3(2.12,r,0.36),r*0.81,BLACK)
 	for v in [-0.36,0.36]:
 		tube(Vector3(2.12,r,v-0.035),Vector3(2.12,r,v+0.035),r,enamel)
 	tube(Vector3(2.12,r,-0.44),Vector3(2.12,r,0.44),0.13,GALV)
 	hull(2.12,0,0,2*r,2*r,0.8)
+	_lead(Vector3(1.14,1.51,-0.24),Vector3(2.12,r*1.73,-0.22),0.29,0.034)
+	for i in 3:
+		var v:=-0.26+0.225*i
+		tube(Vector3(2.12,r,v),Vector3(2.12,r,v+0.08),r*0.87,enamel)
 
 func _power() -> void:
 	box(0,0,0,3.46,0.25,1.26,BLACK)
@@ -247,6 +295,19 @@ func _loading() -> void:
 		post(u+side*0.6,height-1.42,0,0.91,0.033,GALV)
 	box(u,height-1.73,0,2.08,0.31,0.83,enamel)
 	hull(u,height-1.73,0,2.08,0.31,0.83)
+	# Running rail, trolley motor and the slack of its live cable.
+	box(0,height+0.25,0.601,10.05,0.125,0.091,BLACK)
+	box(u,height-0.45,0.76,1.18,0.35,0.212,enamel)
+	for i in 3: box(u-0.29+0.29*i,height-0.37,0.881,0.18,0.18,0.064,GALV)
+	_lead(Vector3(-4.3,height+0.12,0.49),Vector3(u-0.41,height-0.18,0.77),0.82,0.053)
+	for side in [-1,1]:
+		var a:float=4.32*side
+		p.beam(_pt(a,height-1.76,0),_pt(a-side*1.33,height,0),0.26,0.29,IRON,Parts.METAL)
+		for j in 3:
+			box(a+0.238,0.87+j*0.219,0.367,0.135,0.145,0.053,BONE)
+	box(4.32,1.19,0.54,0.81,0.84,0.32,IRON)
+	box(4.32,1.48,0.719,0.62,0.43,0.094,BLACK)
+	strip(4.21,1.795,0.769,0.23)
 	for side in [-1,1]:
 		box(0,0,side*0.73,6.18,0.61,0.16,IRON)
 	for i in 16:
@@ -255,7 +316,7 @@ func _loading() -> void:
 	hull(0,0,0,6.18,0.655,1.62)
 	for i in 3:
 		var at:=(i-1)*1.83
-		var rows:=1+((roll>>(4+i))%3)
+		var rows:=2 if i==1 else 1+((roll>>(4+i))%3)
 		_trunk(at,0.655,0,1.58,0.89,1.19)
 		for j in range(1,rows):
 			_parcel(at,1.545+(j-1)*0.688,0,1.47,0.68,1.12,roll+i+j)
