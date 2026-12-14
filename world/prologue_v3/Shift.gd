@@ -273,7 +273,7 @@ func animate_quarter(p: Vector3, t: float, dt: float, order: Node) -> void:
 	drive.position.x = 25+fposmod(t*1.4,16)
 	var repair := smoothstep(8.05,8.47,order.elapsed)
 	wheel.rotation.y = -0.39*(1.0-repair)
-	wheel.rotation.x = 2.75*smoothstep(7.72,8.28,t)+TAU*repair
+	wheel.rotation.x = 1.12*smoothstep(0.54,1.24,t)+2.75*smoothstep(7.72,8.42,t)+TAU*repair
 	mug.position.z = 5.32+0.45*smoothstep(15.27,15.81,t)
 	# Four leads on one drive. The fifth still contracts after it stops.
 	var cycle := fposmod(t,6.5)

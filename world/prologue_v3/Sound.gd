@@ -29,6 +29,18 @@ func sound(id: String) -> AudioStreamWAV:
 				if t>0.54:
 					var u := (t-0.54)/0.70
 					sample += sin(PI*u)*(lo*0.55 if id=="wheel" else 0.24*sin(TAU*(1420*t+3*sin(u*11))))
+			"cup":
+				# Enamel scraping, then a short ring as the rim settles.
+				var a := t-0.51
+				if a<0:
+					sample = sin(PI*t/0.51)*(0.65*lo+0.07*sin(TAU*(390*t+94*t*t)))
+				else:
+					sample = exp(-24*a)*(0.40*sin(TAU*1140*a)+0.21*sin(TAU*2661*a)+0.22*noise)
+			"paper":
+				for start in [0.0,0.12,0.31]:
+					var a: float = t-start
+					if a>=0:
+						sample += exp(-16*a)*(0.52*lo+0.28*noise)*(0.69+0.31*cos(181*a))
 			"tape":
 				sample = noise*maxf(0,sin(PI*minf(1,t*1.9)))*(0.42+0.25*sin(320*t*t))
 			"thud","crush":

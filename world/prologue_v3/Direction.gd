@@ -35,6 +35,7 @@ var lift_sound: AudioStreamPlayer3D
 var voice: AudioStreamPlayer3D
 var next_drop := 2.0
 var lift_running := false
+var next_window_line := 0
 var short_line := false
 var departure := false
 var meter: Label
@@ -172,10 +173,11 @@ func _resize() -> void:
 		pair[0].add_theme_font_size_override("font_size",roundi(pair[1]*factor))
 
 func _on_change() -> void:
+	title.text = order.address()
 	if order.state=="ready":
 		pickup_time = clock
-		short_line = clock < 25.0
-		sound.play(q,Vector3(11,1.2,5),"tape")
+		short_line = next_window_line < WINDOW.size()
+		sound.play(q,Vector3(10.7,1.2,5),"paper")
 	if order.state=="intake":
 		sound.play(q,TRAY,"thud",0)
 		sound.play(q,Vector3(29,2,5),"shutter",0,23)
@@ -193,6 +195,8 @@ func _say(row: Array, take: String) -> void:
 	voice = AudioStreamPlayer3D.new()
 	voice.stream = load(path)
 	voice.bus = &"Voice"
+	if take in ["vitka","bench"]:
+		voice.volume_db = -5.0
 	voice.unit_size = 6.0
 	voice.max_distance = 21.0
 	voice.position = VENT if take.begins_with("end") else (Vector3(10.3,1,8.25) if row[1]=="Галя" else Vector3(11.65,1.5,5.15))
@@ -201,25 +205,49 @@ func _say(row: Array, take: String) -> void:
 	voice.play()
 	clear_at = maxf(clear_at,clock+voice.stream.get_length())
 
+func _at_window(p: Vector3, old: float) -> void:
+	# Cue the repair at the wheel, not at the shared vent on the far wall.
+	var axle: Vector3 = q.wheel.position
+	if old==0 or (old<7.18 and clock>=7.18):
+		sound.play(q,axle,"key",-2)
+	if old<8.25 and clock>=8.25:
+		sound.play(q,Vector3(11.45,1.2,4.62),"tape")
+	if next_window_line >= WINDOW.size() or clock < clear_at:
+		return
+	var line: Array = WINDOW[next_window_line]
+	if clock < line[0] or p.distance_to(VENT)>15:
+		return
+	# A long recorded take shifts the next cue. Never truncate a line or
+	# skip the address if the player takes the parcel during that delay.
+	_say(line,"window_%02d" % (next_window_line+1))
+	next_window_line += 1
+
 func _departure(p: Vector3, dt: float) -> void:
-	if p.z>9.2 and p.z<22 and p.y>-2 and p.x>0 and p.x<12 and not order.events.has("boots"):
+	var by_heater := p.y>-0.2 and p.y<1.2 and p.x>4.45 and p.x<7.55 and p.z<2.6 and p.z>0
+	if not by_heater:
+		linger = 0.0
+	# The actual threshold is at z=12. The cart and the outgoing side of
+	# the counter are inside the room, even at its southern edge.
+	if p.z>=12 and p.z<22 and p.y>-2 and p.x>3 and p.x<7 and not order.events.has("boots"):
 		departure = true
 		short_line = false
+	elif p.z<12:
+		departure = false
 	if clock < clear_at:
 		return
 	if departure:
 		departure = false
 		if p.distance_to(VENT)<23 and order.mark("boots"):
 			_say([0,"Корнелий","Слышь! На обратном пути переобуемся!"],"boots")
-			sound.play(q,VENT,"key",0,24)
+			sound.play(q,q.wheel.position,"key",0,24)
 		return
-	if pickup_time<0 or p.distance_to(VENT)>12:
+	if p.distance_to(VENT)>12:
 		return
 	if short_line:
 		short_line = false
 		_say([0,"Корнелий","Шестая, «Б». Я тебе угол подклеил."],"corner")
 		return
-	if clock-pickup_time>2 and p.distance_to(Vector3(6,0,2.0))<4.0:
+	if by_heater and (pickup_time<0 or clock-pickup_time>2):
 		linger += dt
 		if linger>0.6 and order.mark("vitka"):
 			_say([0,"Галя","А Витькины куда?"],"vitka")
@@ -250,20 +278,15 @@ func advance(p: Vector3,dt: float) -> void:
 	var prompt: String = session.player.get_interaction_prompt()
 	if prompt.is_empty() and order.state=="ready" and not session.player._recovering:
 		prompt = _movement_hint(p)
+	if prompt.is_empty() and order.state=="counter" and p.z>10.7 and p.y>-2 and p.x>3 and p.x<7:
+		prompt = "Посылка осталась у окна 12-С"
 	hint.text = prompt
 	reticle.visible = not session.player._recovering
 	if clock >= clear_at:
 		caption.text = ""
 	_lift(p)
 	if order.state=="counter":
-		if old==0 or (old<7.75 and clock>=7.75):
-			sound.play(q,VENT,"key",-2)
-		if old<8.25 and clock>=8.25:
-			sound.play(q,VENT,"tape")
-		for i in WINDOW.size():
-			var line: Array = WINDOW[i]
-			if old < line[0] and clock >= line[0] and p.distance_to(VENT)<15:
-				_say(line,"window_%02d" % (i+1))
+		_at_window(p,old)
 	elif order.state=="ready":
 		_departure(p,dt)
 		if p.x>44 and p.x<49 and p.y < -38 and p.z>66 and order.mark("slit"):
@@ -285,5 +308,7 @@ func advance(p: Vector3,dt: float) -> void:
 		previous = order.elapsed
 		if p.z < -4 and p.x>37 and p.x<43 and absf(p.y)<1 and order.mark("exit"):
 			print("[V3] side exit / active ",order.active_seconds)
+	if order.state in ["counter","ready"] and old<15.27 and clock>=15.27 and p.distance_to(VENT)<13:
+		sound.play(q,q.mug.position,"cup",-5,8)
 	rail.position.x = q.carriage.position.x
 	q.animate_quarter(p,clock,dt,order)
