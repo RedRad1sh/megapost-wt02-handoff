@@ -5,6 +5,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const B := preload("res://world/city/CityBuild.gd")
 const Parts := preload("res://world/city/CityParts.gd")
+const Envelope := preload("res://world/city/LandmarkSkin.gd")
 const DC := preload("res://world/city/DetailCollision.gd")
 const Slums := preload("res://world/city/CitySlums.gd")
 
@@ -33,6 +34,9 @@ var _draw_keys: Array = []
 var _draw_key := 0
 var _draw_offset := 0
 var _prepared_facades := 0
+var _envelope: Envelope
+var _lot_start := 0
+var _skin_faces := 0
 
 static var prof: Dictionary = {}  # детали, уже покрытые боксами _solids
 
@@ -62,6 +66,9 @@ func _init(k: int, chunk: Vector3i, dock: Dictionary = {}) -> void:
 				# Грани — отдельными шагами (самая тяжёлая часть), масса участка — одним.
 				var l := P.lot(lot)
 				if not l.is_empty():
+					# LIFO. Run after mass and every face of this lot, before the next mass.
+					if kind == Kind.MASS_FAR and l.get("colossus",false) and not l.has("giga"):
+						_todo.append([lot, 0])
 					for vi in range(1, l.vols.size() + 1):
 						for side in 4:
 							_todo.append([lot, vi * 4 + side])
@@ -86,9 +93,18 @@ func step(deadline: int) -> bool:
 				var part: int = item[1]
 				if part < 0:
 					var tp := Time.get_ticks_usec()
+					_lot_start = _parts.boxes.size()
 					B.mass(_parts, _solids, item[0], kind == Kind.MASS_NEAR)
 					var kk := "mass_near" if kind == Kind.MASS_NEAR else "mass_far"
 					prof[kk] = float(prof.get(kk, 0.0)) + float(Time.get_ticks_usec() - tp) / 1000.0
+				elif part == 0:
+					if _envelope == null:
+						_envelope = Envelope.new(_parts, _lot_start)
+					if not _envelope.step(deadline) or not _envelope.upload(node, Parts.material(), _origin, deadline, 1024):
+						_todo.append(item)
+						return false
+					_skin_faces += _envelope.faces.size()
+					_envelope = null
 				else:
 					B.face(_parts, item[0], part / 4, part % 4, kind == Kind.MASS_NEAR)
 		if Time.get_ticks_usec() >= deadline:
@@ -192,7 +208,7 @@ func finish() -> Node3D:
 	for child in node.get_children():
 		if child is Node3D and (String(child.name).begins_with("Lift_") or String(child.name).begins_with("Interior_") or String(child.name).begins_with("Postal_") or String(child.name).begins_with("HomeDoor_")):
 			(child as Node3D).position -= _origin
-	node.set_meta("parts", _parts.count())
+	node.set_meta("parts", _parts.count() + _skin_faces)
 	if _parts.has_props():
 		var groups := _parts.nearby_prop_sets()
 		node.set_meta(&"near_prop_sets", groups)

@@ -3,35 +3,58 @@ extends RefCounted
 ## rectangles. Adjacent walls meet at a seam, with no second wall behind them.
 ## Never run this over tubes, moving parts or the walk/physics representation.
 const Parts := preload("res://world/city/CityParts.gd")
+const UNLIMITED := 0x7FFFFFFFFFFFFFFF
 const EPS := 0.001  # several float32 ULPs at the top of a 4 km landmark
 
-static func exposed(entries:Array) -> Array:
-	var bounds:Array[AABB]=[]
-	var adjacent:Array[PackedInt32Array]=[]
+var _entries: Array = []
+var _bounds: Array[AABB] = []
+var _adjacent: Array[PackedInt32Array] = []
+var _order: Array
+var _sweep := 0
+var _index := 0
+var _uploaded := 0
+var _planes: QuadMesh
+var faces: Array = []
+
+## Only the new lot belongs to this envelope. Earlier lots in the same chunk,
+## effects and non-axis-aligned entries still go through Parts.commit.
+func _init(parts:Parts, first:=0) -> void:
 	var unit:=AABB(-Vector3.ONE*0.5,Vector3.ONE)
-	for entry:Array in entries:
+	var keep:=first
+	for i in range(first,parts.boxes.size()):
+		var entry:Array=parts.boxes[i]
 		var xf:=Parts.draw_transform(entry)
-		assert(xf.basis.is_equal_approx(Basis.from_scale(xf.basis.get_scale())))
-		bounds.append(xf*unit)
-		adjacent.append(PackedInt32Array())
-	# Sweep X once per permanent landmark. Preserve insertion order for ties.
-	var order:=range(bounds.size())
-	order.sort_custom(func(i,j):return bounds[i].position.x<bounds[j].position.x)
-	for a in order.size():
-		var i:int=order[a]
-		var query:=bounds[i].grow(EPS)
-		for b in range(a+1,order.size()):
-			var j:int=order[b]
-			if bounds[j].position.x>query.end.x: break
-			if query.intersects(bounds[j]):
-				adjacent[i].append(j)
-				adjacent[j].append(i)
-	var out:=[]
-	for i in bounds.size():
+		if xf.basis==Basis.from_scale(xf.basis.get_scale()) and entry[2].r<Parts.ROUTE_PAINT:
+			_entries.append(entry)
+			_bounds.append(xf*unit)
+			_adjacent.append(PackedInt32Array())
+		else:
+			parts.boxes[keep]=entry
+			keep+=1
+	parts.boxes.resize(keep)
+	_order=range(_bounds.size())
+	_order.sort_custom(func(i,j):return _bounds[i].position.x<_bounds[j].position.x)
+
+## A streamed colossus spans several time slices. Keep insertion order for ties.
+func step(deadline:int) -> bool:
+	while _sweep<_order.size():
+		if (_sweep&15)==0 and Time.get_ticks_usec()>=deadline: return false
+		var i:int=_order[_sweep]
+		var query:=_bounds[i].grow(EPS)
+		_sweep+=1
+		for b in range(_sweep,_order.size()):
+			var j:int=_order[b]
+			if _bounds[j].position.x>query.end.x: break
+			if query.intersects(_bounds[j]):
+				_adjacent[i].append(j)
+				_adjacent[j].append(i)
+	while _index<_entries.size():
+		if (_index&7)==0 and Time.get_ticks_usec()>=deadline: return false
 		for axis in 3:
 			for side in [-1,1]:
-				_face(out,entries[i],i,bounds,adjacent[i],axis,side)
-	return out
+				_face(faces,_entries[_index],_index,_bounds,_adjacent[_index],axis,side)
+		_index+=1
+	return true
 
 static func _face(out:Array,entry:Array,i:int,bounds:Array[AABB],neighbors:PackedInt32Array,axis:int,side:int) -> void:
 	var u:=(axis+1)%3
@@ -72,24 +95,21 @@ static func _face(out:Array,entry:Array,i:int,bounds:Array[AABB],neighbors:Packe
 		var basis:=Basis(axes[u]*rect.size.x,axes[v]*rect.size.y*side,axes[axis]*side)
 		out.append([Transform3D(basis,p),entry[1],entry[2],false])
 
-## Extract only the static envelope. Leave all other entries for Parts.commit.
-static func extract(parts:Parts) -> Array:
-	var aligned:=[]
-	var rest:=[]
-	for entry:Array in parts.boxes:
-		var b:=Parts.draw_transform(entry).basis
-		if b==Basis.from_scale(b.get_scale()) and entry[2].r<Parts.ROUTE_PAINT:
-			aligned.append(entry)
-		else:
-			rest.append(entry)
-	parts.boxes=rest
-	return exposed(aligned)
+func upload(parent:Node3D, mat:ShaderMaterial, origin:Vector3, deadline:int, batch:int) -> bool:
+	while _uploaded<faces.size():
+		if Time.get_ticks_usec()>=deadline: return false
+		if _planes==null:
+			_planes=QuadMesh.new()
+			_planes.size=Vector2.ONE
+		var end:=mini(_uploaded+batch,faces.size())
+		var group:=faces if end==faces.size() and _uploaded==0 else faces.slice(_uploaded,end)
+		var skin:=Parts._instance(group,_planes,mat,origin)
+		skin.name="LandmarkSkin_%d" % _uploaded
+		parent.add_child(skin)
+		_uploaded=end
+	return true
 
 static func mount(parent:Node3D,parts:Parts,mat:ShaderMaterial) -> void:
-	var faces:=extract(parts)
-	if faces.is_empty(): return
-	var planes:=QuadMesh.new()
-	planes.size=Vector2.ONE
-	var skin:=Parts._instance(faces,planes,mat,Vector3.ZERO)
-	skin.name="LandmarkSkin"
-	parent.add_child(skin)
+	var job:=new(parts)
+	job.step(UNLIMITED)
+	job.upload(parent,mat,Vector3.ZERO,UNLIMITED,job.faces.size())

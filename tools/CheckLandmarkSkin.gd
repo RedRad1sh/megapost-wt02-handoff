@@ -1,5 +1,6 @@
 extends SceneTree
 ## Inspect the transforms sent to the QuadMesh batch, independent of GPU readback.
+const Chunk := preload("res://world/city/ChunkJob.gd")
 const Giga := preload("res://world/city/CityGiga.gd")
 const Envelope := preload("res://world/city/LandmarkSkin.gd")
 const Parts := preload("res://world/city/CityParts.gd")
@@ -11,14 +12,52 @@ func _initialize() -> void:
 	for key in Giga.SITES:
 		var parts := Giga.components(key)
 		var count := parts.boxes.size()
-		var faces := Envelope.extract(parts)
+		var job := Envelope.new(parts)
+		job.step(Envelope.UNLIMITED)
+		var faces := job.faces
 		var pairs := _overlaps(faces)
 		print(Giga.SITES[key], " static boxes=",count-parts.boxes.size(),
 			" faces=",faces.size()," coplanar=",pairs," unmodified boxes=",parts.boxes.size())
 		if pairs != 0 or faces.is_empty():
 			push_error("Invalid exterior at " + str(key))
 			valid = false
-	quit(0 if valid else 1)
+	var streamed := 0
+	for x in range(-12,13,3):
+		for z in range(-12,13,3):
+			var key := Vector2i(x,z)
+			if not Chunk.P.is_colossus(key) or Giga.is_site(key): continue
+			streamed += 1
+			if not _streamed(key):
+				push_error("Invalid far envelope at " + str(key))
+				valid = false
+	print("Streamed colossi checked=",streamed)
+	quit(0 if valid and streamed>0 else 1)
+
+func _streamed(key:Vector2i) -> bool:
+	var w := Chunk.C.CHUNK_LOTS
+	var chunk_key := Vector3i(floori(float(key.x)/w),0,floori(float(key.y)/w))
+	var chunk := Chunk.new(Chunk.Kind.MASS_FAR,chunk_key)
+	var steps := 0
+	var envelope: Envelope
+	# Exercise the real reverse work queue and resume across short slices.
+	while true:
+		var done := chunk.step(Time.get_ticks_usec()+500)
+		steps += 1
+		if chunk._envelope != null: envelope = chunk._envelope
+		if done: break
+		if steps > 4096:
+			chunk.node.free()
+			return false
+	var node := chunk.finish()
+	var uploaded := 0
+	for child in node.get_children():
+		if child is MultiMeshInstance3D and child.multimesh.mesh is QuadMesh:
+			uploaded += child.multimesh.instance_count
+	node.free()
+	if envelope == null or uploaded == 0 or uploaded != envelope.faces.size(): return false
+	var pairs := _overlaps(envelope.faces)
+	print("colossus ",key," faces=",uploaded," coplanar=",pairs," steps=",steps)
+	return pairs == 0
 
 func _fixture() -> bool:
 	# Two-metre cube with a flush inlay, then a raised cap. The backing face
@@ -27,7 +66,9 @@ func _fixture() -> bool:
 		var parts := Parts.new()
 		parts.box(Vector3.ZERO,Vector3.ONE*2.0,Color.WHITE,Parts.CONCRETE)
 		parts.box(Vector3.UP*(0.5+rise),Vector3.ONE,Color.BLACK,Parts.METAL)
-		var faces := Envelope.extract(parts)
+		var job := Envelope.new(parts)
+		job.step(Envelope.UNLIMITED)
+		var faces := job.faces
 		var area := 0.0
 		var cap := 0.0
 		for face in faces:
