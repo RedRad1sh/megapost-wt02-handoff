@@ -5,7 +5,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const G := preload("res://world/city/CityGiga.gd")
 const RESERVED := AABB(Vector3(-18, -97, -0.5), Vector3(136, 122, 131))
-const START := Vector3(3.64,0,2.78)
+const START := Vector3(-7.55,0,11.02)
 const DOCK := Vector3(40, 0, -4)
 
 static func select_site(index := 0, mirror := false) -> Dictionary:

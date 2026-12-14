@@ -252,10 +252,10 @@ func _waiting_room() -> void:
 	slab("iron",Vector3(9,3.14,11.819),Vector3(1.36,0.264,0.363))
 	slab("cold",Vector3(9,3.12,11.625),Vector3(1.27,0.135,0.043))
 	for z in [1.32,10.48]:
-		slab("wall",Vector3(6,4.48,z),Vector3(12,0.346,0.394))
+		slab("wall",Vector3(9.71,4.48,z),Vector3(4.57,0.346,0.394))
 		for y in [4.084,3.825]:
-			bar("iron",Vector3(0,y,z),Vector3(11.98,y,z),0.105)
-		for x in [1.42,4.55,7.83,10.11]:
+			bar("iron",Vector3(7.91,y,z),Vector3(11.98,y,z),0.105)
+		for x in [7.95,10.11]:
 			slab("dark",Vector3(x,4.04,z),Vector3(0.087,0.627,0.313))
 	for x in [3.064,6.936]:
 		slab("iron",Vector3(x,1.642,11.885),Vector3(0.14,3.284,0.285))
@@ -285,19 +285,19 @@ func _waiting_room() -> void:
 			slab("dark",Vector3(11.126,y-0.071,z),Vector3(0.062,0.023,0.239))
 	for j in 7:
 		var z := 6.688+0.611*j
-		slab("iron",Vector3(0.696,1.266,z),Vector3(0.073,2.254,0.587))
-		slab("brass",Vector3(0.763,1.187,z-0.198),Vector3(0.078,0.173,0.037))
+		slab("iron",Vector3(-15.704,1.266,z),Vector3(0.073,2.254,0.587))
+		slab("brass",Vector3(-15.637,1.187,z-0.198),Vector3(0.078,0.173,0.037))
 		for i in 5:
-			slab("dark",Vector3(0.739,1.955+i*0.056,z),Vector3(0.021,0.027,0.342))
-	# The kitchen block had a blank rear face from the old spawn.
+			slab("dark",Vector3(-15.661,1.955+i*0.056,z),Vector3(0.021,0.027,0.342))
+	# The communal stove backs onto the west riser.
 	for z in [2.26,3.15,4.04]:
-		slab("enamel",Vector3(2.925,1.263,z),Vector3(0.069,2.404,0.864))
-		slab("iron",Vector3(2.981,1.674,z),Vector3(0.047,0.652,0.568))
-		slab("dark",Vector3(3.018,1.674,z),Vector3(0.051,0.561,0.495))
-		slab("brass",Vector3(3.012,1.148,z-0.26),Vector3(0.13,0.214,0.038))
-	slab("iron",Vector3(1.98,3.57,3.06),Vector3(0.946,2.16,1.07))
+		slab("enamel",Vector3(-14.115,1.263,z),Vector3(0.069,2.404,0.864))
+		slab("iron",Vector3(-14.059,1.674,z),Vector3(0.047,0.652,0.568))
+		slab("dark",Vector3(-14.022,1.674,z),Vector3(0.051,0.561,0.495))
+		slab("brass",Vector3(-14.028,1.148,z-0.26),Vector3(0.13,0.214,0.038))
+	slab("iron",Vector3(-15.06,3.57,3.06),Vector3(0.946,2.16,1.07))
 	for y in [2.59,3.552,4.364]:
-		slab("dark",Vector3(1.98,y,3.06),Vector3(1.018,0.094,1.147))
+		slab("dark",Vector3(-15.06,y,3.06),Vector3(1.018,0.094,1.147))
 
 func _homes() -> void:
 	_at("Residential")

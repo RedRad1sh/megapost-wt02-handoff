@@ -1,8 +1,11 @@
 extends "res://world/prologue_v3/Fixtures.gd"
 ## Shared precast kit. All walking surfaces and parapets are local to the
 ## reserved quarter. Fine reveals, steps and glazing use room-local batches.
+var tenancy := 0
+
 func build(room: Node3D) -> void:
 	q = room
+	tenancy = int(q.rng.seed)
 	unit.size = Vector3.ONE
 	tube.top_radius = 1.0
 	tube.bottom_radius = 1.0
@@ -12,6 +15,9 @@ func build(room: Node3D) -> void:
 	q.section("TransferCourt")
 	_at("TransferCourt")
 	_transfer()
+	q.section("ResidentialCourt")
+	_at("ResidentialCourt")
+	_residential()
 	_flush()
 
 func _mass(at: Vector3,size: Vector3,role := "ashlar",id := "Pier") -> Node3D:
@@ -95,7 +101,7 @@ func _bays(start: Vector3,count: int,pitch: float,side: int) -> void:
 	# Side +1 faces increasing Z, side -1 decreasing Z.
 	for i in count:
 		var at := start+Vector3.RIGHT*i*pitch
-		var on: bool = (hash(Vector2i(i+roundi(at.y),roundi(at.x))) & 7)<2
+		var on: bool = (hash(Vector3i(i+roundi(at.y),roundi(at.x),tenancy)) & 7)<2
 		slab("reveal",at+Vector3(0,1.49,0),Vector3(pitch-0.035,2.98,0.15))
 		slab("ashlar",at+Vector3(-pitch*0.5+0.12,1.56,side*0.131),Vector3(0.24,3.12,0.42))
 		slab("wall",at+Vector3(0,2.934,side*0.188),Vector3(pitch-0.241,0.38,0.44))
@@ -129,7 +135,7 @@ func _transfer() -> void:
 	_flight(Vector3(-12.2,-36,70.2),Vector3(-12.2,-30.1,58.55),3.0)
 	_mass(Vector3(-12.2,-30.62,56.92),Vector3(3.42,1.04,3.26),"wall","Turn")
 	_walk(Vector3(-10.49,-30.1,56.92),Vector3(22,-30.1,56.92),3.26)
-	_mass(Vector3(-5.95,-39.52,71.12),Vector3(1.25,4.96,1.2),"wall","Knee")
+	_mass(Vector3(-7.48,-39.52,71.12),Vector3(0.82,4.96,1.2),"wall","Knee")
 	for x in [-15.91,-8.67]:
 		_span(Vector3(-14.86,-39,72.08),Vector3(x,-36.42,72.08),2.02,0.91)
 	_walk(Vector3(-17,-21.0,64.15),Vector3(22,-21.0,72.02),4.13,true,1.51)
@@ -153,7 +159,7 @@ func _transfer() -> void:
 		slab("reveal",Vector3(-15+i*4.28,-41.993,65.11),Vector3(0.024,0.01,11.92))
 	for z in [55.21,59.15,63.02,67.17,70.92]:
 		slab("reveal",Vector3(2.5,-41.992,z),Vector3(38.99,0.011,0.022))
-	for x in [-8.9,10.48]:
+	for x in [-14.04,10.48]:
 		_mass(Vector3(x,-33.5,55.77),Vector3(0.77,17,0.94),"wall","Foot")
 	for z in [66.34,70.29]:
 		slab("cold",Vector3(3.16,-40.65,z),Vector3(6,0.063,0.078))
@@ -167,3 +173,115 @@ func _transfer() -> void:
 	q.lamp(Vector3(6.6,-34.42,77.13),Color("dae9ea"),2.42,17.2)
 	q.lamp(Vector3(-3.76,-31,85),Color("b1ced9"),1.8,16.0)
 	q.lamp(Vector3(2.7,-34.42,62.01),Color("cbdee7"),1.61,12.36)
+
+func _residential() -> void:
+	_lantern(Vector3(0.76,23.65,6.62),Vector2(12.83,10.61),24)
+	_lantern(Vector3(-10.52,23.65,16.53),Vector2(7.83,10.28),24)
+	# Keep the working scale at the hatch. The structure continues above
+	# the stall, and the same parapet comes back on the opposite side.
+	for z in [1.32,10.48]:
+		_shaft(Vector3(7.97,0,z),4.65,0.88,0.94)
+		_span(Vector3(7.97,3.32,z),Vector3(9.52,4.64,z),0.67,0.63)
+	for x in [-12.87,1.56,9.37]:
+		_shaft(Vector3(x,0,16.97) if x<2.0 else Vector3(x,5.44,16.97),23.94,1.36,1.73)
+		for s in [-1,1]:
+			_span(Vector3(x,10.58,16.97),Vector3(x+s*2.08,12.55,16.97),1.27,0.61)
+	_shaft(Vector3(-13.83,0,11.69),23.94,1.82,1.56)
+	_shaft(Vector3(-3.31,0,0.64),23.94,1.36,1.27)
+	# A return flight across the front of the upper residences. The main
+	# route on the court floor never requires the player to climb these.
+	_flight(Vector3(-11.75,0,2.92),Vector3(-2.26,5.44,2.92),2.85)
+	_mass(Vector3(-0.74,5.03,2.92),Vector3(3.04,0.82,2.85),"wall","Turn")
+	_walk(Vector3(0.78,5.44,2.92),Vector3(7.38,5.44,2.92),2.85)
+	_span(Vector3(-0.92,5.94,1.592),Vector3(0.78,5.94,1.592),0.22,1,"ashlar","Guard")
+	_span(Vector3(-2.26,5.94,4.23),Vector3(0.78,5.94,4.23),0.23,1,"ashlar","Guard")
+	_flight(Vector3(8.99,5.43,4.32),Vector3(8.99,9.82,12.71),2.94)
+	_mass(Vector3(8.99,9.43,14.04),Vector3(3.16,0.78,2.66),"wall","Turn")
+	_walk(Vector3(7.41,9.82,14.04),Vector3(0.35,9.82,14.04),2.66)
+	_walk(Vector3(-2.25,9.82,14.04),Vector3(-16.4,9.82,14.04),2.66)
+	_mass(Vector3(-0.95,9.41,15.51),Vector3(2.6,0.82,5.6),"wall","Turn")
+	_mass(Vector3(-0.95,10.34,12.85),Vector3(2.6,1.04,0.28),"ashlar","Guard")
+	_mass(Vector3(-0.95,10.34,18.17),Vector3(2.6,1.04,0.28),"ashlar","Guard")
+	_mass(Vector3(0.21,10.34,16.79),Vector3(0.28,1.04,2.77),"ashlar","Guard")
+	_flight(Vector3(-10.18,5.44,16.84),Vector3(-2.25,9.82,16.84),2.94)
+	_flight(Vector3(0.18,0,20.37),Vector3(-10.18,5.44,20.37),3.12)
+	_mass(Vector3(-13.29,5.01,18.65),Vector3(6.22,0.86,6.56),"wall","Landing")
+	_walk(Vector3(-14.67,5.44,15.37),Vector3(-14.67,5.44,0),3.12)
+	# Staggered deep cantilevers, with different spans on the two walls.
+	_walk(Vector3(-16.4,14.17,8.42),Vector3(7.04,14.17,12.06),3.61,true,1.18)
+	_walk(Vector3(-1.6,18.89,0),Vector3(-1.6,18.89,23.62),3.91,true,1.24)
+	_walk(Vector3(-16.4,18.34,17.02),Vector3(2.6,18.34,17.02),2.88)
+	_walk(Vector3(-16.4,13.43,1.65),Vector3(11.46,13.43,1.65),3.3,false)
+	for y in [14.17,18.89]:
+		var edge: float = 7.04 if y==14.17 else 8.29
+		_mass(Vector3((11.46+edge)*0.5,y-0.42,6.31),Vector3(11.46-edge,0.84,12.62),"wall","Balcony")
+		_mass(Vector3(edge+0.136,y+0.556,6.31),Vector3(0.272,1.112,12.62),"ashlar","Balustrade")
+		_mass(Vector3(edge+0.125,y+1.153,6.31),Vector3(0.351,0.082,12.63),"paving","Cap")
+		_mass(Vector3(edge+0.092,y-0.17,6.31),Vector3(0.256,0.117,12.62),"reveal","Joint")
+		for i in 4:
+			var at := Vector3(11.34,y,1.67+i*3.13)
+			slab("reveal",at+Vector3(0,1.52,0),Vector3(0.25,3.04,3.09))
+			slab("ashlar",at+Vector3(-0.24,2.98,0),Vector3(0.68,0.42,3.11))
+			slab("ashlar",at+Vector3(-0.19,1.386,-1.43),Vector3(0.62,2.77,0.274))
+			slab("iron",at+Vector3(-0.152,1.069,-0.68),Vector3(0.085,2.138,0.953))
+			slab("lamp" if (int(y)+2*i)%7==1 else "dark",at+Vector3(-0.205,1.478,0.658),Vector3(0.12,1.36,1.327))
+			for j in 3:
+				slab("iron",at+Vector3(-0.295,1.478,j*0.52+0.124),Vector3(0.072,1.38,0.042))
+			slab("paving",at+Vector3(-0.21,0.759,0.67),Vector3(0.59,0.118,1.56))
+	# The stair to the second landing needs uninterrupted headroom.
+	# Its flat gable carries the block number and the first line of tenancies.
+	_bays(Vector3(-1.15,5.44,0.11),3,3.64,1)
+	_mass(Vector3(2.39,8.98,0.35),Vector3(10.91,0.48,0.7),"ashlar","Header")
+	_bays(Vector3(-13.96,9.58,0.11),6,3.91,1)
+	_walk(Vector3(-16.4,9.58,1.65),Vector3(11.46,9.58,1.65),3.3,false)
+	_mass(Vector3(11.22,10.05,6.59),Vector3(0.48,8.03,12.45),"paving","StairGable")
+	q.sign_at("12",Vector3(10.928,10.7,5.12),-PI/2,0.053).modulate = Color("495052")
+	_mass(Vector3(8.99,10.37,15.24),Vector3(3.16,1.1,0.26),"ashlar","Guard")
+	_mass(Vector3(10.44,10.37,13.95),Vector3(0.26,1.1,2.32),"ashlar","Guard")
+	for z in [1.32,10.48]:
+		_span(Vector3(8.1,2.95,z),Vector3(6.91,4.59,z),0.72,0.51)
+	_mass(Vector3(9.18,5.91,0.38),Vector3(3.32,0.96,0.48),"ashlar","Guard")
+	_mass(Vector3(7.55,5.91,0.98),Vector3(0.34,0.96,1.08),"ashlar","Guard")
+	# The west wall is a shared landing, not a row of freestanding props.
+	for i in 3:
+		var y := 4.86+4.12*i
+		_mass(Vector3(-16.24,y+1.68,6.04),Vector3(0.32,3.36,11.86),"reveal","Core")
+		for j in 3:
+			var z := 2.33+j*3.64
+			slab("dark",Vector3(-16.05,y+1.78,z),Vector3(0.11,2.45,3.09))
+			slab("lamp" if (j+i)%4==0 else "iron",Vector3(-15.97,y+1.94,z),Vector3(0.078,1.5,2.71))
+			for k in 5:
+				slab("reveal",Vector3(-15.9,y+1.92,z-1.304+0.65*k),Vector3(0.103,1.55,0.06))
+		if i>0:
+			_walk(Vector3(-14.24,y+0.38,0),Vector3(-14.24,y+0.38,11.86),2.51)
+	for i in 4:
+		var y := 5.44+i*4.44
+		if i>0:
+			_walk(Vector3(11.46,y,21.94),Vector3(-16.4,y,21.94),3.36,false)
+		_bays(Vector3(-14.38,y,23.53),7,3.87,-1)
+	_bays(Vector3(-14.32,0,23.47),4,3.84,-1)
+	_bays(Vector3(-13.94,13.43,0.09),6,3.93,1)
+	# The shared wash line belongs to two occupied units. No junk piles
+	# in the open space between them and the service window.
+	for x in [-12.82,-8.84,-4.88]:
+		bar("iron",Vector3(x,0,23.02),Vector3(x,23.85,23.02),0.116)
+	for at in [Vector3(-14,2.37,22.64),Vector3(2,7.77,22.68),Vector3(-6,15.87,0.89)]:
+		for i in 6:
+			var a: Vector3 = at+Vector3(i*0.68,-0.125*sin(i*PI/6),0)
+			var b: Vector3 = at+Vector3((i+1)*0.68,-0.125*sin((i+1)*PI/6),0)
+			bar("rubber",a,b,0.013)
+			if i==2 or i==4:
+				continue
+			var h := 0.49+0.098*(i%4)
+			slab("linen" if i%2 else "cloth",(a+b)*0.5-Vector3.UP*h*0.5,Vector3(0.57,h,0.039),Vector3(0,0.046*i,0))
+	# Walkway to the back street. One dispatch inscription at human height.
+	_mass(Vector3(5,3.758,11.641),Vector3(3.66,0.624,0.16),"reveal","Wayfinding")
+	q.sign_at("6-Б   ↑",Vector3(5,3.761,11.545),PI,0.0058)
+	for i in 7:
+		slab("reveal",Vector3(-15.24+i*4.165,0.008,5.94),Vector3(0.027,0.012,11.88))
+	for z in [2.28,5.69,9.61]:
+		slab("reveal",Vector3(-2.28,0.009,z),Vector3(28.06,0.012,0.029))
+	q.lamp(Vector3(2.37,7.04,4.96),Color("e9eef1"),1.86,11.5)
+	q.lamp(Vector3(-6,7,5.57),Color("dae9ec"),1.62,14)
+	q.lamp(Vector3(-8.1,4.41,17.66),Color("bacfdd"),1.34,12.48)
+	q.lamp(Vector3(6.26,10.69,9.7),Color("d6e0e6"),1.35,12.9)

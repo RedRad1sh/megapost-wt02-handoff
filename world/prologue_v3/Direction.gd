@@ -197,8 +197,8 @@ func _say(row: Array, take: String) -> void:
 	voice.bus = &"Voice"
 	if take in ["vitka","bench"]:
 		voice.volume_db = -5.0
-	voice.unit_size = 6.0
-	voice.max_distance = 21.0
+	voice.unit_size = 9.0 if take.begins_with("window") else 6.0
+	voice.max_distance = 29.0 if take.begins_with("window") else 21.0
 	voice.position = VENT if take.begins_with("end") else (Vector3(10.3,1,8.25) if row[1]=="Галя" else Vector3(11.65,1.5,5.15))
 	q.add_child(voice)
 	voice.finished.connect(voice.queue_free)
@@ -209,13 +209,13 @@ func _at_window(p: Vector3, old: float) -> void:
 	# Cue the repair at the wheel, not at the shared vent on the far wall.
 	var axle: Vector3 = q.wheel.position
 	if old==0 or (old<7.18 and clock>=7.18):
-		sound.play(q,axle,"key",-2)
+		sound.play(q,axle,"key",-2,22)
 	if old<8.25 and clock>=8.25:
-		sound.play(q,Vector3(11.45,1.2,4.62),"tape")
+		sound.play(q,Vector3(11.45,1.2,4.62),"tape",-6,23)
 	if next_window_line >= WINDOW.size() or clock < clear_at:
 		return
 	var line: Array = WINDOW[next_window_line]
-	if clock < line[0] or p.distance_to(VENT)>15:
+	if clock < line[0] or p.distance_to(VENT)>24.5:
 		return
 	# A long recorded take shifts the next cue. Never truncate a line or
 	# skip the address if the player takes the parcel during that delay.
@@ -228,7 +228,7 @@ func _departure(p: Vector3, dt: float) -> void:
 		linger = 0.0
 	# The actual threshold is at z=12. The cart and the outgoing side of
 	# the counter are inside the room, even at its southern edge.
-	if p.z>=12 and p.z<22 and p.y>-2 and p.x>3 and p.x<7 and not order.events.has("boots"):
+	if p.z>=12 and p.z<22 and p.y>-2 and p.y<3.31 and p.x>3 and p.x<7 and not order.events.has("boots"):
 		departure = true
 		short_line = false
 	elif p.z<12:
@@ -278,7 +278,7 @@ func advance(p: Vector3,dt: float) -> void:
 	var prompt: String = session.player.get_interaction_prompt()
 	if prompt.is_empty() and order.state=="ready" and not session.player._recovering:
 		prompt = _movement_hint(p)
-	if prompt.is_empty() and order.state=="counter" and p.z>10.7 and p.y>-2 and p.x>3 and p.x<7:
+	if prompt.is_empty() and order.state=="counter" and p.z>10.7 and p.y>-2 and p.y<3.31 and p.x>3 and p.x<7:
 		prompt = "Посылка осталась у окна 12-С"
 	hint.text = prompt
 	reticle.visible = not session.player._recovering

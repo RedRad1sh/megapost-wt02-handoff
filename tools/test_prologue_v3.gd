@@ -99,7 +99,10 @@ func run() -> void:
 	if check(scene.started and actor.is_on_floor(),"cold streamed start"):
 		if args.has("freeze_stream"):
 			streamer.set_process(false)
-		await route()
+		if args.has("galleries"):
+			await galleries()
+		else:
+			await route()
 	await stop()
 	print("V3 frames=",frames," states=",states," failures=",failures)
 	scene.queue_free()
@@ -107,6 +110,18 @@ func run() -> void:
 	await process_frame
 	DirAccess.remove_absolute(slot)
 	quit(1 if failures else 0)
+
+func galleries() -> void:
+	# Two flights up and two down. Do not skip corners or warp to a landing.
+	if not await path([Vector2(-13.0,6),Vector2(-13.0,2.92),Vector2(-12.1,2.92),Vector2(-1,2.92)]): return
+	if not check(absf(pos().y-5.44)<0.18,"first gallery"): return
+	if not await path([Vector2(8.99,2.92),Vector2(8.99,14.04)]): return
+	if not check(absf(pos().y-9.82)<0.18,"above service booth"): return
+	if not await path([Vector2(-1.0,14.04),Vector2(-1.0,16.84),Vector2(-11.46,16.84)]): return
+	if not check(absf(pos().y-5.44)<0.18,"west landing"): return
+	if not await path([Vector2(-11.46,20.37),Vector2(1.66,20.37),Vector2(1.66,18.36),Vector2(-0.4,18.36),Vector2(-0.4,6.1),Vector2(8.65,5)]): return
+	check(absf(pos().y)<0.16 and actor.is_on_floor(),"return to counter")
+	await interact(Vector3(10.7,1.2,5),"Взять")
 
 func route() -> void:
 	Input.action_press("grapple")

@@ -28,19 +28,30 @@ func _SharedWall() -> void:
 
 func _Window12C() -> void:
 	section("Window12C")
-	box("Slab", Vector3(6, -0.225, 6), Vector3(12, 0.45, 12), "floor")
-	box("Roof", Vector3(6, 4.875, 6), Vector3(12, 0.45, 12), "floor")
-	box("North", Vector3(6, 2.325, -0.2), Vector3(12, 4.65, 0.4), "wall")
-	box("West", Vector3(-0.2, 2.325, 6), Vector3(0.4, 4.65, 12), "wall")
-	box("SouthA", Vector3(1.5, 2.325, 12.175), Vector3(3, 4.65, 0.35), "wall")
-	box("SouthB", Vector3(9.5, 2.325, 12.175), Vector3(5, 4.65, 0.35), "wall")
-	box("Kitchen", Vector3(1.95, 1.25, 3.15), Vector3(1.9, 2.5, 2.7), "iron")
+	# 12-C occupies the pocket below the east gallery. The court wraps
+	# around the street without exposing the 6-B side of the shared wall.
+	box("Slab",Vector3(-2.2,-0.26,6),Vector3(28.4,0.52,12),"paving")
+	box("WestCourt",Vector3(-6.85,-0.26,17.81),Vector3(19.1,0.52,11.62),"paving")
+	box("Roof",Vector3(-2.2,24.37,11.8),Vector3(28.4,0.86,23.6),"wall")
+	box("North",Vector3(-2.2,11.97,-0.2),Vector3(28.4,23.94,0.4),"wall")
+	box("West",Vector3(-16.75,11.97,11.81),Vector3(0.7,23.94,23.62),"wall")
+	box("SouthA",Vector3(2.85,2.1,12.175),Vector3(0.3,4.2,0.35),"wall")
+	box("SouthB",Vector3(9.5,2.1,12.175),Vector3(5,4.2,0.35),"wall")
+	box("Rear",Vector3(-2.2,14.4,23.81),Vector3(28.4,19.08,0.38),"wall")
+	box("CourtEnd",Vector3(-6.85,2.43,23.82),Vector3(19.1,4.86,0.4),"reveal")
+	box("EastHigh",Vector3(11.73,14.97,6),Vector3(0.54,17.94,12),"wall")
+	box("EastRear",Vector3(11.73,14.27,17.81),Vector3(0.54,19.34,11.62),"wall")
+	box("Kitchen",Vector3(-15.27,1.25,3.15),Vector3(2.26,2.5,2.7),"iron")
+	box("Overhang",Vector3(9.69,5.04,5.99),Vector3(4.62,0.78,11.98),"wall")
+	box("Lintel",Vector3(5,4.76,12.17),Vector3(4,1.08,0.34),"ashlar")
+	box("ServiceRoof",Vector3(7.37,5.02,17.81),Vector3(9.26,0.84,11.62),"wall")
+	box("SideCore",Vector3(9.65,2.3,17.985),Vector3(4.7,4.6,11.27),"reveal")
 	sign_at("12-С", Vector3(10.85, 3.53, 5), -PI/2, 0.0056)
 	box("ServiceLightLens", Vector3(8.7, 3.86, 5), Vector3(0.17, 0.08, 1.36), "lamp", false)
 	box("Bench",Vector3(2.04,0.42,0.42),Vector3(2.89,0.1,0.55),"oak")
-	box("DoorBeam",Vector3(5,3.98,11.86),Vector3(4,1.34,0.28),"wall")
+	box("DoorBeam",Vector3(5,3.755,11.86),Vector3(4,0.89,0.28),"wall")
 	box("Files",Vector3(11.62,1.34,1.01),Vector3(0.76,2.68,1.98),"iron")
-	box("ReturnLocker",Vector3(0.34,1.22,8.52),Vector3(0.68,2.44,4.32),"dark")
+	box("ReturnLocker",Vector3(-16.06,1.22,8.52),Vector3(0.68,2.44,4.32),"dark")
 	lamp(Vector3(8.7, 3.61, 5), Color("ffdfb6"), 1.16, 10)
 
 func _BackStreet() -> void:
@@ -109,6 +120,7 @@ func _Sorting() -> void:
 	box("LowGuide",Vector3(3.05,-41,66.125),Vector3(6.5,2,0.25),"wall")
 	box("BeltBearing",Vector3(3.05,-41,70.525),Vector3(6.5,2,0.25),"wall")
 	box("Intake",Vector3(5.06,-40.95,62.1),Vector3(2.5,2.1,7.8),"iron")
+	box("InfeedUnderpass",Vector3(5.06,-40.04,54.62),Vector3(2.86,0.28,3.24),"iron")
 	box("Mouth",Vector3(5.06,-40.95,57.22),Vector3(3.12,2.1,1.96),"reveal")
 	box("Hood",Vector3(5.06,-37.41,57.22),Vector3(3.12,0.37,1.96),"wall")
 	for x in [3.64,6.48]:

@@ -8,7 +8,7 @@ const Recovery := preload("res://world/prologue_v3/recovery/PrologueRecovery.gd"
 const Counter := preload("res://world/prologue_v3/Counter.gd")
 const Direction := preload("res://world/prologue_v3/Direction.gd")
 const POINTS := {
-	"Start":[Plan.START,Vector3(1,0,-0.064)],
+	"Start":[Plan.START,Vector3(1,0,-0.438)],
 	"Landing":[Vector3(-10,-42,49),Vector3.BACK],
 	"BeforeCowl":[Vector3(25,-42,68.5),Vector3.RIGHT],
 	"BeforeSeam":[Vector3(53,-42,66.76),Vector3.RIGHT],
@@ -100,6 +100,8 @@ func _install_recovery() -> void:
 	site.spawn = recovery.recovery_target().origin
 	player.transform = recovery.recovery_target()
 	player.camera.rotation.x = -0.4 if order.checkpoint == &"Receiver" else -0.10
+	if order.checkpoint==&"Start":
+		player.camera.rotation.x = 0.42
 	recovery.checkpoint_reached.connect(func(id: StringName):
 		order.checkpoint = id
 		order.save())
