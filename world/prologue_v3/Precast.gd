@@ -84,3 +84,18 @@ func _lantern(at: Vector3,size: Vector2,depth: float) -> void:
 	wash.distance_fade_begin = depth+23.0
 	wash.distance_fade_length = 9.0
 	parent.add_child(wash)
+
+func _solid(id: String,x0: float,x1: float,y0: float,y1: float,z0: float,z1: float,role := "wall") -> void:
+	var a := Vector3(x0,y0,z0)
+	var b := Vector3(x1,y1,z1)
+	_mass((a+b)*0.5,b-a,role,id)
+
+# Thicken the sloped concrete under a traction surface, with recessed edges.
+# Set back from its ends so the angled end caps cannot catch the capsule.
+func _soffit(a: Vector3,b: Vector3,w: float,depth := 1.18) -> void:
+	var dir := a.direction_to(b)
+	var up := dir.cross(Vector3.UP).cross(dir).normalized()
+	var inset := dir*0.14
+	var offset := up*(0.30+depth*0.5)
+	_span(a+inset-offset,b-inset-offset,w-0.18,depth,"wall","Haunch")
+	_span(a+inset-up*0.38,b-inset-up*0.38,w+0.06,0.12,"reveal","Joint")

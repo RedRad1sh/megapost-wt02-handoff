@@ -13,25 +13,12 @@ func build(room: Node3D) -> void:
 	_intake()
 	_flush()
 
-func _solid(id: String,x0: float,x1: float,y0: float,y1: float,z0: float,z1: float,role := "wall") -> void:
-	var a := Vector3(x0,y0,z0)
-	var b := Vector3(x1,y1,z1)
-	_mass((a+b)*0.5,b-a,role,id)
-
-# Thicken the sloped concrete under a traction surface, with recessed edges.
-# Set back from its ends so the angled end caps cannot catch the capsule.
-func _soffit(a: Vector3,b: Vector3,w: float,depth := 1.18) -> void:
-	var dir := a.direction_to(b)
-	var up := dir.cross(Vector3.UP).cross(dir).normalized()
-	var inset := dir*0.14
-	var offset := up*(0.30+depth*0.5)
-	_span(a+inset-offset,b-inset-offset,w-0.18,depth,"wall","Haunch")
-	_span(a+inset-up*0.38,b-inset-up*0.38,w+0.06,0.12,"reveal","Joint")
-
 func _basin() -> void:
 	q.section("Spillway")
 	_at("Spillway")
-	_solid("UpperSlab",-18,116,16.5,21.5,44,130)
+	# Only the sorting and turbine buildings have a roof here.
+	_solid("SortingRoof",-17.84,42.33,16.5,21.5,44,94.5)
+	_solid("MachineRoof",87.56,117.86,16.5,20.62,44.1,76.5)
 	# The walk with the narrow view of the bridge is inside the dam.
 	_solid("Abutment",22,59.98,-95,-44.19,57.4,70.96)
 	_solid("Threshold",22.02,27.98,-44.21,-42.45,65.94,70.97,"reveal")
@@ -85,7 +72,6 @@ func _basin() -> void:
 			slab("iron",p+Vector3(0.21,0,0.43),Vector3(0.32,6.46,0.58))
 			if i==j:
 				slab("cold",p+Vector3(0.27,-0.5,-0.47),Vector3(0.39,0.12,1.09))
-	_lantern(Vector3(63.9,16.45,76.8),Vector2(7.7,15),63.0)
 	q.lamp(Vector3(63,-36.9,70.2),Color("c9e2f5"),1.58,13)
 
 func _drum() -> void:
@@ -93,14 +79,14 @@ func _drum() -> void:
 	_at("PressureShaft")
 	_solid("Core",76.24,81.79,-95,16.53,72.75,81.88,"reveal")
 	# Service elbows are carved out of the three piers of the shaft.
-	_solid("SouthToe",82.16,85.44,-93,-39.35,68.84,72.78)
-	_solid("NorthToe",81.61,85.43,-93,-35.35,82.03,85.46)
-	_solid("Crosswall",72.56,82.34,-94,-35.34,81.96,85.42)
+	_solid("SouthToe",82.16,87.34,-93,-39.35,68.84,72.78)
+	_solid("NorthToe",81.61,87.51,-93,-35.35,82.03,87.61)
+	_solid("Crosswall",72.56,82.34,-94,-35.34,81.96,87.62)
 	_solid("GripRoot",72.62,75.41,-35.4,-35.24,82.62,85.43,"reveal")
 	_solid("Fin",75.52,76.42,-92,16.54,72.44,82.39,"ashlar")
 	_solid("Fin",81.64,82.48,-92,16.54,72.49,82.38,"ashlar")
-	_soffit(Vector3(84,-39,72.4),Vector3(84,-35,82.5),3)
-	_soffit(Vector3(74,-31.75,82.5),Vector3(74,-30,70),3)
+	_soffit(Vector3(85.16,-39,72.4),Vector3(85.16,-35,82.5),5.32)
+	_soffit(Vector3(73,-31.75,82.5),Vector3(73,-30,70),5)
 	for i in 4:
 		var z := 73.37+i*2.74
 		for side in [-1,1]:
@@ -128,7 +114,6 @@ func _drum() -> void:
 	_solid("Portal",88.02,88.97,-26.86,-20,66.42,70.77,"reveal")
 	_solid("Jamb",88.02,88.97,-93,-26.8,69.84,72.67)
 	q.sign_at("04   /   НАСОСНАЯ",Vector3(87.98,-25.88,68.26),-PI/2,0.0065)
-	_lantern(Vector3(89.4,16.45,80.45),Vector2(7.4,16),55)
 	q.lamp(Vector3(86.21,-34.38,75.42),Color("c8ddeb"),1.63,11.0)
 
 func _relief() -> void:
@@ -227,11 +212,12 @@ const JOIN := Vector3(48.5,-10.4*17/28.5,65.21)
 func _trunk() -> void:
 	q.section("Aqueduct")
 	_at("Aqueduct")
-	_solid("Bulkhead",64.04,87.59,-21.55,16.56,45.1,58.74)
+	_solid("Bulkhead",64,87.59,-21.55,-10.4,45.1,59)
+	_solid("Transformer",74.48,87.57,-10.4,16.56,45.18,58.75)
 	_solid("Shoulder",64.03,68.97,-21.53,-10.84,58.68,63.95,"reveal")
 	_solid("Cantilever",69,87.55,-21.54,-16.71,58.69,63.7)
 	_soffit(Vector3(103,-19.85,61.5),Vector3(69,-10.4,61.5),5,1.39)
-	for i in 4:
+	for i in range(1,4):
 		var x := 70.52+i*5.15
 		var y := -10.4-(x-69)*9.45/34
 		_solid("Rib",x-0.7,x+0.7,-20.3,16.53,58.71,59.29,"ashlar")
@@ -246,14 +232,14 @@ func _trunk() -> void:
 		for i in 4:
 			var a := Vector3(88.43+i*3.77,-17.38-i*1.05,z)
 			_span(a,a+Vector3(2.84,0.67,0),0.53,0.31,"reveal","Strut")
-	_solid("Gantry",64.19,86.93,-5.64,-3.95,58.67,66.83,"ashlar")
-	for x in [65.14,73.43,81.72]:
+	_solid("Gantry",74.22,86.93,-5.64,-3.95,58.67,66.83,"ashlar")
+	for x in [75.71,81.72]:
 		_span(Vector3(x,-7.64,58.36),Vector3(x,-5.89,65.75),0.91,1.1)
 		slab("cold",Vector3(x,-6.58,64.99),Vector3(0.54,0.16,1.36),Vector3(0.23,0,0))
 	for j in 3:
 		var y := -7.46+j*0.42
-		bar("iron",Vector3(64.28,y,59.58),Vector3(87.49,y,59.58),0.17)
-		bar("dark",Vector3(64.28,y,59.58),Vector3(64.62,y,59.58),0.22)
+		bar("iron",Vector3(74.66,y,59.58),Vector3(87.49,y,59.58),0.17)
+		bar("dark",Vector3(74.66,y,59.58),Vector3(75.04,y,59.58),0.22)
 	# End wall and marker lights of the expansion joint.
 	q.ramp("UpperIncline",START,END,5,"paving")
 	_soffit(START,END,5,1.98)
@@ -297,7 +283,6 @@ func _trunk() -> void:
 	q.lamp(Vector3(39.58,-0.75,64.84),Color("eff4fc"),1.13,8)
 	_trim_roofs()
 	q.lamp(Vector3(73,-8.12,61.93),Color("dce8f3"),1.01,8.2)
-	_lantern(Vector3(60.65,16.45,62.33),Vector2(5.16,5.13),29)
 
 func _riser() -> void:
 	q.section("MailShaft")
@@ -346,14 +331,21 @@ func _riser() -> void:
 	q.lamp(Vector3(29.26,3.04,40.86),Color("cbe4f3"),1.33,9.3)
 	q.lamp(Vector3(29.07,2.35,25.9),Color("e7ebea"),1.17,8.4)
 	# Daylit inner court with landings going around the opposite core.
-	_solid("East",46.35,52.43,-95,20.23,9.28,45.56)
-	_solid("North",29.26,46.48,-96,20.27,12.06,15.68)
+	# The two cut-throughs open on the same -5.33 m gallery. No
+	# duplicate invisible walls in the two window bays.
+	_solid("East",46.35,52.43,-95,-5.33,12.06,45.56)
+	_solid("EastHead",46.35,52.43,2.4,20.23,12.06,45.56)
+	_solid("EastPier",46.35,52.43,-5.33,2.4,12.06,20.1)
+	_solid("EastPier",46.35,52.43,-5.33,2.4,30.23,45.56)
+	_solid("North",29.26,36.57,-96,20.27,12.06,15.68)
+	_solid("NorthLintel",36.57,46.35,1.56,20.27,12.06,15.68)
+	_solid("Cheek",44.83,46.35,-93,1.56,12.06,15.68)
 	_solid("South",32.5,46.49,-93,19.63,43.04,45.35)
 	_solid("Skylight",23.14,46.45,19.51,20.15,15.54,44.88)
 	_solid("Lintel",23.19,29.41,16.5,19.54,13.16,30.08)
 	_solid("Lintel",23.19,29.41,16.48,19.54,38.39,44.0)
 	_lantern(Vector3(37.39,19.46,29.47),Vector2(9.49,15.16),34)
-	_shaft(Vector3(34.83,-93,37.68),19.6,3.12,3.54)
+	_shaft(Vector3(34.83,-93,41.41),19.6,3.12,3.54)
 	_shaft(Vector3(34.86,-93,19.61),19.6,2.68,3.38)
 	for i in 5:
 		var y := 10.97-i*8.15
@@ -362,8 +354,9 @@ func _riser() -> void:
 		var z := 18.37 if i%2==0 else 38.32
 		var outside := z+(-1.39 if i%2==0 else 1.39)
 		_solid("HalfLanding",35.85,42.86,y-1.35,y,z-1.53,z+1.53)
-		_solid("StairWall",35.88,42.85,y,y+1.02,outside-0.14,outside+0.14,"ashlar")
+		if i!=2: _solid("StairWall",35.88,42.85,y,y+1.02,outside-0.14,outside+0.14,"ashlar")
 		for k in 6:
+			if i==2 and k in [1,2,3]: continue
 			var p := Vector3(46.28,y+2.96,18.16+k*4.38)
 			slab("reveal",p,Vector3(0.16,4.76,3.72))
 			slab("dark",p+Vector3(-0.15,-0.67,0.49),Vector3(0.16,3.4,1.67))

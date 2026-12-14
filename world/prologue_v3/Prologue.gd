@@ -16,6 +16,9 @@ const POINTS := {
 	"Pump":[Vector3(87,-30,68.25),Vector3.RIGHT],
 	"BeforeWall":[Vector3(110.4,-24,61.5),Vector3.RIGHT],
 	"BeforeUpperGap":[Vector3(67.8,-10.4,61.5),Vector3.LEFT],
+	"Yard":[Vector3(72,-10.4,32),Vector3.LEFT],
+	"Exchange":[Vector3(56.5,-5.33,9.37),Vector3.LEFT],
+	"Gallery":[Vector3(40.5,-5.33,18.38),Vector3.LEFT],
 	"Overlook":[Vector3(27,0,62),Vector3.FORWARD],
 	"Receiver":[Vector3(16.5,0,5),Vector3.LEFT]
 }
@@ -187,6 +190,10 @@ func _physics_process(dt: float) -> void:
 			var nearby := Vector2(offset.x,offset.z).length()<2.85
 			if key=="BeforeWall":
 				nearby = p.x>=109 and p.x<=115 and p.z>=55 and p.z<=65
+			elif key=="Yard":
+				nearby = p.x>=64 and p.x<87 and p.z>=15 and p.z<=41
+			elif key=="Gallery":
+				nearby = p.x>=37 and p.x<46 and p.z>=16.84 and p.z<=19.88
 			if absf(offset.y)<0.34 and nearby:
 				recovery.confirm_support(key)
 	var current := recovery.current_checkpoint_id()
@@ -197,7 +204,7 @@ func _physics_process(dt: float) -> void:
 		&"BeforeGrip": floor_limit = -40.0
 		&"Pump": floor_limit = -35.0
 		&"BeforeWall": floor_limit = -28.0
-		&"BeforeUpperGap": floor_limit = -15.0
+		&"BeforeUpperGap", &"Yard", &"Exchange", &"Gallery": floor_limit = -15.0
 		&"Overlook", &"Receiver": floor_limit = -4.5
 	if p.y < floor_limit:
 		player.recover_from_fall()

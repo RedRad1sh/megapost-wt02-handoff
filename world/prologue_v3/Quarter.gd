@@ -24,6 +24,7 @@ func build(site: Dictionary) -> void:
 	_truss()
 	_dock()
 	preload("res://world/prologue_v3/Works.gd").new().build(self)
+	preload("res://world/prologue_v3/RoofQuarter.gd").new().build(self,site)
 
 func _sorting() -> void:
 	section("ServiceLine")
@@ -56,15 +57,15 @@ func _seam() -> void:
 	box("BalconyLamp",Vector3(72.75,-42.28,67.84),Vector3(1.6,0.12,0.22),"lamp",false)
 	lamp(Vector3(72.75,-42.43,68.18),Color("ffe7c5"),0.94,5)
 	ramp("Riser",Vector3(78,-42,70.7),Vector3(82.5,-39,70.7),3.4)
-	box("ElbowA",Vector3(84,-39.18,70.7),Vector3(3,0.36,3.4),"floor")
-	ramp("RiserB",Vector3(84,-39,72.4),Vector3(84,-35,82.5),3)
-	box("ElbowB",Vector3(84,-35.18,84),Vector3(3,0.36,3),"floor")
-	box("RiserC",Vector3(79,-35.18,84),Vector3(7,0.36,3),"floor")
+	box("ElbowA",Vector3(85.16,-39.18,70.7),Vector3(5.32,0.36,3.4),"floor")
+	ramp("RiserB",Vector3(85.16,-39,72.4),Vector3(85.16,-35,82.5),5.32)
+	box("ElbowB",Vector3(85.16,-35.18,85.26),Vector3(5.32,0.36,5.52),"floor")
+	box("RiserC",Vector3(79,-35.18,85.26),Vector3(7,0.36,5.52),"floor")
 	# Same climbable crown as the final grip on city facades. The lip has
 	# standing room beyond it and cannot turn into an automatic low vault.
-	var crown := box("ElbowC",Vector3(74,-33.5,84),Vector3(3,3.5,3),"floor")
+	var crown := box("ElbowC",Vector3(73,-33.5,85.26),Vector3(5,3.5,5.52),"floor")
 	crown.get_child(0).set_meta(&"facade_grip",2)
-	ramp("RiserD",Vector3(74,-31.75,82.5),Vector3(74,-30,70),3)
+	ramp("RiserD",Vector3(73,-31.75,82.5),Vector3(73,-30,70),5)
 	box("ExitApron",Vector3(76.5,-30.225,68.25),Vector3(15,0.45,3.5),"floor")
 	for p in [Vector3(59,-42.7,80),Vector3(70,-39,72.9),Vector3(83,-32.5,84),Vector3(74,-28.5,69)]:
 		lamp(p,Color("c2dbe0"),1.05,9)

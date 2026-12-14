@@ -171,6 +171,22 @@ func route() -> void:
 	check(absf(pos().y + 24) < 0.1,"pump +6 m")
 	if not await kick_turn():return
 	if not await path([Vector2(103,61.5),Vector2(74,61.5)]):return
+	if OS.get_cmdline_user_args().has("roof"):
+		await roofs(OS.get_cmdline_user_args().has("sill"))
+	else:
+		await cornice()
+	if failures>0:return
+	if not await path([Vector2(26.5,26.61),Vector2(26.5,6),Vector2(16.7,5)]):return
+	if not await interact(Vector3(14.8,0.95,5),"Поставить"):return
+	check(not actor.is_holding_something and scene.order.state == "intake","single transfer")
+	if not await path([Vector2(40,5),Vector2(40,-7)]):return
+	check(actor.is_on_floor() and absf(pos().y)<0.1,"walk through to live bridge")
+	await wait_ticks(500)
+	check(scene.order.state == "done","intake completed off camera")
+	check(scene.order.events.has("exit"),"side exit triggered")
+	check(scene.order.events.has("runner") and scene.order.events.has("watch"),"courier and pump encounters")
+
+func cornice() -> void:
 	if retry:
 		# Deliberately leave at walking speed, diagonally to the lower sill.
 		if not await path([Vector2(73.5,63.31)]):return
@@ -200,15 +216,54 @@ func route() -> void:
 	check(absf(pos().y) < 0.1,"truss +24 m")
 	if not await path([Vector2(26.5,55),Vector2(26.5,42.84),Vector2(31.21,42.84),Vector2(31.21,34.81)]):return
 	check(pos().y>1.45 and actor.is_on_floor(),"pneumatic trunk crown")
-	if not await path([Vector2(31.21,26.61),Vector2(26.5,26.61),Vector2(26.5,6),Vector2(16.7,5)]):return
-	if not await interact(Vector3(14.8,0.95,5),"Поставить"):return
-	check(not actor.is_holding_something and scene.order.state == "intake","single transfer")
-	if not await path([Vector2(40,5),Vector2(40,-7)]):return
-	check(actor.is_on_floor() and absf(pos().y)<0.1,"walk through to live bridge")
-	await wait_ticks(500)
-	check(scene.order.state == "done","intake completed off camera")
-	check(scene.order.events.has("exit"),"side exit triggered")
-	check(scene.order.events.has("runner") and scene.order.events.has("watch"),"courier and pump encounters")
+	if not await path([Vector2(31.21,26.61)]):return
+
+func roofs(sill: bool) -> void:
+	if not await path([Vector2(67.92,61.5),Vector2(67.92,43.21)]):return
+	if sill:
+		if not await path([Vector2(83.97,43.21),Vector2(83.97,25.88)]):return
+	else:
+		if not await path([Vector2(72.14,31.85)]):return
+	face(Vector3.LEFT)
+	Input.action_press("sprint")
+	Input.action_press("move_forward")
+	if not await cross_x(64.55,true):return
+	await jump()
+	if not await cross_x(56.82,true):return
+	await stop()
+	if not check(actor.is_on_floor() and pos().x<59.8,"courier crosses roof canyon"):return
+	if sill:
+		if not await path([Vector2(57.16,22.94)]):return
+		face(Vector3.LEFT)
+		Input.action_press("move_forward")
+		Input.action_press("sprint")
+		if not await cross_x(54.32,true):return
+		await jump()
+		await wait_ticks(10)
+		await stop()
+		if not check(actor.parkour.state==ParkourMotor.S.LEDGE_HANG,"grip on loading window"):return
+		await jump()
+		await wait_ticks(85)
+		if not check(actor.is_on_floor() and absf(pos().y+5.33)<0.1,"sill to lower gallery"):return
+		if not await path([Vector2(44.87,22.94),Vector2(44.87,18.42)]):return
+	else:
+		if not await path([Vector2(56.5,9.37),Vector2(41.45,9.37)]):return
+		face(Vector3.BACK)
+		Input.action_press("sprint")
+		Input.action_press("move_forward")
+		for i in 100:
+			if pos().z>12.11:break
+			await wait_ticks(1)
+		await jump()
+		for i in 140:
+			if pos().z>18.11:break
+			await wait_ticks(1)
+		await stop()
+		if not check(actor.is_on_floor() and absf(pos().y+5.33)<0.1,"jump through north window"):return
+	if not await path([Vector2(38.1,18.42),Vector2(38.1,38.09)]):return
+	if not check(absf(pos().y-2.82)<0.18,"cross atrium on existing stair flight"):return
+	if not await path([Vector2(34.15,38.09),Vector2(34.15,26.61)]):return
+	check(actor.is_on_floor() and actor.is_holding_something and absf(pos().y)<0.1,"roof to mail trunk")
 
 func cross_x(x: float, left := false) -> bool:
 	for i in 360:
