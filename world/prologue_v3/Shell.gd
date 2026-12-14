@@ -47,8 +47,9 @@ func _BackStreet() -> void:
 	section("BackStreet")
 	box("ServiceWalk", Vector3(5, -0.225, 18), Vector3(4, 0.45, 12), "floor")
 	box("ServiceLid", Vector3(5, 4.4, 18), Vector3(4, 0.4, 12), "wall")
-	box("ServiceW", Vector3(2.85, 2.1, 18), Vector3(0.3, 4.2, 12), "wall")
-	box("ServiceE", Vector3(7.15, 2.1, 18), Vector3(0.3, 4.2, 12), "wall")
+	# The two jamb walls already span z=12.0..12.35. Butt the hall against them.
+	box("ServiceW", Vector3(2.85, 2.1, 18.175), Vector3(0.3, 4.2, 11.65), "wall")
+	box("ServiceE", Vector3(7.15, 2.1, 18.175), Vector3(0.3, 4.2, 11.65), "wall")
 	box("Bend", Vector3(-2.5, -0.225, 26), Vector3(19, 0.45, 4), "floor")
 	box("Soffit", Vector3(-2.5, 4.375, 26), Vector3(19, 0.45, 4), "floor")
 	box("BlankFront", Vector3(-4.5, 2.125, 23.825), Vector3(15, 4.25, 0.35), "wall")

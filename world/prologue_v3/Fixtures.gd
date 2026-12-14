@@ -71,9 +71,9 @@ func _counter() -> void:
 	for s in [-1,1]:
 		var x: float = 13+s*1.175
 		for z in [4.29,5.71]:
-			slab("iron", Vector3(x,2.02,z),Vector3(0.12,0.87,0.088))
+			slab("iron", Vector3(x,2.02,z),Vector3(0.12,0.74,0.088))
 		for y in [1.61,2.43]:
-			slab("iron",Vector3(x,y,5),Vector3(0.12,0.08,1.41))
+			slab("iron",Vector3(x,y,5),Vector3(0.12,0.08,1.508))
 		for z in [4.29,5.71]:
 			for y in [1.61,2.43]:
 				bar("dark",Vector3(x,y,z),Vector3(x+s*0.077,y,z),0.022)
@@ -173,7 +173,7 @@ func _desk() -> void:
 	soft("oak",Vector3(10.81,1.173,4.655),Vector3(0.078,0.047,0.078))
 	for i in 3:
 		slab("felt",Vector3(10.68,1.083+i*0.064,6.69),Vector3(0.458,0.062,0.39),Vector3(0,0.05*i,0))
-		slab("linen",Vector3(10.665,1.083+i*0.064,6.69),Vector3(0.44,0.041,0.393),Vector3(0,0.05*i,0))
+		slab("linen",Vector3(10.665,1.083+i*0.064,6.69),Vector3(0.44,0.041,0.4),Vector3(0,0.05*i,0))
 
 func _heater() -> void:
 	for y in [0.16,0.77]:
@@ -235,7 +235,7 @@ func _repairs() -> void:
 	slab("iron",Vector3(11.862,2.91,8.26),Vector3(0.306,0.812,0.93))
 	slab("dark",Vector3(11.684,2.91,8.26),Vector3(0.07,0.713,0.81))
 	for i in 8:
-		slab("pale",Vector3(11.64,2.62+0.083*i,8.26),Vector3(0.08,0.039,0.75),Vector3(0.11 if i==3 else 0,0,0.29))
+		slab("pale",Vector3(11.64,2.62+0.083*i,8.26),Vector3(0.08,0.039,0.75),Vector3(0.069 if i==3 else 0,0,0.29))
 
 func _waiting_room() -> void:
 	# Lamps, suspension and power feeds.
