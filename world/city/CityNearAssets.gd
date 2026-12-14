@@ -42,12 +42,28 @@ func step(delta: float, focus: Vector3, chunks: Dictionary) -> void:
 		if _assets.has(entry.path):
 			_install(entry)
 		else:
+			if not _available(entry.path):
+				_fail(entry.path)
+				return
 			_request = entry.path
 			var error := ResourceLoader.load_threaded_request(_request, "PackedScene", false)
 			if error != OK:
 				_fail(_request)
 				_request = ""
 		return
+
+
+# При неполной установке сам файл комнаты может существовать без модели.
+# Проверяем только до первого запроса. Для импортированных GLB учитываем remap.
+static func _available(path: String) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	if path.begins_with("res://world/postal_interiors/") and path.ends_with(".tscn"):
+		for dependency in ResourceLoader.get_dependencies(path):
+			var file := dependency.split("::")[-1]
+			if file.ends_with(".glb") and not ResourceLoader.exists(file):
+				return false
+	return true
 
 
 func _refresh(focus: Vector3, chunks: Dictionary) -> void:
@@ -177,6 +193,13 @@ func _install(entry: Dictionary) -> void:
 		var scene: PackedScene = _assets[entry.path]
 		instance = scene.instantiate() as Node3D
 		if instance == null:
+			_fail(entry.path)
+			return
+		# Упакованная сцена иногда загружается с пустым полем geometry.
+		# Тогда _ready не создаст пол и нельзя убирать StreamingBulkhead.
+		if parent.has_meta("city_postal") and instance.get("geometry") == null:
+			instance.free()
+			_assets.erase(entry.path)
 			_fail(entry.path)
 			return
 		instance.name = "Room"
