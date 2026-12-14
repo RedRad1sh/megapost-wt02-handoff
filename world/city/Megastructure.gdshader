@@ -32,6 +32,10 @@ uniform bool coated_v6 = false;
 uniform float logistics_speed : hint_range(0.0, 3.0) = 1.0;
 uniform float facade_contrast : hint_range(0.0, 1.0) = 0.51;
 uniform float ambient_return : hint_range(0.0, 1.0) = 0.70;
+// Clock in seconds, sector pitch, period and initial delay. Negative outside gameplay.
+uniform vec4 district_clock = vec4(-1.0,780.0,180.0,18.0);
+uniform vec3 wake_tower = vec3(0.0);
+varying flat vec2 service;
 varying vec3 box_coord;
 varying vec3 wp;
 varying vec3 wn;
@@ -44,13 +48,44 @@ vec3 rotor(vec3 v, bool across_x, float sn, float cs) {
 	return across_x ? vec3(v.x,q.y,q.x) : vec3(q,v.z);
 }
 
+float district_phase(vec2 at) {
+	vec2 cell = floor(at/district_clock.y+0.5);
+	return mod(district_clock.x-district_clock.w+dot(cell,vec2(37.0,71.0)),district_clock.z);
+}
+
+// Integral of a linear speed ramp. Each 180 s cycle advances exactly
+// two turns: load, coast to zero, hold for 12 seconds, then restart.
+float ramp_distance(float t, float a, float b) {
+	float x = clamp(t-a,0.0,b-a);
+	return 0.5*x*x/(b-a)+max(t-b,0.0);
+}
+
+float shaft_angle(vec2 centre) {
+	if (district_clock.x<0.0) return TIME*0.034906585;
+	float t = district_phase(centre);
+	float brake = ramp_distance(t,36.0,48.0);
+	float travel = t+(202.0/38.0)*(ramp_distance(t,0.0,8.0)-brake)-brake+ramp_distance(t,60.0,68.0);
+	return travel*0.034906585;
+}
+
 void vertex() {
 	box_coord = VERTEX;
 	info = INSTANCE_CUSTOM;
+	service = vec2(0.0);
+	vec3 centre = MODEL_MATRIX[3].xyz;
+	if (district_clock.x>=0.0 && (info.r==5.0 || info.g>0.0)) {
+		// Select one time per instance so no boundary cuts across a face.
+		float t = district_phase(centre.xz);
+		float delay = 8.0*fract(centre.x/district_clock.y+0.5)+3.0*fract(centre.z/district_clock.y+0.5);
+		service.x = smoothstep(delay,delay+1.5,t)*(1.0-smoothstep(42.0+delay,48.0+delay,t));
+		if (wake_tower.z>0.0 && length(centre.xz-wake_tower.xy)<119.0) {
+			service.y = smoothstep(0.0,2.0,wake_tower.z)*(1.0-smoothstep(15.0,17.0,wake_tower.z));
+		}
+	}
 	if (info.r > 9.5 && info.r < 11.5) {
 		bool x_axis = info.r < 10.5;
 		vec3 pivot = x_axis ? vec3(0.0,info.b,info.g) : vec3(info.g,info.b,0.0);
-		float angle = (TIME * logistics_speed) * 0.034906585 * info.a;
+		float angle = shaft_angle(centre.xz+pivot.xz)*logistics_speed*info.a;
 		float sn = sin(angle), cs = cos(angle);
 		mat3 basis_world = mat3(MODEL_MATRIX);
 		mat3 inv_world = inverse(basis_world);
@@ -172,25 +207,26 @@ void fragment() {
 		// Технические пояса вместо «жилых секций»: редкие горизонтальные полосы, в них —
 		// узкие тёмные щели. Нет сетки ленточных окон; горящих единицы, холодные/угольные.
 		float band_sel = texture(aggregate, vec2(uv.x * 0.004, uv.y * 0.02) + info.a * 3.1).b;
-		float belt = smoothstep(0.735, 0.825, band_sel);
+		float belt = mix(smoothstep(0.735, 0.825, band_sel),1.0,service.y);
 		if (belt > 0.001) {
 			float pitch_x = 3.0;
 			vec2 cv = vec2(uv.x / pitch_x, uv.y / floor_pitch);
 			vec2 cell = floor(cv);
 			vec2 f = fract(cv);
 			// Щель есть не в каждой ячейке — доля задаётся info.g; узкая вертикальная прорезь.
-			float present = step(1.0 - clamp(info.g, 0.0, 0.6), hash2(cell + info.a * 5.0));
+			float present = step(1.0 - mix(clamp(info.g, 0.0, 0.6),0.87,service.y), hash2(cell + info.a * 5.0));
 			vec2 aa = clamp(vec2(pixel_m) / vec2(pitch_x, floor_pitch) * 0.60,vec2(0.001),vec2(0.23));
 			vec2 aperture = vec2(1.0)-smoothstep(vec2(0.07,0.29)-aa,vec2(0.07,0.29)+aa,abs(f-vec2(0.49,0.51)));
 			float slit = aperture.x*aperture.y*present;
 			// Горящих единицы: малая доля щелей, холодный или угольный свет (не тёплая лампа).
 			float h17 = hash2(cell + 17.0);
-			float lit = slit * step(1.0 - clamp(info.b, 0.0, 0.22), h17);
+			float lit = slit * step(1.0 - clamp(info.b+0.16*service.x+service.y,0.0,1.0), h17);
 			// Вдали щель меньше пикселя — не мерцает: усредняется в слабое затемнение пояса.
 			float far_w = smoothstep(0.17, 0.70, pixel_m);
 			tone -= mix(slit, 0.08*info.g, far_w) * 0.55 * belt;
 			vec3 cold = mix(vec3(0.32, 0.39, 0.47), vec3(0.22, 0.15, 0.11), step(0.6, hash2(cell + 3.0)));
-			EMISSION += cold * mix(lit, 0.0, far_w) * 0.9 * belt;
+			float wake_mean = 0.87*0.14*0.58*service.y;
+			EMISSION += mix(cold,vec3(0.72,0.85,0.89),service.y)*mix(lit,wake_mean,far_w)*(0.9+service.y*1.6)*belt;
 		}
 	}
 	if (set == 2) {
@@ -260,7 +296,7 @@ void fragment() {
 		ALBEDO = col * 0.12;
 	} else if (k == 5) {
 		ALBEDO = col * 0.15;
-		EMISSION = col * 2.6;
+		EMISSION = col*2.6+vec3(0.35,0.73,0.83)*service.x*2.1+vec3(1.0,1.15,1.2)*service.y;
 	} else if (k == 6) {
 		// Матовая эмаль. Читается в тени, но не светится белым, как лампа.
 		vec3 enamel = pow(max(col, vec3(0.0)), vec3(2.0));

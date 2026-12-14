@@ -16,6 +16,7 @@ const Doors := preload("res://world/city/DoorField.gd")
 const NearAssets := preload("res://world/city/CityNearAssets.gd")
 const Giga := preload("res://world/city/CityGiga.gd")
 const CityLook := preload("res://core/CityLook.gd")
+const Cycle := preload("res://world/events/DistrictCycle.gd")
 const _ReceivingScene := preload("res://world/interactables/ReceivingCell.tscn")
 
 const FAR := 0
@@ -29,6 +30,7 @@ const SAFE_LIFT := 1.2
 
 ## Optional scenario dock. Owned by this streamer only, set before _ready.
 var scenario_dock: Dictionary = {}
+var district := Cycle.new()
 var stream_ready := false
 var high_gpu_mode := false
 var low_graphics := true
@@ -95,6 +97,11 @@ func spawn_point() -> Vector3:
 
 
 # ---------------------------------------------------------------- кадр
+
+func _physics_process(delta:float) -> void:
+	if C.DISTRICT_EVENTS and stream_ready and is_instance_valid(player):
+		district.advance(self,player.global_position,delta)
+
 
 func _process(delta: float) -> void:
 	if mass == null or player == null:
@@ -498,6 +505,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	if C.DISTRICT_EVENTS and stream_ready: district.release()
 	if mass != null:
 		mass.clear()
 		walk.clear()
