@@ -2,7 +2,7 @@ extends SceneTree
 ## Check the actual solid boxes. A bounding-box overlap is insufficient on
 ## inclined sections. A decorative MultiMesh cannot count as a support.
 const Plan := preload("res://world/prologue_v3/QuarterPlan.gd")
-const STRUCTURE := ["TransformerYard","Exchange","Spillway","PressureShaft","Overflow","MachineHall","Aqueduct","MailShaft","AddressBlock"]
+const STRUCTURE := ["TransformerYard","Exchange","Concourse","Spillway","PressureShaft","Overflow","MachineHall","Aqueduct","MailShaft","AddressBlock"]
 const ROUTE := ["ReturnBranch","ServiceLine","FirstAperture","Compensator","ExpansionJoint","PumpHall","TrussBelts","Overlook","ReturnDuct","Receiver","ExitGallery","BridgeDock"]
 const EPS := 0.025
 var errors := 0

@@ -84,11 +84,11 @@ func _dock() -> void:
 	# Exit via the side wall. The parapet gap belongs to the original walk job.
 	shutter = box("Shutter",Vector3(29.23,1.7,5),Vector3(0.21,3.4,4),"iron") as StaticBody3D
 	sign_at("09",Vector3(28.95,3.96,5),-PI/2,0.009)
-	box("Landing",Vector3(39.5,-0.2,5),Vector3(5,0.4,4),"floor")
-	box("Link",Vector3(40,-0.2,-0.5),Vector3(3.8,0.4,7),"floor")
-	box("Rail",Vector3(41.96,0.56,1.5),Vector3(0.12,1.12,11),"wall")
-	box("Rail",Vector3(38.04,0.56,-0.5),Vector3(0.12,1.12,7),"wall")
-	box("Rail",Vector3(39.45,0.56,6.94),Vector3(4.9,1.12,0.12),"wall")
+	box("Landing",Vector3(40.5,-0.23,5),Vector3(7,0.46,4),"paving")
+	box("Link",Vector3(40,-0.23,-0.5),Vector3(8,0.46,7),"paving")
+	box("Rail",Vector3(43.86,0.52,1.5),Vector3(0.28,1.04,11),"wall")
+	box("Rail",Vector3(36.14,0.52,-0.5),Vector3(0.28,1.04,7),"wall")
+	box("Rail",Vector3(40.31,0.52,6.86),Vector3(6.6,1.04,0.28),"wall")
 	lamp(Vector3(33,2.9,5), Color("cce7ee"),1.45,10)
 
 # The shutter retracts into its lintel. Restore the pose from the order clock.

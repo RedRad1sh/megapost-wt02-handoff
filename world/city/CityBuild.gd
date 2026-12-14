@@ -589,8 +589,9 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 			var to := rect.end.y if side.x != 0 else rect.end.x
 			# The owner of a long span also owns both ends of the walkway opening.
 			if not dock.is_empty() and dock.a == key and dock.t == t and dock.axis == b.axis and dock.side == side:
-				_parapet(parts, solids, side.x != 0, fixed, from, dock.at - 1.9, y, false)
-				_parapet(parts, solids, side.x != 0, fixed, dock.at + 1.9, to, y, false)
+				var gates: Array = dock.get("gates",[Vector2(dock.at-1.9,dock.at+1.9)])
+				for edge in _cut(from,to,gates):
+					_parapet(parts, solids, side.x != 0, fixed, edge.x, edge.y, y, false)
 			else:
 				_parapet(parts, solids, side.x != 0, fixed, from, to, y, not bool(b.long))
 	var lift := P.lift(key, t)

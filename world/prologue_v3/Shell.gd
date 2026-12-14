@@ -247,9 +247,9 @@ func _Receiver() -> void:
 func _ExitGallery() -> void:
 	section("ExitGallery")
 	box("SideExitWalk", Vector3(33, -0.225, 5), Vector3(8, 0.45, 4), "floor")
-	box("SideExitLid", Vector3(33, 3.6, 5), Vector3(8, 0.4, 4), "wall")
-	box("SideExitN", Vector3(33.2, 1.7, 2.85), Vector3(7.6, 3.4, 0.3), "wall")
-	box("SideExitS", Vector3(33.2, 1.7, 7.15), Vector3(7.6, 3.4, 0.3), "wall")
+	box("SideExitLid", Vector3(31.52, 4.68, 5), Vector3(5.04, 0.92, 6.1), "wall")
+	box("SideExitN", Vector3(31, 2.11, 2.58), Vector3(3.2, 4.22, 0.84), "wall")
+	box("SideExitS", Vector3(31, 2.11, 7.42), Vector3(3.2, 4.22, 0.84), "wall")
 
 func _FreightBridge() -> void:
 	section("FreightBridge")

@@ -35,6 +35,7 @@ var receiver: Node3D
 var parcel_display: Node3D
 var parcel_hit: CollisionShape3D
 var started := false
+var on_city_network := false
 var last_pos: Vector3
 var last_view: Vector3
 var player: CharacterBody3D
@@ -183,6 +184,16 @@ func _physics_process(dt: float) -> void:
 	last_view = player.camera.global_basis.z
 	staging.advance(p,dt)
 	if player._recovering:
+		return
+	# Stepping onto the streamed bridge ends the scenario's height limit.
+	# Once outside, falling uses the city's own nearest safe node.
+	if on_city_network:
+		if player.global_position.y < Plan.C.TOWER_BOTTOM:
+			player.recover_from_fall()
+		return
+	if order.state in ["intake","done"] and p.z < -4 and player.is_on_floor():
+		on_city_network = true
+		player.set_recovery_provider(null)
 		return
 	if player.is_on_floor() and order.state == "ready":
 		for key: String in POINTS:

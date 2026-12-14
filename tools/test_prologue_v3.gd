@@ -186,6 +186,23 @@ func route() -> void:
 	check(scene.order.events.has("exit"),"side exit triggered")
 	check(scene.order.events.has("runner") and scene.order.events.has("watch"),"courier and pump encounters")
 
+	if OS.get_cmdline_user_args().has("roof"):
+		await outside()
+
+func outside() -> void:
+	if not check(scene.on_city_network, "hand off recovery on city deck"):return
+	if not await path([Vector2(80,-7),Vector2(80,5.25),Vector2(81,5.25)]):return
+	face(Vector3.RIGHT)
+	Input.action_press("sprint")
+	Input.action_press("move_forward")
+	if not await cross_x(89.45):return
+	await jump()
+	if not await cross_x(100.2):return
+	await stop()
+	if not check(actor.is_on_floor() and absf(pos().y)<0.1,"freight yard jump"):return
+	if not await path([Vector2(107,5.25),Vector2(107,-7)]):return
+	check(actor.is_on_floor() and absf(pos().y)<0.1,"east gate back to city")
+
 func cornice() -> void:
 	if retry:
 		# Deliberately leave at walking speed, diagonally to the lower sill.

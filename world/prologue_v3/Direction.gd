@@ -134,7 +134,8 @@ func _movement_labels() -> void:
 		"face": "Забеги на стену между огнями  [%s] + [%s]\nНа стене  [%s]  и сразу ещё раз  [%s]" % [forward,j,turn,j],
 		"turn": "[%s]  Разворот     [%s]  Отскок" % [turn,j],
 		"push": "[%s]  Оттолкнись" % j,
-		"truss": "[%s]  Разбег     [%s]  Через шов на светлую крышу" % [sprint,j]
+		"gap_roof": "[%s]  Разбег     [%s]  На крышу напротив" % [sprint,j],
+		"truss": "[%s]  Разбег     [%s]  Через шов или по крышам во двор" % [sprint,j]
 	}
 
 func _movement_hint(p: Vector3) -> String:
@@ -145,6 +146,8 @@ func _movement_hint(p: Vector3) -> String:
 		if motor.state==ParkourMotor.S.WALLCLIMB:
 			return moves.push if motor.walls.turn_180_active or motor.walls.has_turned else moves.turn
 		if session.player.is_on_floor(): return moves.face
+	if p.x>64 and p.x<73 and p.z>15 and p.z<41 and absf(p.y+10.4)<0.2:
+		return moves.gap_roof
 	if p.z>58 and p.z<65 and p.y > -14 and p.y < -9 and p.x>64 and p.x<77:
 		return moves.truss
 	if p.z>82 and p.z<86 and p.x>75.5 and p.x<85.5 and p.y < -31.7:
@@ -306,7 +309,7 @@ func advance(p: Vector3,dt: float) -> void:
 			if previous<line[0] and order.elapsed>=line[0] and p.distance_to(VENT)<15:
 				_say(line,"end_%02d" % (i+1))
 		previous = order.elapsed
-		if p.z < -4 and p.x>37 and p.x<43 and absf(p.y)<1 and order.mark("exit"):
+		if p.z < -4 and p.x>36 and p.x<44 and absf(p.y)<1 and order.mark("exit"):
 			print("[V3] side exit / active ",order.active_seconds)
 	if order.state in ["counter","ready"] and old<15.27 and clock>=15.27 and p.distance_to(VENT)<13:
 		sound.play(q,q.mug.position,"cup",-5,8)

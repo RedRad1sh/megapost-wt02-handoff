@@ -4,8 +4,10 @@ extends RefCounted
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const G := preload("res://world/city/CityGiga.gd")
-const RESERVED := AABB(Vector3(-18, -97, -0.5), Vector3(136, 122, 131))
+const RESERVED := AABB(Vector3(-25, -97, -4), Vector3(150, 122, 134.5))
 const START := Vector3(-7.55,0,11.02)
+# Local centres and half widths. Only the owner of the city walkway cuts its parapet.
+const PORTS := [Vector2(40,4),Vector2(80,4.5),Vector2(107,5)]
 const DOCK := Vector3(40, 0, -4)
 
 static func select_site(index := 0, mirror := false) -> Dictionary:
@@ -58,6 +60,12 @@ static func _fit(lot: Vector2i, b: Dictionary, sign_z: int, mirror: bool) -> Dic
 	var at := (xf * DOCK)[axis * 2]
 	if at < b.from + 8.0 or at > b.to - 8.0:
 		return {}
+	var gates: Array[Vector2] = []
+	for port in PORTS:
+		var u: float = (xf*Vector3(port.x,0,DOCK.z))[axis*2]
+		if u-port.y < b.from+1 or u+port.y > b.to-1:
+			return {}
+		gates.append(Vector2(u-port.y,u+port.y))
 	var id := "v3/%d/%d,%d/%d/%d/%d/%d" % [C.SEED, lot.x, lot.y, b.t, axis, sign_z, int(mirror)]
 	return {"id":id, "seed":C.SEED, "lot":lot, "pose":xf, "bounds":bounds, "mirror":mirror,
-		"a":b.a, "t":b.t, "axis":axis, "side":side, "at":at, "spawn":xf * (START+Vector3.UP*0.06)}
+		"a":b.a, "t":b.t, "axis":axis, "side":side, "at":at, "gates":gates, "spawn":xf * (START+Vector3.UP*0.06)}

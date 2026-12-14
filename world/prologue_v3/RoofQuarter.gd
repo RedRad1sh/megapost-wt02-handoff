@@ -13,6 +13,7 @@ func build(room: Node3D,site: Dictionary) -> void:
 	q.section("Exchange")
 	_at("Exchange")
 	_exchange()
+	_public_hall()
 	_flush()
 
 func _transformer(roll: float) -> void:
@@ -77,3 +78,44 @@ func _exchange() -> void:
 	_span(Vector3(35.07,-5.22,27.46),Vector3(31.45,-1.18,27.46),1.3,1.11)
 	q.lamp(Vector3(42.15,-1.91,17.86),Color("c9e6f4"),1.42,11)
 	q.sign_at("6-Б",Vector3(45.03,-2.72,12.01),PI,0.011)
+
+# Freight doors open directly on the generated city bridge. The outer
+# concourse belongs to the city side of the loop, above the loading roofs.
+func _public_hall() -> void:
+	q.section("Concourse")
+	_at("Concourse")
+	_solid("ExitScreen",32.6,36,0,1.06,2.63,3)
+	_solid("ExitScreen",32.6,37,0,1.06,7,7.36)
+	_solid("Shelf",35.92,43.89,-1.59,-0.46,-0.41,3.12,"reveal")
+	_solid("Abutment",75.78,89.79,-92.31,-1.41,0.92,8.31)
+	_solid("Abutment",95.01,115.5,-94.62,-1.78,1.16,25.86)
+	_solid("EastDock",102,112,-1.8,0,-4,1,"paving")
+	_solid("WestDock",75.5,84.5,-1.42,0,-4,1,"paving")
+	_solid("Dispatch",75.5,90,-1.42,0,1,13.7,"paving")
+	_solid("Receiving",94.1,116,-1.8,0,1,26.8,"paving")
+	_solid("HallTower",98,115.44,0,22.94,14.18,25.63,"wall")
+	_solid("Canopy",94.33,116,8.97,12.41,1.13,15.77,"ashlar")
+	_solid("Column",111.87,115.12,0,9.25,2.24,6.94,"reveal")
+	_solid("Shear",75.92,78.18,0,12.5,6.62,13.19,"wall")
+	_solid("Canopy",75.05,88.43,7.22,9.43,3.55,13.71,"ashlar")
+	_span(Vector3(77.54,4.3,11.56),Vector3(86.97,7.36,11.56),2.72,1.23)
+	_span(Vector3(101,4.8,15.37),Vector3(101,9.42,3.3),2.61,1.23)
+	for x in [79.14,85.39]:
+		_span(Vector3(x,-7.3,6.47),Vector3(x,-1.76,13),1.02,1.47)
+	for x in [79.6,106.9]:
+		_span(Vector3(x,-5.22,1.74),Vector3(x,-1.9,-3.46),3.7,1.28)
+	for x in [80.27,84.16,87.85]:
+		slab("reveal",Vector3(x,0.003,7.6),Vector3(0.056,0.016,11.72))
+	for z in [4.73,7.63,10.53]:
+		slab("pale",Vector3(89.63,0.013,z),Vector3(0.23,0.025,1.61))
+		slab("cold",Vector3(94.08,-0.28,z),Vector3(0.092,0.115,1.75))
+	_solid("Rail",75.58,89.78,0,0.84,13.4,13.7)
+	_solid("Rail",94.29,98,0,0.86,14.31,14.61)
+	for x in [100.8,106.41,112.02]:
+		slab("reveal",Vector3(x,3.91,14.06),Vector3(5.12,7.82,0.42))
+		slab("iron",Vector3(x,3.3,13.78),Vector3(4.41,6.56,0.24))
+		for j in 17:
+			slab("dark",Vector3(x,0.28+j*0.36,13.64),Vector3(4.39,0.065,0.12))
+		slab("cold",Vector3(x,6.91,13.77),Vector3(3.2,0.16,0.44))
+	q.sign_at("09",Vector3(113.45,4.54,2.2),PI,0.021)
+	q.lamp(Vector3(106,6.18,10.77),Color("cbe4ef"),1.2,14)
