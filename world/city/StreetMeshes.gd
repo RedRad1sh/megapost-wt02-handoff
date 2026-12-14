@@ -110,13 +110,13 @@ func _point(row: Array, a: float, shape: String) -> Vector3:
 	var p := Vector3(sin(a),0,cos(a))
 	match shape:
 		"bag":
-			var t := h/0.8
+			var t := minf(0.69,h)/0.8
 			var bunch := smoothstep(0.34,0.67,h)
 			var fold := a*12.0+1.6*sin(a*3.0+t*4.4)+t*3.8
 			var wrinkle := sin(fold)+0.42*sin(fold*2.0+1.1)+0.49*cos(a*7.0-t*16.0)
-			r *= 1.0+0.07*cos(a*3.0+h*5.0)+wrinkle*(0.047+0.095*bunch)
+			r *= 1.0+0.07*cos(a*3.0+h*5.0)+wrinkle*(0.048+0.048*bunch)
 			p = p*r+Vector3(0.065*t*t, h, -0.035*t)
-			p.y += 0.016*sin(a*4.0+h*11.0)*sin(PI*t)+0.038*sin(a*6.0)*smoothstep(0.71,0.81,h)
+			p.y += 0.016*sin(a*4.0+h*11.0)*sin(PI*t)*(1.0-bunch)+0.011*sin(a*6.0)*smoothstep(0.71,0.81,h)
 			return p
 		"barrel":
 			# One shallow transport dent. Both stacking rings stay round.
@@ -136,7 +136,7 @@ func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:=""
 		for i in stride:
 			var a := TAU*float(i%steps)/steps
 			var pt := _point(row,a,shape)
-			var x := _point(row,a+0.005,shape)-_point(row,a-0.005,shape)
+			var x := _point(row,a+TAU/steps,shape)-_point(row,a-TAU/steps,shape)
 			var up := Vector3.ZERO
 			if j>0: up += (pt-_point(rows[j-1],a,shape)).normalized()
 			if j+1<rows.size(): up += (_point(rows[j+1],a,shape)-pt).normalized()
@@ -145,10 +145,14 @@ func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:=""
 	for cap in 2:
 		var row: Array = rows[0 if cap==0 else -1]
 		var n := Vector3.UP*(2*cap-1)
-		_vertex(offset+Vector3.UP*row[0],n,tint,Vector2.ZERO,finish)
+		var centre: Vector3 = offset+Vector3.UP*row[0]
+		if shape=="bag":
+			var t := minf(0.69,row[0])/0.8
+			centre += Vector3(0.065*t*t,0,-0.035*t)
+		_vertex(centre,n,tint,Vector2.ZERO,finish)
 		for i in steps:
 			_vertex(offset+_point(row,TAU*i/steps,shape),n,tint,Vector2.ZERO,finish)
-	for skip: int in [1,4]:
+	for skip: int in [1,2 if steps<16 else 4]:
 		var indices := near if skip==1 else far
 		for i in range(0,steps,skip):
 			for j in rows.size()-1:
@@ -177,7 +181,8 @@ func _barrel() -> void:
 		var at := Vector3(0.193*side,0.95,-0.096)
 		var r := 0.052 if side==1 else 0.036
 		_turn([[0,r],[0.01,r],[0.015,r*0.91,1],[0.016,r*0.75],[0.009,r*0.72]],32,Finish.STEEL,at)
-		_turn([[0.009,r*0.68],[0.023,r*0.68],[0.027,r*0.59,1]],8,Finish.STEEL,at,"",Color("#868883"))
+		_turn([[0.009,r*0.68],[0.023,r*0.68],[0.027,r*0.59,1],
+			[0.027,r*0.39],[0.024,r*0.36],[0.014,r*0.34]],8,Finish.STEEL,at,"",Color("#868883"))
 
 func _tin() -> void:
 	_turn([[0,0.052],[0.004,0.058,1],[0.011,0.058],[0.027,0.064],[0.055,0.06],
@@ -188,7 +193,7 @@ func _bag() -> void:
 	var profile := [[0,0.19],[0.008,0.253],[0.024,0.299],[0.068,0.316]]
 	for i in 21:
 		var h := 0.092+0.026*i
-		profile.append([h,0.311+0.023*sin(17.0*h)-0.25*smoothstep(0.284,0.675,h)])
+		profile.append([h,0.311+0.023*sin(17.0*h)+0.011*sin(59.0*h)-0.25*smoothstep(0.284,0.675,h)])
 	profile.append_array([[0.635,0.044],[0.65,0.029],[0.676,0.026],[0.694,0.036],
 		[0.73,0.065],[0.772,0.081],[0.793,0.088],[0.805,0.077],[0.77,0.053],[0.703,0.018]])
 	_turn(profile,64,Finish.FILM,Vector3.ZERO,"bag")
@@ -216,6 +221,11 @@ func _carton() -> void:
 		_board(a,b,h,col)
 		var inset := (b-a).normalized()*0.012
 		_board(a+h+inset,b+h-inset,flaps[i],col.lightened(0.05))
+	# Remains of the shipping label and a torn strip of binding tape.
+	_face([Vector3(-0.253,0.117,0.209),Vector3(-0.077,0.117,0.209),
+		Vector3(-0.077,0.241,0.209),Vector3(-0.253,0.241,0.209)],Color("#d3ccb9"),Finish.LABEL)
+	_face([Vector3(0.11,0.047,0.209),Vector3(0.164,0.072,0.209),
+		Vector3(0.164,0.303,0.209),Vector3(0.11,0.303,0.209)],Color("#73604e"),Finish.PAPER)
 
 func _label() -> void:
 	_face([Vector3(-0.5,-0.5,0),Vector3(0.5,-0.5,0),Vector3(0.5,0.5,0),Vector3(-0.5,0.5,0)],Color.WHITE,Finish.LABEL)
@@ -231,7 +241,7 @@ func _paper(letter:bool) -> void:
 			var h := 0.0016+0.006*absf(sin(TAU*u))*sin(PI*v)+0.018*pow(u*v,8)
 			if not letter:
 				h += 0.023*absf(sin(6*u+v)*sin(3*v))+0.007*absf(cos(15*u+8*v))
-				if i==0: u += 0.105*absf(sin(41*j))
+				if i==0: u += 0.061*absf(sin(41*j))
 			var pt := Vector3(w*(u-0.5),h,d*(v-0.5))
 			_vertex(pt,Vector3.UP,Color.WHITE,Vector2(u,v),Finish.NOTE if letter else Finish.PAPER)
 	for skip: int in [1,4]:
@@ -243,7 +253,7 @@ func _paper(letter:bool) -> void:
 				indices.append_array([a,a+skip,b,b,a+skip,b+skip])
 	for i in verts.size():
 		var dx := verts[i+1 if i%(count+1)<count else i]-verts[i-1 if i%(count+1)>0 else i]
-		var dz := verts[mini(i+count+1,verts.size()-1) if i<verts.size()-count-1 else i]-verts[i-count-1 if i>count else i]
+		var dz := verts[i+count+1 if i<verts.size()-count-1 else i]-verts[i-count-1 if i>count else i]
 		normals[i] = dz.cross(dx).normalized()
 
 # Single ink sheet with mipmaps. Top half is a folded letter. Bottom left is

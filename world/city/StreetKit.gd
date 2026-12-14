@@ -2,6 +2,7 @@ extends RefCounted
 ## Human-scale equipment. Local +Z faces the usable lane, Y is measured from
 ## the actual slab. One simple collision per large object, never per fastener.
 const Parts := preload("res://world/city/CityParts.gd")
+const Notes := Parts.StreetNotes
 enum Kind { RECLAIM, POST, ARCHIVE, PRESSURE, REPAIR, POWER, LOADING, RELAY, BEACON }
 
 const BLACK := Color("#222a2e")
@@ -97,10 +98,21 @@ func model(id:String,u:float,y:float,v:float,tone:Color,yaw:=0.0,scale:=Vector3.
 	var basis := Basis(x,Vector3.UP,z)*Basis(Vector3.UP,yaw)*Basis.from_scale(scale)
 	p.add_street(id,[[Transform3D(basis,_pt(u,y,v)),tone,Color(Parts.METAL,0,0,0),false]])
 
+func _note(pool:Array,u:float,h:float,v:float,yaw:=0.0) -> void:
+	var text := Notes.pick(pool,roll)
+	if text.is_empty(): return
+	model("note",u,h,v,Color("#ded5bb"),yaw+0.035*float(roll%5-2))
+	p.street_notes.append([p.street["note"].back()[0],text])
+
 func _drum(u:float,v:float,index:int) -> void:
 	var yaw := 0.095*float(((roll>>(index*3))%9)-4)
+	if index==1: yaw -= 1.48
+	if index==2: yaw += 0.97
 	model("barrel",u,0,v,PAINT[(roll+index)%4] if index!=1 else Color("#646964"),yaw)
-	hull(u,0,v,0.597,0.964,0.597)
+	hull(u,0,v,0.597,0.95,0.597)
+	if index==0:
+		# Follow the recessed lid, between both filler plugs.
+		_note(Notes.RECLAIM,u+0.034*sin(yaw),0.95,v+0.034*cos(yaw),yaw)
 
 func _bag_at(u:float,v:float,k:float) -> void:
 	var scale := Vector3(k,k*(0.84+0.09*((roll>>4)%4)),k*0.93)
@@ -119,8 +131,8 @@ func _reclaim() -> void:
 	if roll&8:
 		_drum(-2.01,0.063,2)
 	else:
-		model("carton",-2.08,0,-0.075,Color.WHITE,0.12)
-		hull(-2.08,0,-0.075,0.67,0.34,0.46)
+		model("carton",-2.08,0,-0.075,Color("#bdb9ac"),0.35,Vector3(0.94,0.63,0.93))
+		hull(-2.08,0,-0.075,0.64,0.22,0.46)
 	# Weigh-in reader, protected optics, cable gland and skirt.
 	box(0.32,0,-0.22,0.43,0.097,0.52,BLACK)
 	box(0.32,0.097,-0.22,0.275,1.43,0.36,IRON)
@@ -128,7 +140,12 @@ func _reclaim() -> void:
 	box(0.32,1.258,0.084,0.301,0.227,0.04,BLACK)
 	strip(0.32,1.394,0.109,0.207)
 	box(0.32,1.571,-0.004,0.462,0.048,0.35,GALV)
-	_waybill(0.32,0.728,-0.036)
+	for side in [-1,1]:
+		var a:float=0.32+0.173*side
+		box(a,1.217,0.079,0.021,0.33,0.113,IRON)
+		tube(Vector3(a,1.519,0.035),Vector3(a,1.519,0.147),0.012,GALV)
+	for i in 4: box(0.256+i*0.042,1.3,0.106,0.022,0.037,0.013,GALV if i==0 else IRON)
+	_waybill(0.32,0.728,-0.04)
 	hull(0.32,0,-0.164,0.355,1.6,0.47)
 	for i in 4: box(0.32,0.21+0.065*i,-0.033,0.198,0.032,0.042,BLACK)
 	_lead(Vector3(0.14,1.282,-0.056),Vector3(0.19,0.118,-0.284),0.17,0.023)
@@ -142,7 +159,9 @@ func _reclaim() -> void:
 		_waste_paper(1.492,0.374)
 	model("tin",0.713,0,0.293,GALV)
 	if roll%3:
-		model("tin",0.561,0,0.365,IRON)
+		# A crushed can rolled against the other one, resting on its side.
+		var tilt := Basis(x,Vector3.UP,z)*Basis(Vector3.UP,0.38)*Basis(Vector3.FORWARD,PI*0.5)
+		p.add_street("tin",[[Transform3D(tilt,_pt(0.439,0.072,0.444)),IRON,Color(Parts.METAL,0,0,0),false]])
 		model("scrap",-1.663,0,0.41,WRAP[2],-0.56)
 
 ## Sorting trolley with recessed axle hubs, push bar and an open loading side.
@@ -180,7 +199,7 @@ func _cart() -> void:
 	hull(u,0.44,-0.52,1.91,1.41,0.065)
 	_trunk(1.56,0,-0.1,1.36,0.67,1.07)
 	hull(1.56,0,-0.1,1.39,0.67,1.09)
-
+	_note(Notes.FREIGHT,1.373,0.67,0.147,0.184)
 	if roll&16:
 		model("carton",2.652,0,0.058,Color.WHITE,-0.13,Vector3.ONE*0.84)
 		hull(2.652,0,0.058,0.55,0.29,0.41)
@@ -206,9 +225,10 @@ func _archive() -> void:
 	box(end,0,0,0.67,0.91,0.66,IRON)
 	box(end,0.91,0,0.85,0.07,0.91,GALV)
 	for i in 5:
-		box(end-0.26+i*0.13,0.98,-0.05,0.1,0.22+(i*3+roll)%5*0.045,0.48,WRAP[(roll+i)%4],Parts.PANEL)
-	hull(end,0,0,0.78,1.28,0.84)
-
+		box(end-0.26+i*0.13,0.98,-0.185,0.1,0.22+(i*3+roll)%5*0.045,0.39,WRAP[(roll+i)%4],Parts.PANEL)
+	hull(end,0,0,0.78,0.98,0.84)
+	hull(end,0.98,-0.185,0.64,0.36,0.39)
+	_note(Notes.RECORDS,end-0.08,0.98,0.244,-0.146)
 	_waste_paper(end-0.58,0.52)
 	if roll%3==0: _bag_at(end+0.871,-0.089,0.82)
 
@@ -275,6 +295,7 @@ func _bench() -> void:
 		var v:=-0.26+0.225*i
 		tube(Vector3(2.12,r,v),Vector3(2.12,r,v+0.08),r*0.87,enamel)
 
+	_note(Notes.REPAIR,0.563,1.39,0.112,-0.124)
 	model("tin",-1.522,0.98,-0.052,IRON)
 	if roll&32: _bag_at(-2.37,0,0.89)
 

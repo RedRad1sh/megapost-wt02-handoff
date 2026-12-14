@@ -10,6 +10,7 @@ var decks := 0
 var total := 0
 var tier_zero := 0
 var pieces := 0
+var models := {}
 var groups := {}
 var kinds := {}
 var export_file: FileAccess
@@ -40,7 +41,7 @@ func _initialize() -> void:
 		check(tier_zero>0,"No street equipment on the starting tier")
 	if B.C.V10_DETAIL_PERCENT==0: check(total==0,"Disabled dressing still generated")
 	print("V10 decks=",decks," groups=",total," tier0=",tier_zero," pieces=",pieces,
-		" zones=",groups," kinds=",kinds," errors=",errors)
+		" models=",models," zones=",groups," kinds=",kinds," errors=",errors)
 	quit(1 if errors else 0)
 
 func _tier(k:Vector2i,t:int) -> void:
@@ -87,7 +88,9 @@ func _tier(k:Vector2i,t:int) -> void:
 			check(box.has_volume(),"Empty hull "+label)
 			if site.zone=="bridge": check(box.end.z<0,"Bridge lane obstructed "+label)
 			else: check(box.position.y>=-0.001,"Buried collider "+label)
+		check(geo.street_notes.size()==geo.street.get("note",[]).size(),"Read target mismatch "+label)
 		for id in geo.street:
+			models[id]=models.get(id,0)+geo.street[id].size()
 			var unit := Meshes.mesh(id).get_aabb()
 			for e in geo.street[id]:
 				var xf:=Parts.draw_transform(e)
@@ -103,7 +106,7 @@ func _tier(k:Vector2i,t:int) -> void:
 		var footprint:=Rect2(world.position.x,world.position.z,world.size.x,world.size.z)
 		if site.zone=="gallery":
 			check(P.gallery_rects(k,t).any(func(f:Rect2)->bool:return f.encloses(footprint)),"No gallery floor "+label)
-			check(bounds.size.x<=2.0*S.HALF and float(d.depth)-S.RAIL_OFFSET-bounds.end.z>5.8,"Narrow gallery "+label)
+			check(bounds.position.x>=-S.HALF and bounds.end.x<=S.HALF and float(d.depth)-S.RAIL_OFFSET-bounds.end.z>5.8,"Narrow gallery "+label)
 			var side:=Vector2i(-int(front.x),-int(front.z))
 			var span:=S.A.span(footprint,side)
 			for gate:Vector2 in gaps[side]:

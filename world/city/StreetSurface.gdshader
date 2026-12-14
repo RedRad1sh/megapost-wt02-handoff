@@ -46,7 +46,11 @@ void fragment() {
 		float stripe = 1.0-smoothstep(0.004,0.006,abs(UV.y-0.798));
 		float chip = 1.0-0.83*smoothstep(1.09,1.55,scuff);
 		col = mix(col,vec3(0.8,0.8,0.71),max(max(stripe,band),st)*chip*close);
-		col *= 0.59+0.41*smoothstep(0.012,0.26,UV.y);
+		vec2 slip = (UV-vec2(0.18,0.585))*vec2(9.1,-6.1);
+		float code = texture(ink,vec2(0.0,0.5)+0.5*clamp(slip,0.0,1.0)).r;
+		float label = step(0.0,min(slip.x,slip.y))*step(max(slip.x,slip.y),1.0);
+		col = mix(col,vec3(0.8,0.77,0.69)*(1.0-0.91*code),label*close*chip);
+		col *= 0.54+0.46*smoothstep(0.012,0.26,UV.y);
 	}
 	if (finish==5 || finish==7) {
 		vec2 tex = finish==5 ? UV*vec2(1.0,0.5) : vec2(0.0,0.5)+UV*0.5;

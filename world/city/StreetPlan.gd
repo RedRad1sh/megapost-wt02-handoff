@@ -33,6 +33,7 @@ static func emit(parts,solids:Array,sites:Array) -> void:
 	var group := Kit.Parts.new()
 	for site:Dictionary in sites:
 		Kit.new(group,solids,site)
+	parts.street_notes.append_array(group.street_notes)
 	parts.add_street("case",group.boxes)
 	parts.add_street("pipe",group.tubes)
 	for id in group.street:
