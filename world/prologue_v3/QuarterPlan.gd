@@ -5,6 +5,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const G := preload("res://world/city/CityGiga.gd")
 const RESERVED := AABB(Vector3(-18, -97, -0.5), Vector3(136, 122, 131))
+const START := Vector3(3.64,0,2.78)
 const DOCK := Vector3(40, 0, -4)
 
 static func select_site(index := 0, mirror := false) -> Dictionary:
@@ -59,4 +60,4 @@ static func _fit(lot: Vector2i, b: Dictionary, sign_z: int, mirror: bool) -> Dic
 		return {}
 	var id := "v3/%d/%d,%d/%d/%d/%d/%d" % [C.SEED, lot.x, lot.y, b.t, axis, sign_z, int(mirror)]
 	return {"id":id, "seed":C.SEED, "lot":lot, "pose":xf, "bounds":bounds, "mirror":mirror,
-		"a":b.a, "t":b.t, "axis":axis, "side":side, "at":at, "spawn":xf * Vector3(4, 0.06, 5)}
+		"a":b.a, "t":b.t, "axis":axis, "side":side, "at":at, "spawn":xf * (START+Vector3.UP*0.06)}

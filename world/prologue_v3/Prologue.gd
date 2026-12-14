@@ -8,7 +8,7 @@ const Recovery := preload("res://world/prologue_v3/recovery/PrologueRecovery.gd"
 const Counter := preload("res://world/prologue_v3/Counter.gd")
 const Direction := preload("res://world/prologue_v3/Direction.gd")
 const POINTS := {
-	"Start":[Vector3(4,0,5),Vector3.RIGHT],
+	"Start":[Plan.START,Vector3(1,0,-0.064)],
 	"Landing":[Vector3(-10,-42,49),Vector3.BACK],
 	"BeforeCowl":[Vector3(25,-42,68.5),Vector3.RIGHT],
 	"BeforeSeam":[Vector3(53,-42,66.76),Vector3.RIGHT],

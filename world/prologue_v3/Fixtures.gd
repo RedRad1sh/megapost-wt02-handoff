@@ -6,6 +6,7 @@ var batches := {}
 var parent: Node3D
 var unit := BoxMesh.new()
 var tube := CylinderMesh.new()
+var oval := SphereMesh.new()
 
 func install(quarter: Node3D) -> void:
 	q = quarter
@@ -15,6 +16,8 @@ func install(quarter: Node3D) -> void:
 	tube.height = 1.0
 	tube.radial_segments = 16
 	tube.rings = 0
+	oval.radial_segments = 12
+	oval.rings = 6
 	_counter()
 	_homes()
 	_archive()
@@ -30,7 +33,7 @@ func _at(room: String) -> void:
 	q.group = parent
 
 func _piece(role: String, shape: Mesh, pose: Transform3D) -> void:
-	var key := role + ("_round" if shape==tube else "_flat")
+	var key := role + ("_round" if shape==tube else ("_oval" if shape==oval else "_flat"))
 	if not batches.has(key):
 		batches[key] = {"shape":shape, "material":q.finish(role), "poses":[]}
 	batches[key].poses.append(pose)
@@ -59,6 +62,9 @@ func bar(role: String, a: Vector3, b: Vector3, r: float) -> void:
 	var v := b-a
 	_piece(role,tube,Transform3D(Basis(Quaternion(Vector3.UP,v.normalized())).scaled_local(Vector3(r,v.length(),r)),(a+b)*0.5))
 
+func soft(role: String, at: Vector3, size: Vector3, angle := Vector3.ZERO) -> void:
+	_piece(role,oval,Transform3D(Basis.from_euler(angle).scaled_local(size),at))
+
 func _counter() -> void:
 	_at("NightWindow")
 	# Recess, threshold and bent louvres have counterparts on the other side.
@@ -85,14 +91,10 @@ func _counter() -> void:
 		for i in 6:
 			slab("iron",Vector3(10.19,0.39+i*0.061,z),Vector3(0.078,0.029,0.4))
 	slab("pale",Vector3(10.255,1.035,5),Vector3(0.12,0.045,4.9))
-	# Wet paper and a pair of dark stains under the radiator.
-	slab("paper",Vector3(5.96,0.007,0.94),Vector3(0.79,0.011,0.52),Vector3(0,0.1,0))
-	for i in 2:
-		bar("cloth",Vector3(5.81+i*0.24,0.015,0.96),Vector3(5.81+i*0.24,0.017,0.96),0.079+0.013*i)
-	for i in 8:
-		slab("cloth",Vector3(6.22,0.016,0.82+i*0.036),Vector3(0.135,0.004,0.01))
-	for y in [0.16,0.77]:
-		bar("oxide",Vector3(0.3,y,0.24),Vector3(4.75,y,0.24),0.065)
+	_desk()
+	_heater()
+	_repairs()
+	_waiting_room()
 	# Tool chest and open-ended spanner on Galya's side.
 	for i in 3:
 		slab("iron",Vector3(9.641,0.19+i*0.213,7.16),Vector3(0.04,0.16,0.68))
@@ -100,6 +102,202 @@ func _counter() -> void:
 	bar("pale",Vector3(9.86,0.759,7.01),Vector3(9.86,0.759,7.26),0.015)
 	for s in [-1,1]:
 		bar("pale",Vector3(9.86,0.759,7.25),Vector3(9.86+s*0.032,0.759,7.3),0.014)
+
+
+func _desk() -> void:
+	# Return wall, transom and the actual opening.
+	for z in [2.28,7.66]:
+		slab("iron",Vector3(10.24,2.13,z),Vector3(0.13,4.26,0.208))
+		for y in [0.24,1.05,3.18,4.16]:
+			slab("dark",Vector3(10.205,y,z),Vector3(0.165,0.066,0.25))
+	for z in [2.38,4.39,5.63,7.555]:
+		slab("brass",Vector3(10.933,2.13,z),Vector3(0.021,1.95,0.019))
+	for y in [1.32,2.89]:
+		for z in [3.39,6.6]:
+			slab("iron",Vector3(11.016,y,z),Vector3(0.084,0.034,1.935))
+	for z in [3.43,6.54]:
+		slab("felt",Vector3(11.86,2.08,z),Vector3(0.04,1.95,1.71))
+		for i in 5:
+			slab("oak",Vector3(11.71,1.22+i*0.37,z),Vector3(0.4,0.039,1.66))
+			for j in 4:
+				slab("paper" if (i+j)%3 else "linen", Vector3(11.65,1.36+i*0.37,z-0.58+j*0.39),
+					Vector3(0.24,0.234,0.32))
+	for y in [2.13,2.97]:
+		slab("dark",Vector3(11.018,y,5),Vector3(0.1,0.064,1.27))
+	for i in 9:
+		slab("dark",Vector3(11.038,2.353+i*0.049,5),Vector3(0.04,0.021,0.83))
+	slab("oak",Vector3(11.098,1.402,5.02),Vector3(0.31,0.046,1.22))
+	# Recessed grille below the parcel. The crushed blade has two halves.
+	slab("dark",Vector3(10.275,0.34,5),Vector3(0.083,0.455,1.29))
+	for y in [0.126,0.554]:
+		slab("iron",Vector3(10.208,y,5),Vector3(0.082,0.052,1.31))
+	for z in [4.38,5.62]:
+		slab("iron",Vector3(10.207,0.34,z),Vector3(0.078,0.455,0.053))
+		for y in [0.13,0.55]:
+			bar("brass",Vector3(10.15,y,z),Vector3(10.21,y,z),0.015)
+	for i in 7:
+		var y := 0.192+i*0.05
+		if i==4:
+			for side in [-1,1]:
+				slab("pale",Vector3(10.215,y-0.022,5+side*0.299),Vector3(0.064,0.019,0.61),
+					Vector3(-0.078*side,0.036*side,0.22))
+		else:
+			slab("pale",Vector3(10.202,y,5),Vector3(0.063,0.017,1.22),Vector3(0,0,0.26))
+	for z in [3.28,4.17,5.86,6.78]:
+		slab("dark",Vector3(10.276,0.51,z),Vector3(0.066,0.91,0.053))
+	for z in [3.75,6.31]:
+		slab("enamel",Vector3(10.281,0.52,z),Vector3(0.055,0.81,0.79))
+		slab("dark",Vector3(10.244,0.78,z),Vector3(0.038,0.076,0.33))
+		slab("brass",Vector3(10.214,0.78,z),Vector3(0.046,0.014,0.27))
+	# Articulated desk lamp and its lead.
+	bar("enamel",Vector3(10.71,1.05,3.72),Vector3(10.71,1.092,3.72),0.174)
+	bar("brass",Vector3(10.71,1.092,3.72),Vector3(10.71,1.141,3.72),0.073)
+	for edge in [-0.027,0.027]:
+		var elbow := Vector3(10.71+edge,1.634,3.584)
+		bar("enamel",Vector3(10.71+edge,1.12,3.72),elbow,0.017)
+		bar("enamel",elbow,Vector3(10.7+edge,1.934,4),0.017)
+	for joint in [Vector3(10.71,1.634,3.584),Vector3(10.69,1.923,3.99)]:
+		bar("brass",joint-Vector3(0.059,0,0),joint+Vector3(0.059,0,0),0.045)
+	bar("enamel",Vector3(10.692,1.962,3.977),Vector3(10.68,1.87,4.0),0.06)
+	bar("rubber",Vector3(10.71,1.063,3.59),Vector3(10.93,1.064,3.31),0.009)
+	bar("rubber",Vector3(10.93,1.064,3.31),Vector3(11.08,1.062,3.33),0.009)
+	# Receipt book, a few loose waybills and a stamp.
+	for i in 4:
+		slab("ticket" if i%2 else "linen",Vector3(10.66,1.055+i*0.007,4.334+i*0.008),
+			Vector3(0.27,0.006,0.34),Vector3(0,0.038*i,0))
+	for i in 5:
+		slab("ink",Vector3(10.576+0.03*i,1.081,4.36),Vector3(0.006,0.002,0.204))
+	bar("brass",Vector3(10.59,1.095,4.225),Vector3(10.747,1.095,4.316),0.008)
+	slab("oak",Vector3(10.81,1.071,4.655),Vector3(0.09,0.04,0.125))
+	bar("wet",Vector3(10.81,1.08,4.655),Vector3(10.81,1.175,4.655),0.021)
+	soft("oak",Vector3(10.81,1.173,4.655),Vector3(0.078,0.047,0.078))
+	for i in 3:
+		slab("felt",Vector3(10.68,1.083+i*0.064,6.69),Vector3(0.458,0.062,0.39),Vector3(0,0.05*i,0))
+		slab("linen",Vector3(10.665,1.083+i*0.064,6.69),Vector3(0.44,0.041,0.393),Vector3(0,0.05*i,0))
+
+func _heater() -> void:
+	for y in [0.16,0.77]:
+		bar("oxide",Vector3(0.21,y,0.24),Vector3(4.75,y,0.24),0.065)
+		for x in [0.6,2.12,3.48,4.5]:
+			bar("iron",Vector3(x-0.062,y,0.24),Vector3(x+0.062,y,0.24),0.083)
+		bar("iron",Vector3(7.23,y,0.27),Vector3(7.63,y,0.27),0.055)
+	bar("iron",Vector3(7.58,0.11,0.27),Vector3(7.58,4.65,0.27),0.063)
+	bar("brass",Vector3(7.52,0.78,0.27),Vector3(7.52,0.78,0.48),0.035)
+	bar("oxide",Vector3(7.52,0.78,0.464),Vector3(7.52,0.78,0.495),0.108)
+	for x in [4.92,7.11]:
+		slab("dark",Vector3(x,0.06,0.37),Vector3(0.095,0.12,0.23))
+	# Soaked wool over the front edge, thumbs turned in.
+	for s in [-1,1]:
+		var x: float = 6.0+s*0.146
+		var twist: float = s*0.145
+		soft("wool",Vector3(x,0.894,0.49),Vector3(0.192,0.109,0.336),Vector3(0,twist,0))
+		soft("wet",Vector3(x+twist*0.18,0.838,0.655),Vector3(0.163,0.115,0.21),Vector3(0.71,twist,0))
+		soft("wool",Vector3(x-s*0.075,0.913,0.556),Vector3(0.084,0.081,0.177),Vector3(0,-s*0.62,0))
+		for j in 5:
+			bar("wool" if j!=2 else "linen",Vector3(x-twist*0.15,0.90,0.277+j*0.016),
+				Vector3(x-twist*0.15,0.90,0.291+j*0.016),0.073)
+	slab("linen",Vector3(6,0.007,0.968),Vector3(0.896,0.011,0.596),Vector3(0,0.04,0))
+	for i in 3:
+		for j in 16:
+			var width := 0.155 if j%5==4 else 0.228
+			slab("ink",Vector3(5.714+i*0.284,0.014,0.798+j*0.027),Vector3(width,0.002,0.006))
+	slab("ink",Vector3(6,0.014,0.733),Vector3(0.703,0.002,0.029))
+	for s in [-1,1]:
+		soft("wet",Vector3(6.0+s*0.154,0.016,0.899+s*0.033),Vector3(0.182,0.008,0.263),Vector3(0,0.2*s,0))
+		soft("wet",Vector3(6.0+s*0.234,0.017,0.932+s*0.033),Vector3(0.113,0.007,0.121))
+		for j in 3:
+			soft("wet",Vector3(6+s*0.133+sin(j*3.4)*0.05,0.017,1.05+0.061*j),Vector3(0.031,0.007,0.032))
+
+func _repairs() -> void:
+	for z in [7.77,8.85]:
+		bar("iron",Vector3(9.601,0.42,z),Vector3(9.819,1.321,z),0.029)
+		slab("iron",Vector3(9.307,0.289,z),Vector3(0.879,0.12,0.1))
+	bar("rubber",Vector3(9.819,1.321,7.743),Vector3(9.819,1.321,8.878),0.039)
+	for z in [7.62,8.98]:
+		slab("oxide",Vector3(9.317,0.651,z),Vector3(0.828,0.842,0.067))
+	for y in [0.304,0.739,1.014]:
+		slab("dark",Vector3(8.903,y,8.3),Vector3(0.071,0.051,1.437))
+	for i in 3:
+		var z := 7.89+i*0.41
+		slab("felt",Vector3(9.3,1.302,z),Vector3(0.668,0.016,0.046))
+		slab("felt",Vector3(8.967,1.161,z),Vector3(0.018,0.282,0.046))
+		slab("ticket",Vector3(8.968,1.18,z-0.108),Vector3(0.013,0.106,0.141))
+	for i in 7:
+		var x := 10.221+i*0.19
+		slab("iron",Vector3(x,0.921,11.93),Vector3(0.124,1.84,0.14))
+	# Cabling behind the cart. Keep the centre of the floor clear.
+	for i in 3:
+		var z := 9.02+0.403*i
+		bar("iron",Vector3(11.717,0,z),Vector3(11.717,4.65,z),0.146)
+		for y in [0.4,2.4,4.16]:
+			bar("dark",Vector3(11.717,y,z),Vector3(11.717,y+0.123,z),0.193)
+			slab("dark",Vector3(11.891,y+0.057,z),Vector3(0.2,0.093,0.256))
+	slab("iron",Vector3(11.862,2.91,8.26),Vector3(0.306,0.812,0.93))
+	slab("dark",Vector3(11.684,2.91,8.26),Vector3(0.07,0.713,0.81))
+	for i in 8:
+		slab("pale",Vector3(11.64,2.62+0.083*i,8.26),Vector3(0.08,0.039,0.75),Vector3(0.11 if i==3 else 0,0,0.29))
+
+func _waiting_room() -> void:
+	# Lamps, suspension and power feeds.
+	for z in [4.46,5.54]:
+		bar("iron",Vector3(8.7,3.94,z),Vector3(8.7,4.65,z),0.018)
+	slab("enamel",Vector3(8.7,3.963,5),Vector3(0.35,0.133,1.59))
+	for z in [4.28,5.72]:
+		slab("iron",Vector3(8.7,3.86,z),Vector3(0.237,0.103,0.079))
+	slab("iron",Vector3(5.81,2.524,0.17),Vector3(1.472,0.294,0.362))
+	slab("lamp",Vector3(5.81,2.367,0.207),Vector3(1.328,0.047,0.181))
+	bar("iron",Vector3(5.81,2.63,0.063),Vector3(5.81,4.65,0.063),0.036)
+	for x in [4.74,7.1]:
+		slab("wall",Vector3(x,2.28,0.078),Vector3(0.264,4.56,0.158))
+	slab("iron",Vector3(9,3.14,11.819),Vector3(1.36,0.264,0.363))
+	slab("cold",Vector3(9,3.12,11.625),Vector3(1.27,0.135,0.043))
+	for z in [1.32,10.48]:
+		slab("wall",Vector3(6,4.48,z),Vector3(12,0.346,0.394))
+		for y in [4.084,3.825]:
+			bar("iron",Vector3(0,y,z),Vector3(11.98,y,z),0.105)
+		for x in [1.42,4.55,7.83,10.11]:
+			slab("dark",Vector3(x,4.04,z),Vector3(0.087,0.627,0.313))
+	for x in [3.064,6.936]:
+		slab("iron",Vector3(x,1.642,11.885),Vector3(0.14,3.284,0.285))
+		slab("dark",Vector3(x,0.58,11.827),Vector3(0.157,1.16,0.258))
+	slab("iron",Vector3(5,3.243,11.796),Vector3(4.01,0.182,0.314))
+	slab("cold",Vector3(5,3.134,11.696),Vector3(1.142,0.044,0.134))
+	for x in [0.77,1.92,3.27]:
+		for z in [0.27,0.605]:
+			slab("iron",Vector3(x,0.19,z),Vector3(0.069,0.38,0.068))
+	slab("oak",Vector3(2.04,0.773,0.136),Vector3(2.9,0.23,0.08))
+	for x in [0.78,3.27]:
+		slab("iron",Vector3(x,0.62,0.101),Vector3(0.056,0.583,0.065))
+	for s in [-1,1]:
+		var x: float = 2.77+s*0.124
+		soft("wet",Vector3(x,0.087,0.466),Vector3(0.189,0.17,0.354),Vector3(0,s*0.143,0))
+		bar("rubber",Vector3(x,0.082,0.394),Vector3(x,0.306,0.394),0.087)
+		bar("felt",Vector3(x,0.295,0.394),Vector3(x,0.32,0.394),0.096)
+		bar("ink",Vector3(x,0.32,0.394),Vector3(x,0.323,0.394),0.07)
+	# Sorting files next to the window. Closed lockers behind the player.
+	for j in 3:
+		var z := 0.354+j*0.651
+		for i in 7:
+			var y := 0.277+i*0.362
+			slab("enamel",Vector3(11.217,y,z),Vector3(0.059,0.337,0.622))
+			slab("brass",Vector3(11.169,y,z),Vector3(0.05,0.108,0.215))
+			slab("ticket",Vector3(11.141,y,z),Vector3(0.008,0.072,0.174))
+			slab("dark",Vector3(11.126,y-0.071,z),Vector3(0.062,0.023,0.239))
+	for j in 7:
+		var z := 6.688+0.611*j
+		slab("iron",Vector3(0.696,1.266,z),Vector3(0.073,2.254,0.587))
+		slab("brass",Vector3(0.763,1.187,z-0.198),Vector3(0.078,0.173,0.037))
+		for i in 5:
+			slab("dark",Vector3(0.739,1.955+i*0.056,z),Vector3(0.021,0.027,0.342))
+	# The kitchen block had a blank rear face from the old spawn.
+	for z in [2.26,3.15,4.04]:
+		slab("enamel",Vector3(2.925,1.263,z),Vector3(0.069,2.404,0.864))
+		slab("iron",Vector3(2.981,1.674,z),Vector3(0.047,0.652,0.568))
+		slab("dark",Vector3(3.018,1.674,z),Vector3(0.051,0.561,0.495))
+		slab("brass",Vector3(3.012,1.148,z-0.26),Vector3(0.13,0.214,0.038))
+	slab("iron",Vector3(1.98,3.57,3.06),Vector3(0.946,2.16,1.07))
+	for y in [2.59,3.552,4.364]:
+		slab("dark",Vector3(1.98,y,3.06),Vector3(1.018,0.094,1.147))
 
 func _homes() -> void:
 	_at("Residential")

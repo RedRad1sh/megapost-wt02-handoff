@@ -44,6 +44,16 @@ func inspect(mirror: bool) -> void:
 	scene.get_node("WorldStreamer").set_process(false)
 	q = scene.q
 	actor = scene.player
+	for i in 12:
+		await physics_frame
+	var eye: Camera3D = actor.camera
+	var mittens := Vector3(6,0.93,0.55)
+	var parcel := Vector3(10.7,1.19,5)
+	print("opening eye ",q.to_local(eye.global_position)," facing ",q.global_basis.inverse()*(-eye.global_basis.z))
+	for point in [mittens,parcel]:
+		check(eye.is_position_in_frustum(q.to_global(point)),"opening framing "+str(point))
+	check(trace(q.to_local(eye.global_position),mittens)==null,"no obstruction to mittens")
+	check(trace(q.to_local(eye.global_position),parcel)==scene.parcel_hit.get_parent(),"direct view to parcel")
 	for z in [3.4,6.6]:
 		var pane := trace(Vector3(10,1.62,z),Vector3(11.7,1.62,z))
 		check(pane != null and pane.get_parent()==q.get_node("NightWindow"),"solid side pane z=%.1f"%z)

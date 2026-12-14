@@ -4,7 +4,9 @@ const PALETTE := {
 	"wall":"858883", "floor":"72777a", "iron":"485459", "dark":"222b30",
 	"pale":"a3ada9", "oxide":"764c3e", "lamp":"ffcf94", "cold":"bce9ed",
 	"paper":"a6855c", "tape":"9d642d", "cloth":"54656a", "skin":"937361",
-	"rubber":"181b20", "glass":"839895", "ticket":"e6dbbe"
+	"rubber":"181b20", "glass":"839895", "ticket":"e6dbbe",
+	"enamel":"34504e", "brass":"a68a62", "wool":"645647", "ink":"383833",
+	"wet":"332f2c", "oak":"665448", "linen":"adaba0", "felt":"3a434c"
 }
 const Config := preload("res://world/city/CityConfig.gd")
 const COAT := {"floor":"deck", "wall":"concrete", "iron":"metal", "pale":"panel", "dark":"metal","oxide":"metal"}
@@ -43,6 +45,11 @@ func finish(role: String) -> StandardMaterial3D:
 	if role=="rubber": m.roughness = 0.38
 	if role=="oxide": m.albedo_color = Color("715849")
 	if role=="iron": m.metallic = 0.38
+	if role in ["enamel","brass","wet"]:
+		m.roughness = 0.25
+		m.metallic = 0.62 if role=="brass" else 0.12
+	if role in ["wool","felt","linen","ticket","ink"]:
+		m.roughness = 0.96
 	var coat := "res://world/city/finish_v6/"
 	if Config.V6_MATERIALS and COAT.has(role) and _wear_available():
 		var id: String = COAT[role]

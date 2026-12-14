@@ -2,7 +2,11 @@ extends SceneTree
 ## Godot --fixed-fps 60 -s tools/capture_prologue_v3.gd [-- mirror]
 ## Independent save and observer. The route test drives the actual player.
 const VIEWS := [
+	["01_entry",Vector3(3.64,1.67,2.78),Vector3(10.64,0.97,2.332)],
+	["01_heater",Vector3(5.64,1.64,3.32),Vector3(5.93,0.585,0.64)],
+	["01_cart",Vector3(6.41,1.64,8.85),Vector3(9.82,1.04,7.88)],
 	["01_window",Vector3(8.85,1.49,4.53),Vector3(10.8,1.33,5.08)],
+	["01_exit",Vector3(8.99,1.57,5.34),Vector3(5.18,1.60,11.86)],
 	["02_street",Vector3(4.29,1.62,12.39),Vector3(4.62,1.47,20)],
 	["03_lift",Vector3(-10,1.61,37.2),Vector3(-11.3,1.46,43.0)],
 	["04_sorting",Vector3(-10.65,-40.36,68.12),Vector3(2.1,-40.22,68.23)],
@@ -68,14 +72,18 @@ func capture() -> bool:
 	var q: Node3D = session.q
 	for view in VIEWS:
 		var id: String = view[0]
-		if id=="02_street" and not session.order.take():
-			return false
+		if id=="01_exit":
+			if not session.order.take():
+				return false
 		if id=="10_intake":
 			if not session.order.place_at_receiver(&"6-B"):
 				return false
 			for i in 236: await physics_frame
 		camera.look_at_from_position(q.to_global(view[1]),q.to_global(view[2]),Vector3.UP)
 		camera.fov = 36 if id=="10_intake" else 54
+		if id=="01_entry":
+			camera.global_transform = session.player.camera.global_transform
+			camera.fov = session.player.camera.fov
 		for i in 3: await process_frame
 		if not camera.is_current() or not camera.is_position_in_frustum(q.to_global(view[2])):
 			push_error("Invalid camera pose "+id)

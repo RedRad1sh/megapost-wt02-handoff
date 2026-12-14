@@ -123,18 +123,21 @@ func _window() -> void:
 		pipe(Vector3(0,y,0.053),Vector3(0,y,0.099),0.009,"pale")
 	pipe(Vector3(0,0.032,0.099),Vector3(0,0.102,0.099),0.009,"pale")
 	group = window
-	pipe(Vector3(9.84,0.55,7.6),Vector3(9.84,1.42,7.6),0.035,"iron")
 	box("Radiator",Vector3(6,0.47,0.3),Vector3(2.7,0.76,0.52),"iron")
 	for i in 21:
 		box("Fin",Vector3(4.78+i*0.12,0.47,0.6),Vector3(0.07,0.75,0.13),"pale",false)
-	for i in 2:
-		var x := 5.81+0.23*i
-		box("Mitten",Vector3(x,0.9,0.47),Vector3(0.16,0.09,0.39),"cloth",false,Vector3(0,0.22*i,0))
-		box("Thumb",Vector3(x+0.078,0.91,0.57),Vector3(0.09,0.075,0.16),"cloth",false)
-	pipe(Vector3(10.8,1.05,3.87),Vector3(10.8,1.82,3.87),0.036,"dark")
-	pipe(Vector3(10.65,1.79,3.99),Vector3(10.75,1.93,3.93),0.166,"iron")
-	lamp(Vector3(10.46,1.71,4.07),Color("ffcf8e"),1.8,3.7)
-	lamp(Vector3(5.3,2.5,1.3),Color("ffddac"),1.0,5.8)
+	# A flared shade and a recessed warm diffuser. Light the parcel from
+	# the side, keeping the clerk's face clear of the service lamp.
+	var shade := pipe(Vector3(10.61,1.709,4.08),Vector3(10.68,1.89,3.995),0.209,"enamel")
+	var bell := shade.mesh as CylinderMesh
+	bell.top_radius = 0.078
+	bell.radial_segments = 32
+	pipe(Vector3(10.607,1.7,4.084),Vector3(10.61,1.708,4.08),0.185,"lamp")
+	lamp(Vector3(10.54,1.55,4.2),Color("ffcf93"),1.42,3.25)
+	lamp(Vector3(5.76,2.18,0.92),Color("ffe1b9"),1.08,5.8)
+	lamp(Vector3(9.94,1.98,5.1),Color("ffe2bf"),0.64,2.55)
+	lamp(Vector3(8.84,2.58,9.25),Color("b8d3e2"),1.15,6.1)
+	lamp(Vector3(4.95,2.68,11.47),Color("d4e4ef"),1.18,6.4)
 
 func _laundry() -> void:
 	section("Residential")

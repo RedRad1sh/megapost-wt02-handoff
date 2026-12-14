@@ -36,8 +36,12 @@ func _Window12C() -> void:
 	box("SouthB", Vector3(9.5, 2.325, 12.175), Vector3(5, 4.65, 0.35), "wall")
 	box("Kitchen", Vector3(1.95, 1.25, 3.15), Vector3(1.9, 2.5, 2.7), "iron")
 	sign_at("12-С", Vector3(10.85, 3.53, 5), -PI/2, 0.0056)
-	box("ServiceLightLens", Vector3(9, 3.67, 5), Vector3(1.15, 0.1, 0.19), "lamp", false)
-	lamp(Vector3(9, 3.47, 5), Color(1, 0.78, 0.50, 1), 1.25, 12)
+	box("ServiceLightLens", Vector3(8.7, 3.86, 5), Vector3(0.17, 0.08, 1.36), "lamp", false)
+	box("Bench",Vector3(2.04,0.42,0.42),Vector3(2.89,0.1,0.55),"oak")
+	box("DoorBeam",Vector3(5,3.98,11.86),Vector3(4,1.34,0.28),"wall")
+	box("Files",Vector3(11.62,1.34,1.01),Vector3(0.76,2.68,1.98),"iron")
+	box("ReturnLocker",Vector3(0.34,1.22,8.52),Vector3(0.68,2.44,4.32),"dark")
+	lamp(Vector3(8.7, 3.61, 5), Color("ffdfb6"), 1.16, 10)
 
 func _BackStreet() -> void:
 	section("BackStreet")
