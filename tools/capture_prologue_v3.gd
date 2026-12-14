@@ -20,7 +20,7 @@ const VIEWS := [
 	["06_climb",Vector3(84,-37.12,73),Vector3(79.85,-33.5,83.5)],
 	["06_grip",Vector3(82.43,-33.32,84.22),Vector3(74,-31.44,82.8)],
 	["07_ring",Vector3(91.62,-27.9,64.11),Vector3(99.76,-21.6,55.55)],
-	["07_pump",Vector3(103.2,-23.04,50.37),Vector3(105.5,-24.36,54.8)],
+	["07_pump",Vector3(107.9,-22.42,50.95),Vector3(106,-24.45,54.9)],
 	["07_kick",Vector3(110.45,-22.32,56.12),Vector3(111.35,-20.3,61.73)],
 	["08_main",Vector3(108.79,-18.17,61.25),Vector3(82,-10.51,63.22)],
 	["08_gap",Vector3(67,-8.72,63.4),Vector3(58.28,-10.07,63.33)],
@@ -122,6 +122,14 @@ func capture() -> bool:
 		if not camera.is_current() or not camera.is_position_in_frustum(q.to_global(view[2])):
 			push_error("Invalid camera pose "+id)
 			return false
+		if id=="07_pump":
+			# The first sight of 781 is occluded. Capture the second sight,
+			# once the observer clears the column on the far side of the well.
+			var query := PhysicsRayQueryParameters3D.create(camera.global_position,q.to_global(view[2]))
+			var blocker: Node = q.get_world_3d().direct_space_state.intersect_ray(query).get("collider")
+			if blocker and blocker!=session.q.warden and not session.q.warden.is_ancestor_of(blocker):
+				push_error("Warden hidden by "+str(blocker.get_path()))
+				return false
 		if audit:
 			print("POSE ",id," ",camera.global_position)
 			continue
