@@ -78,6 +78,27 @@ func interact(at: Vector3, what: String) -> bool:
 	await wait_ticks(2)
 	return true
 
+# Measure rendered faces, not physics hits. A ray can return the intended
+# floor even when a second, differently shaded surface covers the same area.
+func _check_floors() -> void:
+	var inv := q.global_transform.affine_inverse()
+	var tops: Array[AABB] = []
+	for n: GeometryInstance3D in q.find_children("*","GeometryInstance3D",true,false):
+		if not n.is_visible_in_tree(): continue
+		var xf := inv * n.global_transform
+		if n is MeshInstance3D and n.mesh is BoxMesh:
+			tops.append(xf * n.mesh.get_aabb())
+		elif n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh is BoxMesh:
+			var mm: MultiMesh = n.multimesh
+			for i in mm.instance_count:
+				tops.append((xf * mm.get_instance_transform(i)) * mm.mesh.get_aabb())
+	for sample in [Vector2(16.7,5),Vector2(10.2,5),Vector2(13,15)]:
+		var count := 0
+		for box in tops:
+			if absf(box.end.y) < 0.001 and Rect2(box.position.x,box.position.z,box.size.x,box.size.z).has_point(sample):
+				count += 1
+		check(count==1,"one visible floor at %s (got %d)" % [sample,count])
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	quick = args.has("fast")
@@ -90,6 +111,7 @@ func run() -> void:
 	root.add_child(scene)
 	q = scene.q
 	actor = scene.player
+	_check_floors()
 	var streamer := scene.get_node("WorldStreamer")
 	for i in 2500:
 		await physics_frame

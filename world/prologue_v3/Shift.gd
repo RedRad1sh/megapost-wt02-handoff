@@ -204,7 +204,10 @@ func _far_span() -> void:
 			if rng.randf()<0.45:
 				box("Light",Vector3(x,y+3.85,119.07),Vector3(3.24,0.12,0.088),"lamp",false)
 	# Bearing and lower cable trays connect the rib cluster to the cantilever.
-	box("Keel",Vector3(13,-46,12),Vector3(9,92,19),"wall")
+	# 12-C and 6-B share this support. Bury its crown inside the thinner
+	# 45 cm floor. Behind the rooms (z >= 12) retain the exposed deck at y=0.
+	box("Keel",Vector3(13,-46.19,7.25),Vector3(9,91.62,9.5),"wall")
+	box("KeelRear",Vector3(13,-46,16.75),Vector3(9,92,9.5),"wall")
 	box("Trunk",Vector3(13,-50,60),Vector3(10,13,117),"wall")
 	box("Collector",Vector3(52,-90,115),Vector3(118,6,14),"dark")
 	for x in [1.2,95.3]:
