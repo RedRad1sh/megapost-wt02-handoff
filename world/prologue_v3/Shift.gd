@@ -248,7 +248,7 @@ func _pump() -> void:
 
 func animate_quarter(p: Vector3, t: float, dt: float, order: Node) -> void:
 	carriage.position.x = 48+35*sin(t*0.12)
-	line.advance(dt)
+	line.update_for_courier(p,dt)
 	drive.position.x = 25+fposmod(t*1.4,16)
 	var repair := smoothstep(8.05,8.47,order.elapsed)
 	wheel.rotation.y = -0.39*(1.0-repair)

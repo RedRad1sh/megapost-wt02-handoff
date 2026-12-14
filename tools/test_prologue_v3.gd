@@ -123,6 +123,19 @@ func galleries() -> void:
 	check(absf(pos().y)<0.16 and actor.is_on_floor(),"return to counter")
 	await interact(Vector3(10.7,1.2,5),"Взять")
 
+func mezzanine() -> void:
+	if not await path([Vector2(-6.3,56.6),Vector2(-6.3,72.04),Vector2(-12.2,72.04)]): return
+	if not check(absf(pos().y+36)<0.16,"freight stair turn"): return
+	if not await path([Vector2(-12.2,56.92),Vector2(17,56.92)]): return
+	if not check(absf(pos().y+30.1)<0.16 and q.line.scanned,"observation gallery"): return
+	if not await path([Vector2(-12.2,56.92),Vector2(-12.2,72.04),Vector2(-6.3,72.04),Vector2(-6.3,56.6)]): return
+	if not await path([Vector2(-2.8,56.6),Vector2(-2.8,82)]): return
+	if not check(absf(pos().y+44.39)<0.16,"lower service pit"): return
+	if not await path([Vector2(-2.8,55),Vector2(8.7,55),Vector2(8.7,68.4),Vector2(20.3,68.4),Vector2(20.3,82)]): return
+	if not check(absf(pos().y+43.55)<0.16,"east dock via upright bypass"): return
+	if not await path([Vector2(20.3,68.4)]): return
+	check(absf(pos().y+42)<0.16 and actor.is_holding_something,"return with parcel")
+
 func route() -> void:
 	Input.action_press("grapple")
 	actor._try_grapple()
@@ -137,7 +150,13 @@ func route() -> void:
 	if not await interact(Vector3(-12.65,1.07,42.6),"подъёмник"): return
 	await wait_ticks(465)
 	if not check(absf(pos().y + 42) < 0.1 and actor.is_on_floor(),"loaded descent -42 m"): return
-	if not await path([Vector2(-10,51),Vector2(-12,55),Vector2(-12,68.5),Vector2(-3,68.5)]): return
+	check(q.line.clock==0,"first cassette still inside feed")
+	if not await path([Vector2(-10,51),Vector2(-12,55)]): return
+	check(q.line.clock>0 and not q.line.scanned,"first feed starts on entry")
+	if OS.get_cmdline_user_args().has("mezzanine"):
+		await mezzanine()
+		return
+	if not await path([Vector2(-12,68.5),Vector2(-3,68.5)]): return
 	if not await sorting(): return
 	if not await wall_run(): return
 	if not await path([Vector2(72.9,70.7)]): return

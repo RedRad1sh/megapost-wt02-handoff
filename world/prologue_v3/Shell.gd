@@ -120,7 +120,7 @@ func _Sorting() -> void:
 	box("LowGuide",Vector3(3.05,-41,66.125),Vector3(6.5,2,0.25),"wall")
 	box("BeltBearing",Vector3(3.05,-41,70.525),Vector3(6.5,2,0.25),"wall")
 	box("Intake",Vector3(5.06,-40.95,62.1),Vector3(2.5,2.1,7.8),"iron")
-	box("InfeedUnderpass",Vector3(5.06,-40.04,54.62),Vector3(2.86,0.28,3.24),"iron")
+	box("InfeedUnderpass",Vector3(5.06,-39.95,54.62),Vector3(2.86,0.1,3.24),"iron")
 	box("Mouth",Vector3(5.06,-40.95,57.22),Vector3(3.12,2.1,1.96),"reveal")
 	box("Hood",Vector3(5.06,-37.41,57.22),Vector3(3.12,0.37,1.96),"wall")
 	for x in [3.64,6.48]:
@@ -132,7 +132,15 @@ func _Sorting() -> void:
 		var x: float = (span.x+span.y)*0.5
 		var length: float = span.y-span.x
 		box("Apron",Vector3(x,-42.36,72.58),Vector3(length,0.72,2.96),"paving")
-		box("Coping",Vector3(x,-41.43,73.85),Vector3(length,1.14,0.42),"ashlar")
+	# The courier can clear a parapet. Give both sides of the machinery
+	# a way back to the public level without climbing the moving platforms.
+	for span in [Vector2(-17,-4.06),Vector2(-1.54,3.56),Vector2(6.56,19.04),Vector2(21.56,22)]:
+		box("Coping",Vector3((span.x+span.y)*0.5,-41.43,73.85),Vector3(span.y-span.x,1.14,0.42),"ashlar")
+	for x in [-2.8,20.3]:
+		var bottom: float = -44.39 if x<0 else -43.55
+		ramp("Maintenance",Vector3(x,-42,74.06),Vector3(x,bottom,80.22),2.52,"paving")
+		for side in [-1,1]:
+			box("Threshold",Vector3(x+1.236*side,-41.16,74.085),Vector3(0.051,0.31,0.063),"cold",false)
 	for x in [3.39,6.73]:
 		box("SideGuard",Vector3(x,-40.82,72.37),Vector3(0.34,2.36,2.54),"iron")
 	box("LipGuard",Vector3(5.06,-40.95,70.88),Vector3(2.99,2.1,0.44),"dark")

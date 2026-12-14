@@ -23,6 +23,10 @@ func cycle(mirror: bool, rig: bool) -> void:
 	room.group.add_child(drone)
 	var line := Line.new()
 	line.build(room,drone,rig)
+	line.update_for_courier(Vector3(-10,-42,48),10.0)
+	check(line.clock==0 and not line.scanned,"intake waits for arrival")
+	line.update_for_courier(Vector3(-10,-42,53),1.0/60)
+	check(line.clock>0,"vestibule cues line")
 	var seen := {}
 	var jump := 0.0
 	var last := Vector3.ZERO
@@ -30,7 +34,7 @@ func cycle(mirror: bool, rig: bool) -> void:
 	var mounted := false
 	var correct := true
 	for frame in 7100:
-		line.advance(1.0/60)
+		line.update_for_courier(Vector3(-10,-42,48),1.0/60)
 		var p := room.to_local(line.cassette.global_position)
 		if line.cassette.visible and was_visible:
 			jump = maxf(jump,last.distance_to(p))

@@ -58,7 +58,14 @@ func build(room: Node3D, drone: Node3D, use_model := true) -> void:
 	q.group.add_child(cassette)
 	lower = _table("FeedLift",5.06,DROP_Z,FEED)
 	upper = _table("DispatchLift",5.06-RUN,A.z,A.y)
-	stripe = q.box("OpticalSweep",Vector3.ZERO,Vector3(1.86,0.038,0.06),"cold",false)
+	# The horizontal beam is above eye level. Fold it down the sides of
+	# the six-metre case so a courier below can see the code pass the reader.
+	stripe = q.box("OpticalSweep",Vector3.ZERO,Vector3(2.12,0.038,0.06),"cold",false)
+	var station: Node3D = q.group
+	q.group = stripe
+	for side in [-1,1]:
+		q.box("ReadLine",Vector3(side*1.06,-0.929,0),Vector3(0.032,1.87,0.056),"cold",false)
+	q.group = station
 	lens = OmniLight3D.new()
 	lens.light_color = Color("bde6ef")
 	lens.omni_range = 2.4
@@ -104,11 +111,18 @@ func _read_head() -> void:
 	lens.visible = reading
 	if reading and not scanned:
 		scanned = true
-		sound.play(q,stripe.position,"scan",-9,13)
+		sound.play(q,stripe.position,"scan",-5,21)
 	if stage==Stage.FEEDING:
 		scanner.position.z = clampf(cassette.position.z,61.5,64.5)
 	var direction: Vector3 = Vector3(5.06,FEED+2.06,SCAN_Z)-scanner.position
 	scanner.basis = Basis.looking_at(direction,Vector3.UP,true)
+
+func update_for_courier(p: Vector3,dt: float) -> void:
+	# Cue the first load at the vestibule. After that it runs independently,
+	# even when the courier backtracks or explores the observation deck.
+	if clock==0 and (p.y > -36 or p.z<52.6 or p.z>94 or p.x < -17 or p.x>22):
+		return
+	advance(dt)
 
 func advance(dt: float) -> void:
 	clock += dt

@@ -1,15 +1,20 @@
 extends SceneTree
 ## Godot --fixed-fps 60 -s tools/capture_prologue_v3.gd [-- mirror]
 ## Independent save and observer. The route test drives the actual player.
+const Line := preload("res://world/prologue_v3/FreightLine.gd")
 const VIEWS := [
-	["01_entry",Vector3(3.64,1.67,2.78),Vector3(10.64,0.97,2.332)],
+	["01_entry",Vector3(-7.55,1.66,11.02),Vector3(5.18,7.86,5.44)],
+	["01_gallery",Vector3(-0.81,7.1,2.86),Vector3(5.26,9.12,12.2)],
 	["01_heater",Vector3(5.64,1.64,3.32),Vector3(5.93,0.585,0.64)],
 	["01_cart",Vector3(6.41,1.64,8.85),Vector3(9.82,1.04,7.88)],
 	["01_window",Vector3(8.85,1.49,4.53),Vector3(10.8,1.33,5.08)],
-	["01_exit",Vector3(8.99,1.57,5.34),Vector3(5.18,1.60,11.86)],
+	["01_exit",Vector3(8.54,1.66,5.32),Vector3(-4.2,5.52,12)],
 	["02_street",Vector3(4.29,1.62,12.39),Vector3(4.62,1.47,20)],
 	["03_lift",Vector3(-10,1.61,37.2),Vector3(-11.3,1.46,43.0)],
-	["04_sorting",Vector3(-10.65,-40.36,68.12),Vector3(2.1,-40.22,68.23)],
+	["04_sorting",Vector3(-10,-40.32,55.45),Vector3(1.2,-31.6,70.1)],
+	["04_scan",Vector3(-2.84,-40.32,62),Vector3(6.1,-37.91,63.04)],
+	["04_carrier",Vector3(15.5,-40.32,72.88),Vector3(6.1,-39.15,81.72)],
+	["04_dispatch",Vector3(10.61,-40.32,70.08),Vector3(3,-33.5,81.65)],
 	["05_slit",Vector3(46.52,-40.32,68.9),Vector3(46.8,-36.6,115)],
 	["06_seam",Vector3(59.51,-40.34,68.71),Vector3(69.1,-41.6,70)],
 	["07_pump",Vector3(103.2,-23.04,50.37),Vector3(105.5,-24.36,54.8)],
@@ -68,10 +73,28 @@ func run() -> void:
 		print("PNG ", ProjectSettings.globalize_path(out))
 	quit(0 if ok else 1)
 
+# Only advance the capture session. Never move the cargo by hand or
+# change the player's save. Bound the wait in case an animation is absent.
+func seek_line(id: String) -> bool:
+	var line: Line = session.q.line
+	for step in 3000:
+		match id:
+			"04_scan":
+				if line.stripe.visible and line.elapsed>=4.22: return true
+			"04_carrier":
+				if line.stage==Line.Stage.CROSSING and line.elapsed>=0.65: return true
+			"04_dispatch":
+				if line.stage==Line.Stage.DISPATCH and line.elapsed>=2.8: return true
+			_: return true
+		line.advance(1.0/60)
+	push_error("Missing freight pose "+id)
+	return false
+
 func capture() -> bool:
 	var q: Node3D = session.q
 	for view in VIEWS:
 		var id: String = view[0]
+		if not seek_line(id): return false
 		if id=="01_exit":
 			if not session.order.take():
 				return false
@@ -81,6 +104,8 @@ func capture() -> bool:
 			for i in 236: await physics_frame
 		camera.look_at_from_position(q.to_global(view[1]),q.to_global(view[2]),Vector3.UP)
 		camera.fov = 36 if id=="10_intake" else 54
+		if id in ["01_exit","01_gallery","04_sorting","04_dispatch"]:
+			camera.fov = 68
 		if id=="01_entry":
 			camera.global_transform = session.player.camera.global_transform
 			camera.fov = session.player.camera.fov

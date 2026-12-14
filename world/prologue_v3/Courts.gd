@@ -131,10 +131,24 @@ func _transfer() -> void:
 	# feed mouth stays level. These stairs give a look back onto the line.
 	_flight(Vector3(-6.3,-42,58.4),Vector3(-6.3,-36,70.2),3.4)
 	_mass(Vector3(-6.3,-36.52,72.05),Vector3(4.05,1.04,3.7),"wall","Turn")
-	_walk(Vector3(-17,-36,72.05),Vector3(-8.325,-36,72.05),3.7)
+	# The north parapet stops at the return flight. Keep a clear 2.45 m
+	# between its cheek walls all the way to the landing.
+	_walk(Vector3(-17,-36,72.05),Vector3(-8.325,-36,72.05),3.7,false)
+	for limits in [Vector2(-17,-13.7),Vector2(-10.7,-8.325)]:
+		_mass(Vector3((limits.x+limits.y)/2,-35.47,70.36),Vector3(limits.y-limits.x,1.06,0.31),"ashlar","Guard")
+	_mass(Vector3(-6.3,-35.47,73.745),Vector3(4.05,1.06,0.31),"ashlar","Guard")
+	_mass(Vector3(-4.43,-35.47,71.9),Vector3(0.31,1.06,3.39),"ashlar","Guard")
 	_flight(Vector3(-12.2,-36,70.2),Vector3(-12.2,-30.1,58.55),3.0)
 	_mass(Vector3(-12.2,-30.62,56.92),Vector3(3.42,1.04,3.26),"wall","Turn")
 	_walk(Vector3(-10.49,-30.1,56.92),Vector3(22,-30.1,56.92),3.26)
+	_mass(Vector3(-12.2,-29.57,55.44),Vector3(3.42,1.06,0.30),"ashlar","Guard")
+	_mass(Vector3(-13.75,-29.57,57.07),Vector3(0.32,1.06,2.96),"ashlar","Guard")
+	# Sealed operator access on the other end of the observation deck.
+	slab("reveal",Vector3(21.94,-28.42,56.92),Vector3(0.16,3.36,2.91))
+	for s in [-1,1]:
+		slab("iron",Vector3(21.84,-28.83,56.92+0.535*s),Vector3(0.09,2.54,1.043))
+		slab("dark",Vector3(21.787,-28.45,56.92+0.535*s),Vector3(0.022,0.79,0.628))
+	slab("cold",Vector3(21.79,-27.29,56.92),Vector3(0.17,0.057,1.9))
 	_mass(Vector3(-7.48,-39.52,71.12),Vector3(0.82,4.96,1.2),"wall","Knee")
 	for x in [-15.91,-8.67]:
 		_span(Vector3(-14.86,-39,72.08),Vector3(x,-36.42,72.08),2.02,0.91)
@@ -236,6 +250,21 @@ func _residential() -> void:
 	_walk(Vector3(-16.4,9.58,1.65),Vector3(11.46,9.58,1.65),3.3,false)
 	_mass(Vector3(11.22,10.05,6.59),Vector3(0.48,8.03,12.45),"paving","StairGable")
 	q.sign_at("12",Vector3(10.928,10.7,5.12),-PI/2,0.053).modulate = Color("495052")
+	# The wall behind the climbing flight doubles as the outer wall of
+	# three subdivided homes. A continuous lintel keeps the pier legible.
+	slab("ashlar",Vector3(10.74,13.43,6.81),Vector3(0.78,0.4,9.78))
+	for i in 3:
+		var bay := Vector3(10.92,12.58,3.54+i*3.26)
+		slab("reveal",bay,Vector3(0.26,1.35,3.07))
+		slab("paving",bay+Vector3(-0.15,-0.699,0),Vector3(0.61,0.126,3.16))
+		for j in 4:
+			var pane := bay+Vector3(-0.152,0,j*0.71-1.065)
+			var occupied := i==1 or (i==2 and j<2 and tenancy%2==0)
+			slab("lamp" if occupied else "dark",pane,Vector3(0.045,1.072,0.658))
+			if occupied:
+				var fall := 0.18+0.13*((j+1)%3)
+				slab("cloth",pane+Vector3(-0.052,0.536-fall*0.5,0),Vector3(0.051,fall,0.662))
+		slab("iron",bay+Vector3(-0.19,-0.123,0),Vector3(0.086,0.057,2.88))
 	_mass(Vector3(8.99,10.37,15.24),Vector3(3.16,1.1,0.26),"ashlar","Guard")
 	_mass(Vector3(10.44,10.37,13.95),Vector3(0.26,1.1,2.32),"ashlar","Guard")
 	for z in [1.32,10.48]:
@@ -258,6 +287,9 @@ func _residential() -> void:
 		var y := 5.44+i*4.44
 		if i>0:
 			_walk(Vector3(11.46,y,21.94),Vector3(-16.4,y,21.94),3.36,false)
+		else:
+			# The stair replaces the western portion of this access deck.
+			_mass(Vector3(-3.72,5.08,22.775),Vector3(12.92,0.72,1.69),"wall","Landing")
 		_bays(Vector3(-14.38,y,23.53),7,3.87,-1)
 	_bays(Vector3(-14.32,0,23.47),4,3.84,-1)
 	_bays(Vector3(-13.94,13.43,0.09),6,3.93,1)
@@ -265,7 +297,10 @@ func _residential() -> void:
 	# in the open space between them and the service window.
 	for x in [-12.82,-8.84,-4.88]:
 		bar("iron",Vector3(x,0,23.02),Vector3(x,23.85,23.02),0.116)
-	for at in [Vector3(-14,2.37,22.64),Vector3(2,7.77,22.68),Vector3(-6,15.87,0.89)]:
+	for at in [Vector3(-14,2.37,22.64),Vector3(3.2,7.77,22.68),Vector3(-6,15.87,0.89)]:
+		for end in [0.0,4.08]:
+			var pin: Vector3 = at+Vector3.RIGHT*end
+			bar("iron",pin,pin+Vector3.BACK*(0.91 if pin.z>20 else -0.84),0.032)
 		for i in 6:
 			var a: Vector3 = at+Vector3(i*0.68,-0.125*sin(i*PI/6),0)
 			var b: Vector3 = at+Vector3((i+1)*0.68,-0.125*sin((i+1)*PI/6),0)

@@ -44,6 +44,12 @@ func sightlines() -> void:
 	for x in [-14,-5,3.5,10,16,21]:
 		for z in [54,63,68.5,73.5]:
 			points.append(Vector3(x,-42,z))
+	# Both sides of the new courts, including the upper stair landings and
+	# the two lower levels that can be reached over the parapet.
+	points.append_array([Vector3(-7.55,0,11.02),Vector3(-1,5.44,2.92),
+		Vector3(8.99,9.82,14.04),Vector3(-11.46,5.44,20.37),Vector3(-0.4,0,16.84),
+		Vector3(-6.3,-36,72.04),Vector3(-12.2,-30.1,56.92),Vector3(17,-30.1,56.92),
+		Vector3(-2.8,-44.39,82),Vector3(20.3,-43.55,82)])
 	var leaks := 0
 	var count := 0
 	for p in points:
