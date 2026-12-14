@@ -67,6 +67,11 @@ func _clock() -> void:
 func _plans() -> void:
 	var count:=0
 	var ground:=0
+	var output:FileAccess
+	var args:=OS.get_cmdline_user_args()
+	if not args.is_empty():
+		output=FileAccess.open(args[0],FileAccess.WRITE)
+		if not check(output!=null,"Cannot write dock geometry"): return
 	for x in range(-2,3):
 		for z in range(-2,3):
 			var k:=Vector2i(x,z)
@@ -84,6 +89,13 @@ func _plans() -> void:
 					var shapes:=[]
 					Dock.new(m,shapes,plan,true).build()
 					check(m.collide and m.solid_specs().is_empty(),"Leaked detail collision")
+					if output:
+						for entry in m.boxes:
+							var xf:=Job.Parts.draw_transform(entry)
+							var s:=xf.basis.get_scale()
+							if xf.basis!=Basis.from_scale(s): continue
+							var c:=xf.origin
+							output.store_csv_line(PackedStringArray([count,entry[1].to_html(),c.x,c.y,c.z,s.x,s.y,s.z]))
 					for a:float in plan.stops:
 						for spec in shapes:
 							var p:Vector3=spec[1].origin-plan.origin
@@ -94,6 +106,9 @@ func _plans() -> void:
 								check(p.y-half.y>=Dock.OPEN-0.001,"Blocked passage")
 					count+=1
 					if t==0: ground+=1
+	if output:
+		check(output.get_error()==OK,"Could not export dock geometry")
+		output.close()
 	print("Dispatch lines in 25 lots=",count," tier zero=",ground)
 	check(ground>=1 if Job.C.DISTRICT_EVENTS else count==0,"Coverage")
 
@@ -123,12 +138,18 @@ func _cross(k:Vector2i,side:Vector2i,phase:float) -> void:
 	var ok:=await _jump(1)
 	if ok:
 		var wait:=0
+		var release_seen:=false
 		while wait<1400:
 			var u:=_local()
+			if not release_seen and vehicle.has_node("PressureRelease"):
+				var mist:=vehicle.get_node("PressureRelease") as CPUParticles3D
+				check(mist.one_shot and mist.direction.dot(q.z)>0.9 and mist.global_position.y>q.origin.y+5,"Unsafe exhaust")
+				release_seen=true
 			if absf(u.x-q.stops[1-idx])<0.03 and absf(vehicle.deck.position.dot(q.x)-q.stops[1-idx])<0.02: break
 			if u.y< -0.5 or absf(u.x-vehicle.deck.position.dot(q.x))>4.9: break
 			wait+=1
 			await physics_frame
+		check(release_seen==(phase==0.0),"Pressure release out of sequence")
 		ok=check(wait<1400 and absf(_local().x-q.stops[1-idx])<0.35,"Lost rider "+str(_local()))
 		if ok:
 			for i in 10: await physics_frame
@@ -136,6 +157,27 @@ func _cross(k:Vector2i,side:Vector2i,phase:float) -> void:
 	for action in ["move_forward","sprint","jump"]: Input.action_release(action)
 	print("Transit ",k," pass=",ok," local=",_local())
 	host.stream_ready=false
+	# The car has left. The gate must release a late rider, hold while
+	# crossing the threshold and close once the bridge is clear.
+	var away:=host.district.seconds+(15.0 if idx==0 else 20.0)
+	var end:Vector3=q.origin+q.x*q.stops[1-idx]
+	vehicle._apply(away,Vector3.INF,0,true)
+	check(vehicle._open[1-idx]<0.01,"Unattended shutter left open")
+	vehicle._apply(away,end+q.z*3.1,1,false)
+	vehicle._apply(away,end+q.z*0.8,1,false)
+	check(vehicle._open[1-idx]>0.99,"Rider locked out or crushed")
+	vehicle._apply(away,end-q.z*2.35,1,false)
+	check(vehicle._open[1-idx]<0.01,"Shutter did not close")
+	await physics_frame
+	await physics_frame
+	var saved:=vehicle.deck.position
+	check(absf(saved.dot(q.x)-stop)<0.02,"Car did not reach return stop")
+	host.district.seconds=away
+	host.remove_child(chunk)
+	host.add_child(chunk)
+	await physics_frame
+	await physics_frame
+	check(vehicle.deck.position.is_equal_approx(saved),"Rail reset on reload")
 	host.player.free()
 	chunk.free()
 	await physics_frame

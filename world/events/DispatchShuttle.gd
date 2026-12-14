@@ -14,6 +14,7 @@ var shutters:Array[AnimatableBody3D]=[]
 var signals:Array[Node3D]=[]
 var _world:Node
 var _open := Vector2.ZERO
+var _previous_phase:float
 
 # Four express legs then six quieter legs. Each interval ends at rest.
 # X is the rail fraction, Y and Z are the two shutter openings.
@@ -102,7 +103,18 @@ func _physics_process(delta:float) -> void:
 	_apply(_world.district.seconds,_world.player.global_position,delta,false)
 
 func _apply(clock:float,player:Vector3,delta:float,initial:bool) -> void:
-	var state:=schedule(Cycle.phase(q.centre,clock))
+	var t:=Cycle.phase(q.centre,clock)
+	# Bleed each end once per shift before its first express departure.
+	# An arriving chunk never replays an earlier warning.
+	if not initial and t<21.0:
+		var i:=0 if t<15.0 else 1
+		var release_at:=5.0+15.0*i
+		if _previous_phase<release_at and t>=release_at:
+			var vent:Vector3=q.origin+q.x*(q.stops[i]+Dock.VENT.x)+Vector3.UP*Dock.VENT.y+q.z*Dock.VENT.z
+			if vent.distance_squared_to(player)<95.0*95.0:
+				_world.district.vent(self,vent,q.z)
+	_previous_phase=t
+	var state:=schedule(t)
 	deck.position=q.x*lerpf(q.stops[0],q.stops[1],state.x)+q.z*Dock.AXLE+Vector3.UP*TOP
 	for i in 2:
 		var desired:=state[i+1]

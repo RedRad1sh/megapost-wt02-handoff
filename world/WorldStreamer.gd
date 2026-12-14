@@ -70,6 +70,7 @@ func _initialise() -> void:
 		player = get_tree().get_first_node_in_group("player_courier") as Node3D
 	startup_trace.append([Time.get_ticks_msec(), "init"])
 	_apply_atmosphere()
+	if C.DISTRICT_EVENTS: district.prepare()
 	GameSettings.apply_graphics(get_tree())
 	Giga.build_landmarks(self)
 	startup_trace.append([Time.get_ticks_msec(), "giga"])

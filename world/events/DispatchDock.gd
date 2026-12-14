@@ -10,6 +10,7 @@ const AXLE := EDGE+JUMP+WIDTH*0.5
 const HALF_GATE := 2.6
 const OPEN := 3.75
 const RAIL := Color("#343d41")
+const VENT := Vector3(3.35,5.92,2.95)
 
 static func plan(b:Dictionary,roof:Dictionary,dock:Dictionary) -> Dictionary:
 	if not C.DISTRICT_EVENTS or b.long or not roof.is_empty(): return {}
@@ -41,6 +42,10 @@ func build() -> void:
 	for a:float in q.stops:
 		# The bridge ends exactly at Z=0. Only this cheek carries the apron.
 		block(a-4.1,a+4.1,-1.26,0,0,EDGE,stone,Parts.DECK)
+		var outlet:=point(Vector3(a,0,0)+VENT)
+		mesh.tube(outlet-q.z*0.97,outlet-q.z*0.25,0.31,STEEL)
+		mesh.tube(outlet-q.z*0.25,outlet-q.z*0.065,0.43,RAIL)
+		mesh.tube(outlet-q.z*0.065,outlet,0.265,Color("#151c1d"),Parts.DARK,0.001)
 		for sign_x:float in [-1,1]:
 			var u:=a+sign_x*3.35
 			block(u-0.75,u+0.75,0,7.88,0,1.98,cast)
