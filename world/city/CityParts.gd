@@ -115,9 +115,9 @@ func beam_xf(xf: Transform3D, size: Vector3, color: Color, kind: float) -> void:
 	boxes.append([Transform3D(xf.basis * Basis.from_scale(size), xf.origin), color, Color(kind, 0, 0, 0), collide])
 
 
-func tube(a: Vector3, b: Vector3, radius: float, color: Color, kind: float = METAL) -> void:
+func tube(a: Vector3, b: Vector3, radius: float, color: Color, kind: float = METAL, min_length_sq := 0.01) -> void:
 	var d := b - a
-	if d.length_squared() < 0.01:
+	if d.length_squared() < min_length_sq:
 		return
 	var basis := Basis(Quaternion(Vector3.UP, d.normalized()))
 	tubes.append([Transform3D(basis * Basis.from_scale(Vector3(radius * 2.0, d.length(), radius * 2.0)), (a + b) * 0.5), color, Color(kind, 0, 0, 0), collide])
@@ -248,17 +248,21 @@ func commit(parent: Node3D, origin: Vector3, with_props := true, prepared_facade
 	# Range checks use the MultiMesh centre. A WALK chunk spans 520 m,
 	# so a single chunk-wide batch can vanish under the player's feet.
 	for id: String in street:
+		# Millimetre-thin labels and paper need a shorter range than their
+		# supports, before their depth separation becomes sub-pixel.
+		var small := id in ["scrap","tin","label","note"]
+		var cell_size := 16.0 if small else 64.0
 		var cells := {}
 		for entry: Array in street[id]:
-			var cell := Vector3i((draw_transform(entry).origin / 64.0).floor())
+			var cell := Vector3i((draw_transform(entry).origin / cell_size).floor())
 			if not cells.has(cell): cells[cell] = []
 			cells[cell].append(entry)
 		var mesh := StreetMeshes.mesh(id)
 		for batch: Array in cells.values():
 			var detail := _instance(batch, mesh, StreetMeshes.material(mat), origin)
 			detail.name = "Street_" + id
-			detail.visibility_range_end = 86.0 if id in ["scrap","tin","label","note"] else 160.0
-			detail.visibility_range_end_margin = 6.0
+			detail.visibility_range_end = 32.0 if small else 160.0
+			detail.visibility_range_end_margin = 2.0 if small else 6.0
 			parent.add_child(detail)
 	StreetNotes.attach(parent,origin,street_notes)
 	if not boxes.is_empty() and (prepared_facades & 1) == 0:

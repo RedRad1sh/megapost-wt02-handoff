@@ -17,13 +17,17 @@ func check(ok:bool,what:String) -> void:
 	errors += 1
 
 func _run() -> void:
-	for id in ["case","pipe","label","barrel","bag","tin","carton","scrap","note"]:
+	var ids := ["case","pipe","label","barrel","bag","tin","carton","scrap","note","wheel","reel"]
+	for id in ids:
 		_geometry(id)
 	for pool in [Notes.FREIGHT,Notes.RECLAIM,Notes.RECORDS,Notes.REPAIR]:
 		for i in pool.size():
-			var text := Notes.pick(pool,i*8)
+			var text := Notes.pick(pool,i,100)
 			check(text==pool[i] and not seen.has(text[1]),"Duplicate note "+str(text[0]))
 			seen[text[1]] = true
+	var uniforms := Meshes.SURFACE.get_shader_uniform_list().map(func(p): return p.name)
+	for param in ["tex_metal","nrm_metal","mean_lin","ink"]:
+		check(param in uniforms,"Missing street shader parameter "+param)
 	var player = load("res://player/PlayerCourier.tscn").instantiate()
 	player.get_node("Head/Camera3D/HandSocket/HeldParcelSlot").set_script(null)
 	root.add_child(player)
@@ -35,7 +39,7 @@ func _run() -> void:
 	if Job.C.V10_DETAIL_PERCENT==100: check(not a.is_empty(),"No starting notes")
 	if Job.C.V10_DETAIL_PERCENT==0: check(sheets==0,"Notes left after dressing disabled")
 	player.free()
-	print("Street meshes=9 unique texts=",seen.size()," readable sheets incl. reload=",sheets," errors=",errors)
+	print("Street meshes=",ids.size()," unique texts=",seen.size()," readable sheets incl. reload=",sheets," errors=",errors)
 	quit(1 if errors else 0)
 
 func _geometry(id:String) -> void:
@@ -66,11 +70,12 @@ func _chunk(key:Vector3i,player) -> Dictionary:
 	await physics_frame
 	await physics_frame
 	var found := {}
+	var rendered := 0
 	for child in chunk.get_children():
 		if child is MultiMeshInstance3D and child.multimesh.mesh==Meshes.mesh("note"):
-			sheets += child.multimesh.instance_count
+			rendered += child.multimesh.instance_count
 			var box:AABB = child.multimesh.custom_aabb
-			check(box.size.length()<114.0 and child.visibility_range_end>box.size.length()*0.5+5,"Note culling cell too wide")
+			check(box.size.length()<29.0 and child.visibility_range_end>box.size.length()*0.5+5,"Note culling cell too wide")
 		if not child.has_method("interact_with_courier") or not child is StaticBody3D: continue
 		var point:Vector3 = child.global_position
 		var support := point-Vector3.UP*0.005
@@ -82,6 +87,8 @@ func _chunk(key:Vector3i,player) -> Dictionary:
 		player.interact_ray.force_raycast_update()
 		check(player.interact_ray.get_collider()==child,"Blocked note "+str(point))
 		check(player.get_interaction_prompt().contains(text[0]),"Missing read prompt "+str(point))
+	sheets += rendered
+	check(rendered==found.size(),"Different number of paper meshes and ray targets")
 	check(found.size()==expected.size(),"Missing street notes "+str(key))
 	chunk.free()
 	await physics_frame

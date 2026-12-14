@@ -55,10 +55,11 @@ func hull(u:float,bottom:float,v:float,w:float,h:float,d:float) -> void:
 	solids.append([_size(w,h,d),Transform3D(Basis.IDENTITY,_pt(u,bottom+h*0.5,v))])
 
 func tube(a:Vector3,b:Vector3,r:float,tone:Color) -> void:
-	p.tube(_pt(a.x,a.y,a.z),_pt(b.x,b.y,b.z),r,tone)
+	# Keep short bends and small glands, down to 1 mm.
+	p.tube(_pt(a.x,a.y,a.z),_pt(b.x,b.y,b.z),r,tone,Parts.METAL,0.000001)
 
 func post(u:float,y:float,v:float,h:float,r:float,tone:Color) -> void:
-	p.tube(_pt(u,y,v),_pt(u,y+h,v),r,tone)
+	tube(Vector3(u,y,v),Vector3(u,y+h,v),r,tone)
 
 func strip(u:float,y:float,v:float,w:float) -> void:
 	box(u,y,v,w,0.046,0.038,FROST,Parts.LAMP)
@@ -91,6 +92,12 @@ func _trunk(u:float,y:float,v:float,w:float,h:float,d:float) -> void:
 	for side in [-1,1]:
 		box(u+side*w*0.32,y+h-0.151,v+d*0.5+0.022,0.075,0.119,0.045,BLACK)
 	box(u,y+h*0.48,v+d*0.5+0.014,w*0.24,0.052,0.035,BONE)
+	if w<1.5:
+		for side in [-1,1]:
+			var a:float=u+side*w*0.32
+			box(a,y+h-0.115,v+d*0.5+0.048,0.046,0.061,0.025,GALV)
+			box(a,y+h-0.136,v+d*0.5+0.062,0.028,0.022,0.013,BLACK)
+			box(u+side*w*0.445,y+0.018,v+d*0.5,0.035,h-0.113,0.031,IRON)
 	if w>1.0: _waybill(u-0.33*w,y+0.105,v+d*0.5+0.004)
 
 # One transform per whole model. All coordinates remain in the reserved strip.
@@ -98,8 +105,12 @@ func model(id:String,u:float,y:float,v:float,tone:Color,yaw:=0.0,scale:=Vector3.
 	var basis := Basis(x,Vector3.UP,z)*Basis(Vector3.UP,yaw)*Basis.from_scale(scale)
 	p.add_street(id,[[Transform3D(basis,_pt(u,y,v)),tone,Color(Parts.METAL,0,0,0),false]])
 
-func _note(pool:Array,u:float,h:float,v:float,yaw:=0.0) -> void:
-	var text := Notes.pick(pool,roll)
+func _axle(id:String,u:float,h:float,v:float,diameter:float) -> void:
+	var basis := Basis(x,z,Vector3.DOWN)*Basis.from_scale(Vector3(diameter,1,diameter))
+	p.add_street(id,[[Transform3D(basis,_pt(u,h,v)),Color.WHITE,Color(Parts.METAL,0,0,0),false]])
+
+func _note(pool:Array,chance:int,u:float,h:float,v:float,yaw:=0.0) -> void:
+	var text := Notes.pick(pool,roll,chance)
 	if text.is_empty(): return
 	model("note",u,h,v,Color("#ded5bb"),yaw+0.035*float(roll%5-2))
 	p.street_notes.append([p.street["note"].back()[0],text])
@@ -112,7 +123,7 @@ func _drum(u:float,v:float,index:int) -> void:
 	hull(u,0,v,0.597,0.95,0.597)
 	if index==0:
 		# Follow the recessed lid, between both filler plugs.
-		_note(Notes.RECLAIM,u+0.034*sin(yaw),0.95,v+0.034*cos(yaw),yaw)
+		_note(Notes.RECLAIM,24,u+0.034*sin(yaw),0.95,v+0.034*cos(yaw),yaw)
 
 func _bag_at(u:float,v:float,k:float) -> void:
 	var scale := Vector3(k,k*(0.84+0.09*((roll>>4)%4)),k*0.93)
@@ -127,8 +138,11 @@ func _waste_paper(u:float,v:float) -> void:
 # beyond the sensor post. The clear side always faces the moving courier.
 func _reclaim() -> void:
 	_drum(-0.46,0.067,0)
-	_drum(-1.24,-0.076,1)
-	if roll&8:
+	var cycle:=(roll>>9)%4
+	if cycle!=0: _drum(-1.24,-0.076,1)
+	if cycle==0:
+		_waste_paper(-1.207,0.028)
+	elif roll&8:
 		_drum(-2.01,0.063,2)
 	else:
 		model("carton",-2.08,0,-0.075,Color("#bdb9ac"),0.35,Vector3(0.94,0.63,0.93))
@@ -149,7 +163,16 @@ func _reclaim() -> void:
 	hull(0.32,0,-0.164,0.355,1.6,0.47)
 	for i in 4: box(0.32,0.21+0.065*i,-0.033,0.198,0.032,0.042,BLACK)
 	_lead(Vector3(0.14,1.282,-0.056),Vector3(0.19,0.118,-0.284),0.17,0.023)
+	if cycle==1:
+		# Freshly emptied, with only the split packaging left behind.
+		model("carton",1.226,0,-0.171,Color("#cac6b9"),-0.31)
+		hull(1.226,0,-0.171,0.69,0.34,0.52)
+		_waste_paper(0.919,0.398)
+		return
 	_bag_at(1.015,-0.102,1.03)
+	if cycle==2:
+		_waste_paper(0.882,0.464)
+		return
 	if roll&2:
 		_bag_at(1.609,0.082,0.714)
 		_waste_paper(1.794,0.425)
@@ -170,9 +193,9 @@ func _cart() -> void:
 	for side in [-1,1]:
 		var a:float=u+side*0.82
 		for at in [-0.39,0.39]:
-			tube(Vector3(a,0.15,at-0.07),Vector3(a,0.15,at+0.07),0.15,BLACK)
-			tube(Vector3(a,0.15,at-0.08),Vector3(a,0.15,at+0.08),0.082,GALV)
-			box(a,0.15,at,0.073,0.15,0.12,IRON)
+			_axle("wheel",a,0.15,at,1.0)
+			box(a,0.199,at,0.106,0.092,0.171,IRON)
+			box(a,0.26,at,0.194,0.034,0.19,GALV)
 		for v in [-0.52,0.52]:
 			post(u+side*0.99,0.44,v,1.48,0.043,GALV)
 		for row in 3:
@@ -199,7 +222,7 @@ func _cart() -> void:
 	hull(u,0.44,-0.52,1.91,1.41,0.065)
 	_trunk(1.56,0,-0.1,1.36,0.67,1.07)
 	hull(1.56,0,-0.1,1.39,0.67,1.09)
-	_note(Notes.FREIGHT,1.373,0.67,0.147,0.184)
+	_note(Notes.FREIGHT,17,1.373,0.67,0.147,0.184)
 	if roll&16:
 		model("carton",2.652,0,0.058,Color.WHITE,-0.13,Vector3.ONE*0.84)
 		hull(2.652,0,0.058,0.55,0.29,0.41)
@@ -228,7 +251,7 @@ func _archive() -> void:
 		box(end-0.26+i*0.13,0.98,-0.185,0.1,0.22+(i*3+roll)%5*0.045,0.39,WRAP[(roll+i)%4],Parts.PANEL)
 	hull(end,0,0,0.78,0.98,0.84)
 	hull(end,0.98,-0.185,0.64,0.36,0.39)
-	_note(Notes.RECORDS,end-0.08,0.98,0.244,-0.146)
+	_note(Notes.RECORDS,29,end-0.08,0.98,0.244,-0.146)
 	_waste_paper(end-0.58,0.52)
 	if roll%3==0: _bag_at(end+0.871,-0.089,0.82)
 
@@ -271,7 +294,17 @@ func _bench() -> void:
 	box(-0.32,2.162,-0.17,2.48,0.038,0.12,FROST,Parts.LAMP)
 	box(-0.26,1.42,-0.36,2.66,0.55,0.074,BLACK)
 	for j in 5:
-		box(-1.04+j*0.25,1.51+(j%2)*0.15,-0.304,0.07,0.21,0.056,GALV)
+		var u:=-1.24+j*0.223
+		var length:=0.17+0.03*float((roll+j)%5)
+		box(u,1.716,-0.292,0.095,0.1,0.078,IRON)
+		post(u,1.45,-0.242,length,0.029,BLACK if j%2 else enamel)
+		post(u,1.45+length,-0.242,0.42-length,0.013,GALV)
+		box(u,1.415,-0.242,0.056,0.035,0.061,GALV)
+	_waybill(0.284,1.669,-0.321)
+	for i in 2:
+		var u:=0.604+i*0.231
+		tube(Vector3(u,1.805,-0.345),Vector3(u,1.805,-0.20),0.054,GALV)
+		_lead(Vector3(u,1.81,-0.21),Vector3(u+0.14,1.78,-0.3),0.28+i*0.09,0.017)
 	_trunk(0.65,0.98,0.047,0.84,0.41,0.56)
 	post(-1.26,0.98,0.14,0.19,0.125,IRON)
 	hull(-0.25,0,0,3.18,0.98,0.95)
@@ -285,17 +318,10 @@ func _bench() -> void:
 	tube(Vector3(-0.97,1.146,0.302),Vector3(-0.69,1.146,0.302),0.032,BLACK)
 	box(1.074,1.39,-0.27,0.178,0.34,0.19,enamel)
 	var r:=0.44+0.053*float(roll%4)
-	tube(Vector3(2.12,r,-0.36),Vector3(2.12,r,0.36),r*0.81,BLACK)
-	for v in [-0.36,0.36]:
-		tube(Vector3(2.12,r,v-0.035),Vector3(2.12,r,v+0.035),r,enamel)
-	tube(Vector3(2.12,r,-0.44),Vector3(2.12,r,0.44),0.13,GALV)
+	_axle("reel",2.12,r,0,2.0*r)
 	hull(2.12,0,0,2*r,2*r,0.8)
 	_lead(Vector3(1.14,1.51,-0.24),Vector3(2.12,r*1.73,-0.22),0.29,0.034)
-	for i in 3:
-		var v:=-0.26+0.225*i
-		tube(Vector3(2.12,r,v),Vector3(2.12,r,v+0.08),r*0.87,enamel)
-
-	_note(Notes.REPAIR,0.563,1.39,0.112,-0.124)
+	_note(Notes.REPAIR,29,0.563,1.39,0.112,-0.124)
 	model("tin",-1.522,0.98,-0.052,IRON)
 	if roll&32: _bag_at(-2.37,0,0.89)
 

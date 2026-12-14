@@ -29,6 +29,8 @@ static func mesh(id: String) -> ArrayMesh:
 			"case": b._case()
 			"pipe": b._pipe()
 			"barrel": b._barrel()
+			"wheel": b._wheel()
+			"reel": b._reel()
 			"bag": b._bag()
 			"tin": b._tin()
 			"carton": b._carton()
@@ -115,6 +117,7 @@ func _point(row: Array, a: float, shape: String) -> Vector3:
 			var fold := a*12.0+1.6*sin(a*3.0+t*4.4)+t*3.8
 			var wrinkle := sin(fold)+0.42*sin(fold*2.0+1.1)+0.49*cos(a*7.0-t*16.0)
 			r *= 1.0+0.07*cos(a*3.0+h*5.0)+wrinkle*(0.048+0.048*bunch)
+			r += 0.012*sin(56.0*h+2.7*sin(a*3.0+h*5.0)+a*2.0)*(1.0-bunch)
 			p = p*r+Vector3(0.065*t*t, h, -0.035*t)
 			p.y += 0.016*sin(a*4.0+h*11.0)*sin(PI*t)*(1.0-bunch)+0.011*sin(a*6.0)*smoothstep(0.71,0.81,h)
 			return p
@@ -126,6 +129,7 @@ func _point(row: Array, a: float, shape: String) -> Vector3:
 			r *= 1.0+sin(a*4.0+h*38.0)*0.18*sin(PI*h/0.17)
 	return p*r+Vector3.UP*h
 
+# Rows: axial position, radius, optional edge wear and optional paint tint.
 # Profiles run from the bottom rim upwards and inwards over the shoulder.
 # Split the two cap loops for flat normals. Duplicate the UV seam only.
 func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:="", tint:=Color.WHITE) -> void:
@@ -133,6 +137,7 @@ func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:=""
 	var stride := steps+1
 	for j in rows.size():
 		var row: Array = rows[j]
+		var color: Color = row[3] if row.size()>3 else tint
 		for i in stride:
 			var a := TAU*float(i%steps)/steps
 			var pt := _point(row,a,shape)
@@ -141,17 +146,19 @@ func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:=""
 			if j>0: up += (pt-_point(rows[j-1],a,shape)).normalized()
 			if j+1<rows.size(): up += (_point(rows[j+1],a,shape)-pt).normalized()
 			var n := x.cross(up)
-			_vertex(pt+offset,n,tint,Vector2(float(i)/steps,pt.y),finish,row[2] if row.size()>2 else 0.0)
+			_vertex(pt+offset,n,color,Vector2(float(i)/steps,pt.y),finish,row[2] if row.size()>2 else 0.0)
 	for cap in 2:
 		var row: Array = rows[0 if cap==0 else -1]
+		var color: Color = row[3] if row.size()>3 else tint
 		var n := Vector3.UP*(2*cap-1)
 		var centre: Vector3 = offset+Vector3.UP*row[0]
 		if shape=="bag":
 			var t := minf(0.69,row[0])/0.8
 			centre += Vector3(0.065*t*t,0,-0.035*t)
-		_vertex(centre,n,tint,Vector2.ZERO,finish)
+		var cap_uv := Vector2(0,row[0])
+		_vertex(centre,n,color,cap_uv,finish)
 		for i in steps:
-			_vertex(offset+_point(row,TAU*i/steps,shape),n,tint,Vector2.ZERO,finish)
+			_vertex(offset+_point(row,TAU*i/steps,shape),n,color,cap_uv,finish)
 	for skip: int in [1,2 if steps<16 else 4]:
 		var indices := near if skip==1 else far
 		for i in range(0,steps,skip):
@@ -184,6 +191,41 @@ func _barrel() -> void:
 		_turn([[0.009,r*0.68],[0.023,r*0.68],[0.027,r*0.59,1],
 			[0.027,r*0.39],[0.024,r*0.36],[0.014,r*0.34]],8,Finish.STEEL,at,"",Color("#868883"))
 
+# Flanged castor with rubber tread, pressed hub and recessed hex axle.
+# One continuous profile keeps the hub and tyre from sharing flat caps.
+func _wheel() -> void:
+	var rubber := Color("#272c30")
+	var hub := Color("#838c89")
+	_turn([[-0.077,0.038,0.35,hub],[-0.074,0.079,0.52,hub],[-0.063,0.093,0.32,hub],
+		[-0.069,0.119,0.0,rubber],[-0.062,0.14,0.0,rubber],[-0.05,0.15,0.0,rubber],
+		[0.05,0.15,0.0,rubber],[0.062,0.14,0.0,rubber],[0.069,0.119,0.0,rubber],
+		[0.065,0.098,0.0,rubber],[0.066,0.092,0.32,hub],[0.076,0.085,0.6,hub],
+		[0.076,0.078,0.36,hub],[0.059,0.071,0.0,hub],[0.057,0.052,0.0,hub],
+		[0.079,0.039,0.52,hub],[0.08,0.036,0.3,hub]],32,Finish.PAINT)
+	_turn([[0.08,0.027],[0.094,0.027],[0.096,0.022,1]],8,Finish.STEEL)
+
+func _reel() -> void:
+	var rim := Color("#52656a")
+	var cable := Color("#252a2d")
+	var rows := [[-0.42,0.096],[-0.394,0.125],[-0.39,0.487,0.2,rim],
+		[-0.382,0.5,0.9,rim],[-0.339,0.5,0.8,rim],[-0.331,0.491,0.1,rim],[-0.33,0.39,0.0,rim]]
+	for i in 16:
+		var at := (float(i)-7.5)*0.041
+		rows.append([at-0.020,0.393,0.0,cable])
+		rows.append([at-0.012,0.411,0.0,cable])
+		rows.append([at,0.415,0.0,cable])
+		rows.append([at+0.013,0.41,0.0,cable])
+	rows.append_array([[0.33,0.39,0.0,cable],[0.331,0.485,0.1,rim],[0.341,0.50,0.9,rim],
+		[0.382,0.5,0.8,rim],[0.39,0.484,0.3,rim],[0.39,0.432,0.0,rim],
+		[0.376,0.411,0.0,rim],[0.374,0.169,0.0,rim],[0.396,0.149,0.25,rim],
+		[0.398,0.117,0.34],[0.43,0.112,0.35],[0.44,0.104,0.9],[0.44,0.084,0.65],
+		[0.434,0.074,0.08,cable],[0.351,0.071,0.0,cable]])
+	_turn(rows,48,Finish.PAINT)
+	for i in 8:
+		var a := TAU*i/8
+		_turn([[0.374,0.018],[0.388,0.018,0.35],[0.392,0.014,1]],8,Finish.STEEL,
+			Vector3(0.223*sin(a),0,0.223*cos(a)))
+
 func _tin() -> void:
 	_turn([[0,0.052],[0.004,0.058,1],[0.011,0.058],[0.027,0.064],[0.055,0.06],
 		[0.078,0.049],[0.09,0.062],[0.116,0.058],[0.146,0.063],[0.16,0.054],
@@ -193,7 +235,7 @@ func _bag() -> void:
 	var profile := [[0,0.19],[0.008,0.253],[0.024,0.299],[0.068,0.316]]
 	for i in 21:
 		var h := 0.092+0.026*i
-		profile.append([h,0.311+0.023*sin(17.0*h)+0.011*sin(59.0*h)-0.25*smoothstep(0.284,0.675,h)])
+		profile.append([h,0.31+0.021*sin(17.0*h)-0.25*smoothstep(0.284,0.675,h)])
 	profile.append_array([[0.635,0.044],[0.65,0.029],[0.676,0.026],[0.694,0.036],
 		[0.73,0.065],[0.772,0.081],[0.793,0.088],[0.805,0.077],[0.77,0.053],[0.703,0.018]])
 	_turn(profile,64,Finish.FILM,Vector3.ZERO,"bag")
