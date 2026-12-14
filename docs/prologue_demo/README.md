@@ -28,11 +28,16 @@ godot --headless --fixed-fps 60 -s tools/test_prologue_v3.gd
 godot --headless --fixed-fps 60 -s tools/test_prologue_gaps.gd
 godot --headless --fixed-fps 60 -s tools/test_prologue_state.gd
 godot --headless --fixed-fps 60 -s tools/test_prologue_direction.gd
+godot --headless --fixed-fps 60 -s tools/test_prologue_window.gd
 godot --headless --fixed-fps 60 -s tools/test_prologue_resume.gd
 godot --headless -s world/prologue_v3/receiver/test_intake.gd
 ```
 
-Для 11 PNG запусти `godot --fixed-fps 60 -s tools/capture_prologue_v3.gd` с графическим выводом. Камера наблюдателя снимает участки квартала без интерфейса. Инструмент использует временную смену и сам ставит груз в приёмник. Каталог в `user://captures/` выводится в консоль. Добавь `-- mirror` для второго размещения. В режиме `--headless` доступна только проверка камер с аргументами `-- audit`, без записи изображений.
+В комнате 12-С наведи прицел на коробку с биркой «6-Б». Посылку можно взять сразу или после разговора. У батареи после выдачи звучит необязательный обмен репликами, а на выходе Корнелий окликает курьера. Проверка `test_prologue_window` охватывает стартовый кадр, подходы с обеих сторон, стекло, стойку и повторное нажатие в обычной и зеркальной планировках.
+
+В полной игре загружаются модели сотрудников из `assets/models/interior_staff/`. Если модель отсутствует, для этого сотрудника используется упрощённая фигура из `WindowStaff.gd`.
+
+Для 15 PNG запусти `godot --fixed-fps 60 -s tools/capture_prologue_v3.gd` с графическим выводом. Камера снимает участки квартала без интерфейса. Первые пять кадров показывают стартовый вид игрока, батарею, тележку, окно и выход из 12-С. Инструмент использует временную смену и сам ставит груз в приёмник. Каталог в `user://captures/` выводится в консоль. Добавь `-- mirror` для второго размещения. В режиме `--headless` доступна только проверка камер с аргументами `-- audit`, без записи изображений.
 
 ## Постановочные материалы
 

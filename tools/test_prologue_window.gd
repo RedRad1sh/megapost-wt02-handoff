@@ -61,6 +61,15 @@ func inspect(mirror: bool) -> void:
 	check(trace(Vector3(10,2.4,5),Vector3(11.55,2.4,5))!=null,"transom blocks vault")
 	var ticket: Label3D = scene.parcel_display.find_children("*","Label3D",false,false)[0]
 	check(ticket.text=="6-Б" and ticket.global_basis.determinant()>0,"readable address in both frames")
+	var mechanic := trace(Vector3(11.5,1.3,8.25),Vector3(10,1.3,8.25))
+	check(mechanic==q.get_node("NightWindow/Mechanic"),"mechanic blocks approach from rear")
+	for z in [3.95,6.05]:
+		actor.global_position = q.to_global(Vector3(9.54,0.04,z))
+		actor._reset_after_warp()
+		for i in 12:
+			await physics_frame
+		await aim(parcel)
+		check(actor.get_interaction_prompt().contains("6-Б"),"side approach z=%.2f"%z)
 	actor.global_position = q.to_global(Vector3(8.65,0.04,5))
 	actor._reset_after_warp()
 	for i in 12:

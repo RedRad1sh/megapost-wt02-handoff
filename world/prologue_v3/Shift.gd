@@ -10,6 +10,8 @@ var boxes := []
 var cables: Array[MeshInstance3D] = []
 var wheel: Node3D
 var mug: Node3D
+var clerk_look: Node3D
+var mechanic_look: Node3D
 var runner: Node3D
 var run_time := -1.0
 var warden: Node3D
@@ -51,6 +53,12 @@ func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> No
 			for side in [-1,1]:
 				pipe(Vector3(0,2,side),Vector3(-0.55,0.08,side),0.42,"dark")
 				pipe(Vector3(0,2.4,side),Vector3(2.5,1.7,side),0.23,"oxide")
+		elif id in ["Cornelius","Galya"]:
+			preload("res://world/prologue_v3/WindowStaff.gd").new().build(self,actor,id=="Cornelius")
+			if id=="Cornelius":
+				clerk_look = actor.get_node("Look")
+			else:
+				mechanic_look = actor.get_node("Look")
 		else:
 			var tint := "pale" if id=="781" else "cloth"
 			pipe(Vector3(0,0.73,0),Vector3(0,1.43,0),0.23,tint)
@@ -91,6 +99,18 @@ func _window() -> void:
 	box("Shelf",Vector3(11.18,1.232,5.02),Vector3(0.26,0.364,1.24),"iron")
 	_actor("Cornelius",WORKER+"postal_courier.glb",Vector3(11.65,0,5.15),-PI/2,"ShiftIdle")
 	_actor("Galya",WORKER+"shift_mechanic.glb",Vector3(10.3,0,8.25),-PI/2,"ShiftIdle")
+	var mechanic := StaticBody3D.new()
+	mechanic.name = "Mechanic"
+	mechanic.position = Vector3(10.3,0.8,8.25)
+	if mirrored:
+		mechanic.basis = Basis.FLIP_X
+	var torso := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.height = 1.6
+	shape.radius = 0.243
+	torso.shape = shape
+	mechanic.add_child(torso)
+	group.add_child(mechanic)
 	box("Cart",Vector3(9.3,0.64,8.3),Vector3(0.74,0.78,1.43),"iron")
 	for i in 3:
 		box("Sack",Vector3(9.3,1.16,7.89+i*0.41),Vector3(0.65,0.27,0.395),"paper")
@@ -278,6 +298,11 @@ func animate_quarter(p: Vector3, t: float, dt: float, order: Node) -> void:
 	wheel.rotation.y = -0.39*(1.0-repair)
 	wheel.rotation.x = 1.12*smoothstep(0.54,1.24,t)+2.75*smoothstep(7.72,8.42,t)+TAU*repair
 	mug.position.z = 5.32+0.45*smoothstep(15.27,15.81,t)
+	if clerk_look and p.distance_squared_to(Vector3(11,1,5))<225:
+		var turn := smoothstep(13.45,15.7,t) if order.state=="counter" else 1.0
+		var focus := clampf(atan2(p.z-5.15,maxf(11.45-p.x,0.1)),-0.65,0.65)
+		clerk_look.rotation = Vector3(0.06+0.034*sin(t*2.7),lerpf(0.53,focus,turn),-0.058)
+		mechanic_look.rotation = Vector3(0.29+0.042*sin(2.2*t),-0.19-0.38*sin(t*0.52),0.027)
 	# Four leads on one drive. The fifth still contracts after it stops.
 	var cycle := fposmod(t,6.5)
 	var pulse := smoothstep(0,0.35,cycle)*(1.0-smoothstep(3.12,3.4,cycle))
