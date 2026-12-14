@@ -62,11 +62,13 @@ static func ground(parts: Parts, solids: Array, key: Vector2i, near: bool) -> vo
 
 
 ## Трущобы на участке: сетка CELL с выбросами, хибары пропускают основания башни и колоссов.
-static func slums(parts: Parts, solids: Array, key: Vector2i, row: int) -> void:
+static func slums(parts: Parts, solids: Array, key: Vector2i, row: int, dock: Dictionary = {}) -> void:
 	var c := Vector2(key) * C.LOT
 	if Giga.blocks(Rect2(c - Vector2(20, 20), Vector2(40, 40))):
 		return
 	var feet: Array[Rect2] = []
+	if dock.get("lot") == key:
+		feet.append_array(dock.get("feet",[]))
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			var o := P.lot(key + Vector2i(dx, dz))

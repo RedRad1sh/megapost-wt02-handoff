@@ -21,7 +21,7 @@ class Part:
 		var b := body.basis
 		axes = [b.x*size.x*0.5,b.y*size.y*0.5,b.z*size.z*0.5]
 		bounds = body.transform*AABB(-size*0.5,size)
-		reached = bounds.position.y < -86.0
+		reached = bounds.position.y < Plan.C.TOWER_BOTTOM
 
 	func radius(axis: Vector3) -> float:
 		return absf(axes[0].dot(axis))+absf(axes[1].dot(axis))+absf(axes[2].dot(axis))
@@ -48,11 +48,13 @@ func check(ok: bool,label: String) -> void:
 func inspect(q: Node3D) -> void:
 	var all: Array[Part] = []
 	var stack: Array[Part] = []
-	for section in STRUCTURE+ROUTE:
+	for section in STRUCTURE+ROUTE+["Foundations","Window12C","Sorting","FreightBridge","SuspendedStreet"]:
 		for body in q.get_node(section).get_children():
 			if body is StaticBody3D:
 				# BypassHeader belongs to the residential street before the lift.
 				if section=="ServiceLine" and body.position.y>0: continue
+				# The bench has visual steel feet. It carries no structural loads.
+				if section=="Window12C" and body.name=="Bench": continue
 				var part := Part.new(body)
 				all.append(part)
 				if part.reached: stack.append(part)
@@ -83,10 +85,37 @@ func inspect(q: Node3D) -> void:
 			if not space.intersect_ray(ray).is_empty(): clear = false
 		check(clear,"open expansion joint x="+str(x))
 
+func check_clearance() -> void:
+	var total := 0
+	var sites := {}
+	var free := true
+	for index in 13:
+		for mirror in [false,true]:
+			var site := Plan.select_site(index,mirror)
+			if site.is_empty() or site.stems.is_empty() or site.gates.size()!=3:
+				check(false,"no exterior for %d/%s" % [index,mirror])
+				return
+			sites[site.id] = true
+			for tier in range(Plan.C.TIER_MIN,Plan.C.TIER_MAX+1):
+				for axis in [Plan.P.PX,Plan.P.PZ]:
+					var span := Plan.P.bridge(site.lot-axis,axis,tier)
+					if span.is_empty(): continue
+					total += 1
+					var deck := Plan.P.bridge_rect(span)
+					if tier<site.t:
+						for foot: Rect2 in site.feet:
+							if foot.intersects(deck): free = false
+					if tier>site.t:
+						for top in site.crowns:
+							if top[2]+site.pose.origin.y+8<span.y: continue
+							if Plan._project(top[0].grow(4.2),site.pose).intersects(deck): free = false
+	check(free,"clear of %d spans in %d distinct sites" % [total,sites.size()])
+
 func run() -> void:
+	check_clearance()
 	for mirror in [false,true]:
 		print("mirror=",mirror)
-		var q: Node3D = load("res://world/prologue_v3/Quarter.gd").new()
+		var q: Node3D = load("res://world/prologue_v3/Shift.gd").new()
 		q.build(Plan.select_site(int(mirror),mirror))
 		root.add_child(q)
 		await physics_frame

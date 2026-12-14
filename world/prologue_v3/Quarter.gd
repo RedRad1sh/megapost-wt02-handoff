@@ -25,6 +25,7 @@ func build(site: Dictionary) -> void:
 	_dock()
 	preload("res://world/prologue_v3/Works.gd").new().build(self)
 	preload("res://world/prologue_v3/RoofQuarter.gd").new().build(self,site)
+	preload("res://world/prologue_v3/Exterior.gd").new().build(self,site)
 
 func _sorting() -> void:
 	section("ServiceLine")

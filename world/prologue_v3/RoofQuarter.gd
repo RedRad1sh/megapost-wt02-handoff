@@ -21,6 +21,7 @@ func _transformer(roll: float) -> void:
 	# long axes open. The west side is a continuous takeoff for 27 metres.
 	var apron := lerpf(8.35,12.32,roll)
 	var end := lerpf(92.6,98.5,roll)
+	_feed(end,apron)
 	_solid("Plant",64.09,end-0.18,-94.5,-12.1,apron+0.21,44.99)
 	_solid("Roof",64,end,-12.1,-10.4,apron,45.1,"paving")
 	_solid("Core",end-6.86,end-0.39,-10.4,18.52,31.16,44.76,"wall")
@@ -53,6 +54,7 @@ func _exchange() -> void:
 	var hi := Vector3(56.09,-5.33,12.58)
 	q.ramp("Slope",lo,hi,7.32,"paving")
 	_soffit(lo,hi,7.32,1.41)
+	_pitch(lo,hi,7.32)
 	_solid("Head",43.02,59.75,-6.92,-5.33,2.78,12.58,"paving")
 	_solid("Bearing",43.31,52.6,-95.1,-6.92,3.01,12.31)
 	_solid("Plinth",52.59,59.56,-11.46,-6.92,3.06,12.7)
@@ -63,7 +65,7 @@ func _exchange() -> void:
 	for x in [37.76,41.97,44.26]:
 		slab("pale",Vector3(x,-5.318,12.18),Vector3(1.09,0.025,0.19))
 		slab("cold",Vector3(x,-5.49,15.91),Vector3(1.23,0.084,0.081))
-	for z in [22.57,24.02,31.56,35.18]:
+	for z in [29.23,31.56,35.18]:
 		slab("pale",Vector3(59.78,-10.65,z),Vector3(0.13,0.27,1.17))
 	for z in [22.21,23.26,24.31]:
 		slab("cold",Vector3(52.47,-5.51,z),Vector3(0.087,0.114,0.67))
@@ -119,3 +121,48 @@ func _public_hall() -> void:
 		slab("cold",Vector3(x,6.91,13.77),Vector3(3.2,0.16,0.44))
 	q.sign_at("09",Vector3(113.45,4.54,2.2),PI,0.021)
 	q.lamp(Vector3(106,6.18,10.77),Color("cbe4ef"),1.2,14)
+
+# The enclosed freight line climbs out of the building and turns beneath
+# the distribution hall. The casing doubles as a high take-off. Keep the
+# full-height undercroft open between its two bearing walls.
+func _feed(end: float,apron: float) -> void:
+	var x := lerpf(87.98,90.34,(end-92.6)/5.9)
+	var start := Vector3(x,-10.4,30.52)
+	var top := Vector3(x,-5.33,20)
+	q.ramp("Feed",start,top,5,"iron")
+	_soffit(start,top,5,1.58)
+	_solid("Head",64,x+2.5,-7.12,-5.33,13.89,20,"paving")
+	_solid("Turn",64,74.9,-7.12,-5.33,7.44,13.89,"paving")
+	_solid("Bearing",64.26,68.64,-13.57,-7.12,apron+0.14,19.77)
+	_solid("Bearing",x-2.27,x+2.28,-10.4,-7.12,14.01,19.73,"reveal")
+	_span(Vector3(66.63,-11.01,apron+1.85),Vector3(66.63,-7.42,8.17),3.22,1.16)
+	_span(Vector3(68,-9.41,16.56),Vector3(73,-7.54,16.56),2.72,1.12)
+	_span(Vector3(76.16,-7.46,7.61),Vector3(72.17,-7.46,10.06),2.04,1.28)
+	for i in 6:
+		var u := 65.7+i*3.86
+		slab("reveal",Vector3(u,-5.325,16.95),Vector3(0.055,0.015,6.06))
+		slab("dark",Vector3(u,-6.2,19.98),Vector3(3.66,1.14,0.23))
+		for j in 3:
+			slab("iron",Vector3(u,-6.48+j*0.28,20.11),Vector3(3.59,0.12,0.13))
+	for u in [69,74,79,84]:
+		slab("cold",Vector3(u,-6.01,20.19),Vector3(1.11,0.077,0.09))
+	# Roller covers and transverse seams follow the same pitch as the floor.
+	_pitch(start,top,5)
+	for z in [8.44,10.07,11.7]:
+		slab("pale",Vector3(64.39,-5.32,z),Vector3(0.27,0.023,1.08))
+		slab("reveal",Vector3(59.49,-5.32,z-0.37),Vector3(0.23,0.023,0.82))
+
+
+func _pitch(a: Vector3,b: Vector3,w: float) -> void:
+	var slope := atan2(b.y-a.y,a.z-b.z)
+	var up := Vector3.UP.rotated(Vector3.RIGHT,slope)
+	for j in 6:
+		var p := a.lerp(b,(j+0.5)/6)
+		slab("reveal",p+up*0.007,Vector3(w-0.05,0.019,0.076),Vector3.RIGHT*slope)
+		for s: int in [-1,1]:
+			var edge := p+Vector3.RIGHT*(w*0.5-0.22)*s
+			slab("pale",edge+up*0.011,Vector3(0.095,0.024,1.43),Vector3.RIGHT*slope)
+			slab("dark",edge-up*0.48,Vector3(0.54,0.87,0.32),Vector3.RIGHT*slope)
+	for s: int in [-1,1]:
+		var d := Vector3.RIGHT*s*(w*0.5+0.03)-up*0.72
+		bar("iron",a+d,b+d,0.127)

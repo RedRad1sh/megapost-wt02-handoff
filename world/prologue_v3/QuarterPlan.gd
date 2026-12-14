@@ -31,11 +31,11 @@ static func select_site(index := 0, mirror := false) -> Dictionary:
 							if site.is_empty():
 								continue
 							if remaining == 0:
-								return site
+								return _supports(site)
 							if backup.is_empty():
 								backup = site
 							remaining -= 1
-	return backup
+	return _supports(backup)
 
 static func _clear(lot: Vector2i, t: int) -> bool:
 	# The envelope extends two tiers down. Include the span's support beams.
@@ -69,3 +69,53 @@ static func _fit(lot: Vector2i, b: Dictionary, sign_z: int, mirror: bool) -> Dic
 	var id := "v3/%d/%d,%d/%d/%d/%d/%d" % [C.SEED, lot.x, lot.y, b.t, axis, sign_z, int(mirror)]
 	return {"id":id, "seed":C.SEED, "lot":lot, "pose":xf, "bounds":bounds, "mirror":mirror,
 		"a":b.a, "t":b.t, "axis":axis, "side":side, "at":at, "gates":gates, "spawn":xf * (START+Vector3.UP*0.06)}
+
+# Only the middle storeys of the quarter are reserved. Keep the sky and
+# basement extensions clear of through bridges at every other elevation.
+static func _project(rect: Rect2, xf: Transform3D) -> Rect2:
+	var span := xf*AABB(Vector3(rect.position.x,0,rect.position.y),Vector3(rect.size.x,1,rect.size.y))
+	return Rect2(span.position.x,span.position.z,span.size.x,span.size.z)
+
+static func _supports(site: Dictionary) -> Dictionary:
+	if site.is_empty(): return site
+	var pose: Transform3D = site.pose
+	var below: Array[Rect2] = []
+	var above := []
+	for tier in range(C.TIER_MIN,C.TIER_MAX+1):
+		if tier==site.t: continue
+		for dir in [P.PX,P.PZ]:
+			var span := P.bridge(site.lot-dir,dir,tier)
+			if span.is_empty(): continue
+			var rect := _project(P.bridge_rect(span).grow(6),pose.affine_inverse())
+			if tier<site.t:
+				below.append(rect)
+			else:
+				above.append([rect,span.y-pose.origin.y-12])
+	site.feet = []
+	site.stems = []
+	site.crowns = []
+	for base in [Rect2(-15,3,24,18),Rect2(-16,54,36,39),Rect2(23,58,33,12),
+			Rect2(64.4,14,23,30),Rect2(96,2,18,23),Rect2(94,47,21,17),Rect2(46.6,13,12.6,24),
+			Rect2(2.6,98,6.45,26),Rect2(87,91,11,33)]:
+		var pieces: Array[Rect2] = [base]
+		for exclusion in below:
+			var kept: Array[Rect2] = []
+			for piece in pieces:
+				kept.append_array(P.subtract(piece,exclusion))
+			pieces = kept
+		var largest := Rect2()
+		for piece in pieces:
+			if minf(piece.size.x,piece.size.y)>5 and piece.get_area()>largest.get_area():
+				largest = piece
+		if largest.has_area():
+			site.stems.append(largest)
+			site.feet.append(_project(largest.grow(2.4),pose))
+	# Roof lines step back from the skylights. Leave the switchyard open.
+	for pair in [[Rect2(-14,2,20,19),24.8],[Rect2(-14,55,33,31),21.5],
+			[Rect2(90,45.5,23,20.5),20.62],[Rect2(98.6,15,16,10),22.94]]:
+		var cap := lerpf(105,278,P.r(site.lot.x,site.lot.y,site.t,14591+int(pair[0].position.x)))
+		for span in above:
+			if span[0].intersects(pair[0]): cap = minf(cap,span[1])
+		if cap>pair[1]+24:
+			site.crowns.append([pair[0],pair[1],cap])
+	return site

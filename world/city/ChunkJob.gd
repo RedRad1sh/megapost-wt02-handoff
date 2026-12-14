@@ -78,7 +78,7 @@ func step(deadline: int) -> bool:
 			Kind.WALK:
 				var tw := Time.get_ticks_usec()
 				if int(item[1]) >= 10000:
-					Slums.slums(_parts, _solids, item[0], int(item[1]) - 10000)
+					Slums.slums(_parts, _solids, item[0], int(item[1]) - 10000, _dock)
 				else:
 					B.walk(_parts, _solids, node, item[0], item[1], _dock)
 				prof["walk"] = float(prof.get("walk", 0.0)) + float(Time.get_ticks_usec() - tw) / 1000.0

@@ -146,7 +146,9 @@ func _movement_hint(p: Vector3) -> String:
 		if motor.state==ParkourMotor.S.WALLCLIMB:
 			return moves.push if motor.walls.turn_180_active or motor.walls.has_turned else moves.turn
 		if session.player.is_on_floor(): return moves.face
-	if p.x>64 and p.x<73 and p.z>15 and p.z<41 and absf(p.y+10.4)<0.2:
+	var roof := p.z>20 and p.z<39 and absf(p.y+10.4)<0.2
+	var feed := p.z>7.44 and p.z<14 and absf(p.y+5.33)<0.2
+	if p.x>64 and p.x<73 and (roof or feed):
 		return moves.gap_roof
 	if p.z>58 and p.z<65 and p.y > -14 and p.y < -9 and p.x>64 and p.x<77:
 		return moves.truss

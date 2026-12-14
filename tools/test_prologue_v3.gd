@@ -237,7 +237,14 @@ func cornice() -> void:
 
 func roofs(sill: bool) -> void:
 	if not await path([Vector2(67.92,61.5),Vector2(67.92,43.21)]):return
-	if sill:
+	var high := OS.get_cmdline_user_args().has("feed")
+	if high:
+		var feed := q.get_node("TransformerYard/Feed") as StaticBody3D
+		var x := feed.position.x
+		if not await path([Vector2(83.97,43.21),Vector2(83.97,30.94),Vector2(x,30.94),
+				Vector2(x,16.9),Vector2(70,16.9),Vector2(70,9.37)]):return
+		if not check(scene.order.checkpoint==&"Feed" and absf(pos().y+5.33)<0.1,"high takeoff over yard"):return
+	elif sill:
 		if not await path([Vector2(83.97,43.21),Vector2(83.97,25.88)]):return
 	else:
 		if not await path([Vector2(72.14,31.85)]):return
@@ -249,6 +256,7 @@ func roofs(sill: bool) -> void:
 	if not await cross_x(56.82,true):return
 	await stop()
 	if not check(actor.is_on_floor() and pos().x<59.8,"courier crosses roof canyon"):return
+	if high and not check(absf(pos().y+5.33)<0.1,"land on upper transfer slab"):return
 	if sill:
 		if not await path([Vector2(57.16,22.94)]):return
 		face(Vector3.LEFT)

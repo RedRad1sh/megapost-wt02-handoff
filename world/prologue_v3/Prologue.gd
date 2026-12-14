@@ -17,6 +17,7 @@ const POINTS := {
 	"BeforeWall":[Vector3(110.4,-24,61.5),Vector3.RIGHT],
 	"BeforeUpperGap":[Vector3(67.8,-10.4,61.5),Vector3.LEFT],
 	"Yard":[Vector3(72,-10.4,32),Vector3.LEFT],
+	"Feed":[Vector3(70,-5.33,10.31),Vector3.LEFT],
 	"Exchange":[Vector3(56.5,-5.33,9.37),Vector3.LEFT],
 	"Gallery":[Vector3(40.5,-5.33,18.38),Vector3.LEFT],
 	"Overlook":[Vector3(27,0,62),Vector3.FORWARD],
@@ -203,6 +204,8 @@ func _physics_process(dt: float) -> void:
 				nearby = p.x>=109 and p.x<=115 and p.z>=55 and p.z<=65
 			elif key=="Yard":
 				nearby = p.x>=64 and p.x<87 and p.z>=15 and p.z<=41
+			elif key=="Feed":
+				nearby = p.x>=64 and p.x<75 and p.z>=7.5 and p.z<=19.9
 			elif key=="Gallery":
 				nearby = p.x>=37 and p.x<46 and p.z>=16.84 and p.z<=19.88
 			if absf(offset.y)<0.34 and nearby:
@@ -215,7 +218,7 @@ func _physics_process(dt: float) -> void:
 		&"BeforeGrip": floor_limit = -40.0
 		&"Pump": floor_limit = -35.0
 		&"BeforeWall": floor_limit = -28.0
-		&"BeforeUpperGap", &"Yard", &"Exchange", &"Gallery": floor_limit = -15.0
+		&"BeforeUpperGap", &"Yard", &"Feed", &"Exchange", &"Gallery": floor_limit = -15.0
 		&"Overlook", &"Receiver": floor_limit = -4.5
 	if p.y < floor_limit:
 		player.recover_from_fall()
