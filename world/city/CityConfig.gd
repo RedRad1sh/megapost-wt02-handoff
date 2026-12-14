@@ -237,3 +237,6 @@ const V7_WALL := 7.6
 const V7_LEDGE := 2.05
 const V7_STREET_PERCENT := 16
 const V7_OTHER_PERCENT := 5
+
+## Сквозные и угловые дворы внутри обычных башен. 0 отключает новые вырезы.
+const V9_COURTS_PER_TOWER := 2

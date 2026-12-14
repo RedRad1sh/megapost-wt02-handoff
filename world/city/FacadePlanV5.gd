@@ -40,7 +40,7 @@ static func _free(m: Dictionary, s: Vector2i, area: Rect2) -> bool:
 static func _make(k: Vector2i) -> Dictionary:
 	var cuts: Array[AABB] = []
 	var deny: Array[AABB] = []
-	var m := {"cuts":cuts,"bays":[],"wings":[],"piers":[],"shafts":[],"block":{},"doors":{},"entries":{},"trunks":{},"risers":[],"tiers":P.deck_tiers(k),"lift":{}}
+	var m := {"cuts":cuts,"courts":[],"bays":[],"wings":[],"piers":[],"shafts":[],"block":{},"doors":{},"entries":{},"trunks":{},"risers":[],"tiers":P.deck_tiers(k),"lift":{}}
 	var l := P.lot(k)
 	if l.is_empty():
 		return m
@@ -135,6 +135,8 @@ static func _make(k: Vector2i) -> Dictionary:
 	for wing: Dictionary in m.wings:
 		_risers(m,l,wing)
 	_shaft(m,k,l,deny)
+	if C.FACADE_V5 and not C.PINNED_LOTS.has(k) and C.V9_COURTS_PER_TOWER > 0:
+		load("res://world/city/CourtPlan.gd").populate(k,l,m,deny)
 	return m
 
 static func _overlap(box: AABB, deny: Array, pad: float) -> bool:

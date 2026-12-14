@@ -6,6 +6,7 @@ extends RefCounted
 
 const Overcity := preload("res://world/city/OvercityV6.gd")
 const Facade := preload("res://world/city/FacadeV5.gd")
+const Works := preload("res://world/city/CivilWorks.gd")
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const Parts := preload("res://world/city/CityParts.gd")
@@ -116,6 +117,8 @@ static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void
 	_drum(parts, solids, key, near)
 	if Facade.enabled(key):
 		Facade.structure(parts, key, near, l)
+		for court:Dictionary in Facade.plan(key).courts:
+			Works.new(parts,solids,court,near).court()
 	for t in range(C.TIER_MIN - 1, C.TIER_MAX + 1):
 		for s: Vector2i in [P.PX, P.PZ]:
 			var tr := P.trunk(key, s, t)
