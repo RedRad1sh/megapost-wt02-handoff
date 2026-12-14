@@ -33,7 +33,7 @@ func _basin() -> void:
 	_at("Spillway")
 	_solid("UpperSlab",-18,116,16.5,21.5,44,130)
 	# The walk with the narrow view of the bridge is inside the dam.
-	_solid("Abutment",22,59.98,-94,-44.19,57.4,70.96)
+	_solid("Abutment",22,59.98,-95,-44.19,57.4,70.96)
 	_solid("Threshold",22.02,27.98,-44.21,-42.45,65.94,70.97,"reveal")
 	_solid("Sill",37.85,59.97,-44.33,-42.45,65.88,70.94,"reveal")
 	_solid("Heel",22.45,55.99,-44.2,-16,48,65.64)
@@ -67,7 +67,7 @@ func _basin() -> void:
 		_span(Vector3(x,-42.38,67.49),Vector3(x,-43.36,65.69),0.26,0.57,"iron")
 	_solid("Clamp",74.27,75.33,-40.3,-37.94,65.5,66.38,"iron")
 	_solid("Feed",74.42,75.18,-39.48,-38.72,66.32,68.45,"iron")
-	_solid("RiserFoot",77.88,82.64,-93,-42.41,66.41,72.44)
+	_solid("RiserFoot",77.88,82.64,-94,-42.41,66.41,72.44)
 	_soffit(Vector3(78,-42,70.7),Vector3(82.5,-39,70.7),3.4)
 	_soffit(Vector3(75.5,-40.8,70.7),Vector3(78,-42,70.7),3.4,0.88)
 	# The back of sorting and its return galleries close the west end of
@@ -97,8 +97,8 @@ func _drum() -> void:
 	_solid("NorthToe",81.61,85.43,-93,-35.35,82.03,85.46)
 	_solid("Crosswall",72.56,82.34,-94,-35.34,81.96,85.42)
 	_solid("GripRoot",72.62,75.41,-35.4,-35.24,82.62,85.43,"reveal")
-	_solid("Fin",75.52,76.42,-94,16.54,72.44,82.39,"ashlar")
-	_solid("Fin",81.64,82.48,-94,16.54,72.49,82.38,"ashlar")
+	_solid("Fin",75.52,76.42,-92,16.54,72.44,82.39,"ashlar")
+	_solid("Fin",81.64,82.48,-92,16.54,72.49,82.38,"ashlar")
 	_soffit(Vector3(84,-39,72.4),Vector3(84,-35,82.5),3)
 	_soffit(Vector3(74,-31.75,82.5),Vector3(74,-30,70),3)
 	for i in 4:
@@ -155,17 +155,17 @@ func _turbines() -> void:
 	_at("MachineHall")
 	# The ring is the coping of a U-shaped intake. Three sides of its
 	# casing return into the foundations and the fourth opens on the shaft.
-	_solid("WestBank",87.56,88.99,-94,-17.23,44.45,66.39)
+	_solid("WestBank",87.56,88.99,-96,-17.23,44.45,66.39)
 	_solid("Headwall",87.61,88.97,-17.24,16.56,44.45,58.71)
 	_solid("Headwall",87.61,88.97,-17.24,16.56,64.29,66.39)
 	_solid("Architrave",87.54,89.06,-11.27,16.56,58.7,64.3)
 	_solid("WestBed",88.98,93.94,-93,-30.46,47.73,69.96,"reveal")
 	_solid("WestSeat",89.03,93.97,-31,-27.44,48,52.07)
 	_soffit(Vector3(91.5,-30,66.5),Vector3(91.5,-27,52),5,1.56)
-	_solid("NorthBank",88.97,115.34,-94,16.56,44.13,47.98)
+	_solid("NorthBank",88.97,115.34,-95,16.56,44.13,47.98)
 	_solid("NorthBed",93.96,108.12,-94,-27.5,47.97,51.94)
 	_soffit(Vector3(94,-27,50),Vector3(108,-24,50),4,2.1)
-	_solid("EastBed",108.02,114.97,-94,-24.44,47.94,51.98)
+	_solid("EastBed",108.02,114.97,-96,-24.44,47.94,51.98)
 	_solid("Tailrace",109.12,115.3,-93,-24.44,51.96,64.93)
 	_solid("ReactionWall",115.02,117.82,-94,16.52,44.36,74.8)
 	for z in [49.3,55.38,65.94,72.55]:
@@ -347,7 +347,7 @@ func _riser() -> void:
 	q.lamp(Vector3(29.07,2.35,25.9),Color("e7ebea"),1.17,8.4)
 	# Daylit inner court with landings going around the opposite core.
 	_solid("East",46.35,52.43,-95,20.23,9.28,45.56)
-	_solid("North",29.26,46.48,-95,20.27,12.06,15.68)
+	_solid("North",29.26,46.48,-96,20.27,12.06,15.68)
 	_solid("South",32.5,46.49,-93,19.63,43.04,45.35)
 	_solid("Skylight",23.14,46.45,19.51,20.15,15.54,44.88)
 	_solid("Lintel",23.19,29.41,16.5,19.54,13.16,30.08)

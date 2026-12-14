@@ -257,7 +257,7 @@ func _FreightBridge() -> void:
 	box("UpperChord", Vector3(50.5, -32.225, 117.2), Vector3(91, 0.45, 0.6), "pale")
 	box("BridgeSeat0", Vector3(4.75, -41.13, 116), Vector3(5.5, 3.74, 14), "oxide")
 	box("Shaft0", Vector3(4, -40.5, 122.5), Vector3(4, 107, 9), "wall")
-	box("BridgeSeat1", Vector3(94.75, -41.13, 116), Vector3(5.5, 3.74, 14), "oxide")
+	box("BridgeSeat1", Vector3(94.75, -41.13, 116), Vector3(5.66, 3.74, 14), "oxide")
 	box("Shaft1", Vector3(94, -34.5, 122.5), Vector3(4, 119, 9), "wall")
 	box("LoadPier0", Vector3(6.85, -64.625, 115.4), Vector3(2.2, 46.75, 4.4), "iron")
 	box("BearingPlate0", Vector3(6.95, -41.3, 115.3), Vector3(3.7, 0.7, 6.8), "pale")
