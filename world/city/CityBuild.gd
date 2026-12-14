@@ -28,6 +28,7 @@ const CourierRoutes := preload("res://world/parkour/FacadeRoutes.gd")
 const TransferPipe := preload("res://world/parkour/TierTransferPipe.gd")
 const FacadeGrips := preload("res://world/parkour/FacadeGrips.gd")
 
+const Street := preload("res://world/city/StreetPlan.gd")
 const Bypass = preload("res://world/city/BypassV7.gd")
 const SLAB := 1.4
 const PARAPET_H := 1.15
@@ -546,6 +547,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		gaps = gaps.duplicate(true)
 		for side: Vector2i in service_gaps:
 			(gaps[side] as Array).append_array(service_gaps[side])
+	Street.emit(parts,solids,Street.deck(key,t,d,gaps))
 	for s in P.SIDES:
 		var fixed := P._edge(o, s) - float(s.x + s.y) * PARAPET_T * 0.5
 		var from := o.position.y if s.x != 0 else o.position.x
@@ -576,6 +578,8 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 			var warden_sites: Array = parent.get_meta(&"warden_sites", [])
 			warden_sites.append(warden_site)
 			parent.set_meta(&"warden_sites", warden_sites)
+		var reserved := not freight_site.is_empty() or not warden_site.is_empty()
+		Street.emit(parts,solids,Street.platform(key,t,p,reserved))
 		for side in P.SIDES:
 			if side == -s:
 				continue
@@ -591,6 +595,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		var depth := 4.0 if float(b.width) > 12.5 or bool(b.long) else 2.2
 		solids.append([Vector3(rect.size.x, depth, rect.size.y), Transform3D(Basis.IDENTITY, Vector3(rect.get_center().x, y - depth * 0.5, rect.get_center().y))])
 		var roof:=Viaduct.plan(b)
+		Street.emit(parts,solids,Street.bridge(b,roof,dock))
 		for side: Vector2i in ([Vector2i(0, 1), Vector2i(0, -1)] if int(b.axis) == 0 else [Vector2i(1, 0), Vector2i(-1, 0)]):
 			var fixed := P._edge(rect, side) - float(side.x + side.y) * PARAPET_T * 0.5
 			var from := rect.position.y if side.x != 0 else rect.position.x
