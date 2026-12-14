@@ -212,11 +212,6 @@ func _TrussBelts() -> void:
 	box("UnderBrace1", Vector3(49.951268, -8.443213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
 	box("Pier2", Vector3(59.6, -30.6825, 61.85), Vector3(1.2, 40.635, 4.1), "dark")
 	box("UnderBrace2", Vector3(60.951268, -12.029213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier3", Vector3(70.6, -31.02235, 61.85), Vector3(1.2, 39.95529, 4.1), "dark")
-	box("UnderBrace3", Vector3(71.951268, -15.615213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier4", Vector3(81.6, -32.55103, 61.85), Vector3(1.2, 36.89794, 4.1), "dark")
-	box("UnderBrace4", Vector3(82.951268, -19.201213, 61.8), Vector3(5.048019, 0.55, 1.35), "wall", true, Vector3(0, 0, 0.281021))
-	box("Pier5", Vector3(97.1, -34.70507, 61.85), Vector3(1.2, 32.58985, 4.1), "dark")
 
 func _Overlook() -> void:
 	section("Overlook")

@@ -463,9 +463,6 @@ func _run_marks() -> void:
 	for x in [60,65.12,65.50]:
 		slab("dark",Vector3(x,-40.21,66.026),Vector3(0.25,3.56,0.048))
 		slab("cold",Vector3(x,-40.21,66.06),Vector3(0.066,2.68,0.023))
-	for x in [60.5,63.8,67.1,70.4,73.7]:
-		slab("wall",Vector3(x,-44.96,65.56),Vector3(0.44,4.4,0.79))
-		bar("iron",Vector3(x,-43.48,65.34),Vector3(x+0.47,-45.94,65.83),0.15)
 	for z in [69,72.64]:
 		slab("iron",Vector3(69.42,-41.08,z),Vector3(0.15,0.45,0.73))
 		slab("cold",Vector3(69.324,-41.02,z),Vector3(0.042,0.105,0.58))

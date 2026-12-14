@@ -23,6 +23,7 @@ func build(site: Dictionary) -> void:
 	_seam()
 	_truss()
 	_dock()
+	preload("res://world/prologue_v3/Works.gd").new().build(self)
 
 func _sorting() -> void:
 	section("ServiceLine")

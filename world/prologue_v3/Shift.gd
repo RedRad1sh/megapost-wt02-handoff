@@ -234,9 +234,6 @@ func _pump() -> void:
 		mixer.pause()
 		if head_idx>=0:
 			rest = head.get_bone_pose_rotation(head_idx)
-	box("Shortcut",Vector3(72,-37,98),Vector3(28,0.35,1.3),"iron")
-	for x in [58.5,85.5]:
-		box("Pylon",Vector3(x,-42.5,98.2),Vector3(2,33,2.6),"wall")
 	if ResourceLoader.exists(COURIER):
 		runner = load("res://player/CourierAvatar.gd").new()
 		group.add_child(runner)
