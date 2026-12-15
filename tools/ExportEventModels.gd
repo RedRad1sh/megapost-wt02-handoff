@@ -32,7 +32,7 @@ func _freight() -> bool:
 	var parts:=Parts.new()
 	var body:=AnimatableBody3D.new()
 	Job.Train.Stock.assemble(body,route,parts)
-	return _save("MegaPost_Freight",parts,body)
+	return _save("MegaPost_Freight",parts,body,true)
 
 func _hoist() -> bool:
 	var key:=Vector2i(0,1)
@@ -82,7 +82,7 @@ func _material(tint:Color,kind:float) -> StandardMaterial3D:
 	palette[id]=mat
 	return mat
 
-func _add(label:String,mesh:Mesh,xf:Transform3D,tint:Color,kind:float) -> void:
+func _add(label:String,mesh:Mesh,xf:Transform3D,tint:Color,kind:float,parent:Node3D=null) -> void:
 	var view:=MeshInstance3D.new()
 	view.name=label
 	view.transform=xf
@@ -97,17 +97,38 @@ func _add(label:String,mesh:Mesh,xf:Transform3D,tint:Color,kind:float) -> void:
 		view.mesh=snapshot
 	else: view.mesh=mesh
 	view.material_override=_material(tint,kind)
-	scene.add_child(view,true)
+	if parent==null: parent=scene
+	parent.add_child(view,true)
 	view.owner=scene
 
-func _moving(node:Node3D,xf:Transform3D) -> void:
+func _moving(node:Node3D,xf:Transform3D,parent:Node3D=null) -> void:
 	var pose:=xf*node.transform
 	if node is MeshInstance3D:
-		_add(node.name,node.mesh,pose,Color.WHITE,Parts.METAL)
+		_add(node.name,node.mesh,pose,Color.WHITE,Parts.METAL,parent)
 	for child in node.get_children():
-		if child is Node3D: _moving(child,pose)
+		if child is Node3D: _moving(child,pose,parent)
 
-func _save(label:String,parts:Parts,rig:Node3D) -> bool:
+# Preserve the car pivots, including the reversed tractor. In the game the
+# marker lights share one batch in train coordinates. Give each car its own
+# lights in the export so a modeller can rearrange the consist.
+func _cars(rig:Node3D,lamps:Parts,unit:BoxMesh) -> void:
+	var cars:={}
+	for car in rig.get_children():
+		if not car.has_node("Suspension"): continue
+		var pivot:=Node3D.new()
+		pivot.name=car.name
+		pivot.transform=car.transform
+		scene.add_child(pivot,true)
+		pivot.owner=scene
+		cars[roundi(pivot.position.x/Job.B.Line.PITCH)]=pivot
+		for child in car.get_children():
+			if child is Node3D: _moving(child,Transform3D.IDENTITY,pivot)
+	for e:Array in lamps.boxes:
+		var xf:=Parts.draw_transform(e)
+		var pivot:Node3D=cars[roundi(xf.origin.x/Job.B.Line.PITCH)]
+		_add("Marker",unit,pivot.transform.affine_inverse()*xf,e[1],e[2].r,pivot)
+
+func _save(label:String,parts:Parts,rig:Node3D,as_cars:=false) -> bool:
 	scene=Node3D.new()
 	scene.name=label
 	var unit:=BoxMesh.new()
@@ -115,8 +136,11 @@ func _save(label:String,parts:Parts,rig:Node3D) -> bool:
 	cylinder.height=1.0
 	cylinder.radial_segments=10
 	cylinder.rings=0
-	for e:Array in parts.boxes:
-		_add("Casting",unit,Parts.draw_transform(e),e[1],e[2].r)
+	if as_cars:
+		_cars(rig,parts,unit)
+	else:
+		for e:Array in parts.boxes:
+			_add("Casting",unit,Parts.draw_transform(e),e[1],e[2].r)
 	for e:Array in parts.tubes:
 		_add("Duct",cylinder,Parts.draw_transform(e),e[1],e[2].r)
 	for id:String in parts.street:
@@ -131,7 +155,7 @@ func _save(label:String,parts:Parts,rig:Node3D) -> bool:
 				xf.basis=xf.basis.orthonormalized()
 				model=m._finish()
 			_add(id,model,xf,e[1],e[2].r)
-	_moving(rig,Transform3D.IDENTITY)
+	if not as_cars: _moving(rig,Transform3D.IDENTITY)
 	rig.free()
 	var doc:=GLTFDocument.new()
 	var state:=GLTFState.new()

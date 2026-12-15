@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --fixed-fps 60 --path . -s tools/VerifyFreightLine.gd -- res://freight.tmp
+## godot --headless --fixed-fps 60 --path . -s tools/VerifyFreightLine.gd -- res://freight.tmp res://stations.tmp
 const Job:=preload("res://world/city/ChunkJob.gd")
 const Train:=Job.Train
 const B:=Job.B
@@ -45,6 +45,9 @@ func _run() -> void:
 	print("Freight errors=",errors)
 	quit(int(errors>0))
 
+func envelope(r:Dictionary) -> AABB:
+	return AABB(Vector3(8,-1.08,Line.AXLE-3.27),Vector3(r.length-16,9.73,6.54))
+
 func survey() -> void:
 	var count:=0
 	var long:=0
@@ -71,7 +74,7 @@ func survey() -> void:
 					Line.new(m,shapes,r,true).build()
 					check(m.collide and m.solid_specs().is_empty(),"Detail collision leaked")
 					var local:=Transform3D(Basis(r.x,Vector3.UP,r.z),r.origin).affine_inverse()
-					var swept:=AABB(Vector3(8,-1.08,Line.AXLE-3.27),Vector3(r.length-16,9.73,6.54))
+					var swept:=envelope(r)
 					for spec in shapes:
 						var box:AABB=local*spec[1]*AABB(-spec[0]*0.5,spec[0])
 						check(not swept.intersects(box),"Beam in train path "+str(box))
@@ -84,6 +87,44 @@ func survey() -> void:
 						output.store_csv_line(PackedStringArray([count,e[1].to_html(),c.x,c.y,c.z,size.x,size.y,size.z]))
 	print("9x9 lines=",count," short=",count-long," long=",long)
 	check((long>0 and count>long) if Job.C.DISTRICT_EVENTS else count==0,"Coverage")
+	if not Job.C.DISTRICT_EVENTS: return
+	if args.size()>1:
+		output=FileAccess.open(args[1],FileAccess.WRITE)
+		if not check(output!=null,"Cannot write assembled stations"): return
+	else:
+		output=null
+	station(P.bridge(Vector2i.ZERO,P.PX,0),output)
+	station(P.bridge(Vector2i(-1,2),P.PZ,5),output)
+
+# Look for clashes across MASS and WALK, including the gallery at the
+# opposite end. Keep this export separate from the isolated rail pieces.
+func station(bridge:Dictionary,output:FileAccess) -> void:
+	var r:=route(bridge)
+	if not check(not r.is_empty(),"Missing station"): return
+	var swept:=Transform3D(Basis(r.x,Vector3.UP,r.z),r.origin)*envelope(r)
+	var nearby:=swept.grow(18)
+	var count:=0
+	for key:Vector2i in [bridge.a,bridge.b]:
+		var parts:=Job.Parts.new()
+		B.mass(parts,[],key,true)
+		for vi in P.lot(key).get("vols",[]).size():
+			for side in 4: B.face(parts,key,vi+1,side,true)
+		var parent:=Node3D.new()
+		B.walk(parts,[],parent,key,bridge.t)
+		parent.free()
+		for e in parts.boxes:
+			var xf:=Job.Parts.draw_transform(e)
+			var size:=xf.basis.get_scale()
+			if not xf.basis.is_equal_approx(Basis.from_scale(size)): continue
+			var c:=xf.origin
+			var box:=AABB(c-size*0.5,size)
+			if not nearby.intersects(box): continue
+			check(not swept.intersects(box),"City in train path "+str(box))
+			count+=1
+			if output:
+				output.store_csv_line(PackedStringArray([str(key),e[1].to_html(),c.x,c.y,c.z,size.x,size.y,size.z]))
+	print("Station ",bridge.a," tier=",bridge.t," nearby boxes=",count)
+	check(count>0,"Empty station")
 
 func cross(k:Vector2i,side:Vector2i,tier:int) -> void:
 	q=route(P.bridge(k,side,tier))
