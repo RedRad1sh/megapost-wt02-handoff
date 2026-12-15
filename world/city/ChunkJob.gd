@@ -5,6 +5,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const B := preload("res://world/city/CityBuild.gd")
 const Train := preload("res://world/events/FreightTrain.gd")
+const ExchangeDrive := preload("res://world/events/ExchangeDrive.gd")
 const Shuttle := preload("res://world/events/DispatchShuttle.gd")
 const Trace := preload("res://world/events/HumanTrace.gd")
 const FaultHoist := preload("res://world/events/FaultHoist.gd")
@@ -215,6 +216,8 @@ func finish() -> Node3D:
 	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - tf) / 1000.0
 	if not _solids.is_empty():
 		node.add_child(B.solids_body(_solids, _origin))
+	for site:Dictionary in node.get_meta(&"exchange_sites",[]):
+		ExchangeDrive.attach(node,_origin,site)
 	for route:Dictionary in node.get_meta(&"freight_lines",[]):
 		Train.attach(node,_origin,route)
 	for route:Dictionary in node.get_meta(&"dispatch_routes",[]):

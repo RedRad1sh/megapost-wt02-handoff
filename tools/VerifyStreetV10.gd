@@ -52,6 +52,7 @@ func _tier(k:Vector2i,t:int) -> void:
 	var transfers:=B.TransferPipe.parapet_gaps(k,t)
 	for s in transfers: gaps[s].append_array(transfers[s])
 	B.Vent.walk(k,t,gaps)
+	B.Exchange.walk(k,t,gaps)
 	var slots:=S.deck(k,t,d,gaps)
 	check(slots==S.deck(k,t,d,gaps),"Unstable deck %s/%d" % [k,t])
 	var pad:=P.platform(k,t)

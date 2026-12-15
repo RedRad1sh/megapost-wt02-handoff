@@ -9,6 +9,7 @@ const Facade := preload("res://world/city/FacadeV5.gd")
 const Dispatch := preload("res://world/events/DispatchDock.gd")
 const Line := preload("res://world/events/FreightLine.gd")
 const Vent := preload("res://world/events/VentLink.gd")
+const Exchange := preload("res://world/events/ExchangeSite.gd")
 const Viaduct := preload("res://world/city/Viaduct.gd")
 const Works := preload("res://world/city/CivilWorks.gd")
 const C := preload("res://world/city/CityConfig.gd")
@@ -552,6 +553,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		for side: Vector2i in service_gaps:
 			(gaps[side] as Array).append_array(service_gaps[side])
 	Vent.walk(key,t,gaps,parts,solids,parent)
+	Exchange.walk(key,t,gaps,parts,solids,parent)
 	Street.emit(parts,solids,Street.deck(key,t,d,gaps))
 	for s in P.SIDES:
 		var fixed := P._edge(o, s) - float(s.x + s.y) * PARAPET_T * 0.5
