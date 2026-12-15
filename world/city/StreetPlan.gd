@@ -28,6 +28,8 @@ static func _keep(roll:int,percent:int) -> bool:
 static func _site(out:Array,kind:int,origin:Vector3,front:Vector3,roll:int,zone:String) -> void:
 	var site:={"kind":kind,"origin":origin,"front":front,"roll":roll,"zone":zone}
 	out.append(site)
+	if C.DISTRICT_EVENTS and kind==K.LOADING and (roll>>16)%100<28:
+		site.fault=5.8+float(roll%5)*0.36
 	if not C.DISTRICT_EVENTS or zone not in ["court","gallery"]: return
 	# Reuse occupied footprints. The low digits already select the equipment.
 	var coin:=(roll>>16)%100
@@ -44,6 +46,7 @@ static func emit(parts,solids:Array,sites:Array) -> void:
 	for site:Dictionary in sites:
 		Kit.new(group,solids,site)
 		if site.has("trace"): parts.human_traces.append(site)
+		if site.has("fault"): parts.failed_hoists.append(site)
 	parts.street_notes.append_array(group.street_notes)
 	parts.add_street("case",group.boxes)
 	parts.add_street("pipe",group.tubes)

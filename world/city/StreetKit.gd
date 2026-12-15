@@ -41,7 +41,7 @@ func _init(parts:Parts, bodies:Array, site:Dictionary) -> void:
 		Kind.PRESSURE: _pressure()
 		Kind.REPAIR: _bench()
 		Kind.POWER: _power()
-		Kind.LOADING: _loading()
+		Kind.LOADING: _loading(site.has("fault"))
 		Kind.RELAY,Kind.BEACON: _bridge(site.kind==Kind.BEACON)
 	p.collide=old
 
@@ -355,7 +355,7 @@ func _power() -> void:
 	if roll%3==0: _drum(-2.274,0.085,2)
 
 ## A two-legged travelling hoist on a shipping pad. Cargo sits on the rollers.
-func _loading() -> void:
+func _loading(fault:bool) -> void:
 	var height:=5.8+float(roll%5)*0.36
 	for side in [-1,1]:
 		var a:float=side*4.32
@@ -371,12 +371,13 @@ func _loading() -> void:
 	box(0,height,0,10.48,0.69,1.16,IRON)
 	box(-0.2,height+0.69,0,10.32,0.14,1.32,GALV)
 	hull(0,height,0,10.48,0.83,1.18)
-	var u:=-1.52+0.41*float((roll>>3)%8)
-	box(u,height-0.51,0,1.86,0.51,1.46,BLACK)
-	for side in [-1,1]:
-		post(u+side*0.6,height-1.42,0,0.91,0.033,GALV)
-	box(u,height-1.73,0,2.08,0.31,0.83,enamel)
-	hull(u,height-1.73,0,2.08,0.31,0.83)
+	var u:=0.0 if fault else -1.52+0.41*float((roll>>3)%8)
+	if not fault:
+		box(u,height-0.51,0,1.86,0.51,1.46,BLACK)
+		for side in [-1,1]:
+			post(u+side*0.6,height-1.42,0,0.91,0.033,GALV)
+		box(u,height-1.73,0,2.08,0.31,0.83,enamel)
+		hull(u,height-1.73,0,2.08,0.31,0.83)
 	# Running rail, trolley motor and the slack of its live cable.
 	box(0,height+0.25,0.601,10.05,0.125,0.091,BLACK)
 	box(u,height-0.45,0.76,1.18,0.35,0.212,enamel)
@@ -397,6 +398,7 @@ func _loading() -> void:
 		tube(Vector3(at,0.54,-0.73),Vector3(at,0.54,0.73),0.115,GALV)
 	hull(0,0,0,6.18,0.655,1.62)
 	for i in 3:
+		if fault and i==1: continue # Missing consignment beneath the pickup head.
 		var at:=(i-1)*1.83
 		var rows:=2 if i==1 else 1+((roll>>(4+i))%3)
 		_trunk(at,0.655,0,1.58,0.89,1.19)
