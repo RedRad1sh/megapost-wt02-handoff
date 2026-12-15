@@ -1,100 +1,116 @@
 extends "res://world/city/CivilWorks.gd"
-## The bridge owner builds both landing cuts, the cantilevers and the rail.
-## Distances are in metres along the span (x) and out from its parapet (z).
-const C:=preload("res://world/city/CityConfig.gd")
-const P:=preload("res://world/city/CityPlan.gd")
+## Short transverse access to the loading well. WALK owns the pier only.
+## X follows the outgoing track (unchanged on the return), +Z faces the car.
+const Plan:=preload("res://world/events/ExpressPlan.gd")
+const Metal:=preload("res://world/events/MachineMetal.gd")
 const PITCH:=14.4
 const EDGE:=4.6
 const GAP:=2.45
 const WIDTH:=6.3
-const AXLE:=EDGE+GAP+WIDTH*0.5
+const AXLE:=Plan.OFFSET
 const TOP:=0.46
 const RAIL:=8.66
 const DARK:=Color("#253238")
 const INOX:=Color("#8e9d9f")
 
 static func plan(b:Dictionary,occupied:Dictionary,dock:Dictionary) -> Dictionary:
-	if not C.DISTRICT_EVENTS or not occupied.is_empty() or b.is_empty(): return {}
-	if b.a in C.PINNED_LOTS or b.b in C.PINNED_LOTS: return {}
-	if not dock.is_empty() and dock.a==b.a and dock.t==b.t and dock.axis==b.axis: return {}
-	var length:=float(b.to)-float(b.from)
-	if length<(310 if b.long else 150): return {}
-	var k:Vector2i=b.a
-	var s:=P.PX if b.axis==0 else P.PZ
-	var a:=P.lot(k)
-	var end:=P.lot(b.b)
-	if a.get("colossus",false) or end.get("colossus",false): return {}
-	if P._drum_blocks(k,s,b.y) or P._drum_blocks(b.b,-s,b.y): return {}
-	# Leave space for the underside ribs. A diagonal can run down to the
-	# lower gallery. Never use either slot of such a brace.
-	if not b.long:
-		var st:=P.strut(k,s,b.t)
-		if not st.is_empty() and (st.rise!=0 or st.y-st.thick*0.5-b.y<13.6): return {}
-		if P.strut(k,s,b.t-1).get("rise",0)!=0: return {}
-		var pipes:=P.trunk(k,s,b.t)
-		if not pipes.is_empty() and pipes.y-pipes.radius*1.4-b.y<12: return {}
-	var roll:=P.h5(k.x,k.y,b.t*2+b.axis,11620)
-	if not b.long and b.t!=0 and roll%100>=52: return {}
-	# Prefer the side facing the centre of the narrower facade. The end
-	# stops leave the galleries and the tower's landing shafts untouched.
-	var wa:Rect2=P.deck(k,b.t).wall
-	var wb:Rect2=P.deck(b.b,b.t).wall
-	var i:=1-int(b.axis)
-	var lo:=maxf(wa.position[i],wb.position[i])
-	var hi:=minf(wa.end[i],wb.end[i])
-	var direction:=1 if b.lateral<(lo+hi)*0.5 else -1
-	var side:=Vector2i(s.y,s.x)*direction
-	var x:=Vector3(s.x,0,s.y)
-	var z:=Vector3(side.x,0,side.y)
-	var origin:Vector3=x*b.from+Vector3.UP*b.y+Vector3(s.y,0,s.x)*b.lateral+z*b.width*0.5
-	var cars:=9 if b.long else 5
-	var berth:=PITCH*cars*0.5+8.0
-	var stops:=[berth,length-berth]
-	var gates:=[]
-	for u:float in stops: gates.append(Vector2(b.from+u-4.0,b.from+u+4.0))
-	return {"a":k,"t":b.t,"x":x,"z":z,"side":side,"origin":origin,"length":length,
-		"centre":origin+x*length*0.5,"stops":stops,"gates":gates,"roll":roll,"cars":cars,
-		"tone":a.tint.lerp(end.tint,0.44)}
+	if not occupied.is_empty() or b.is_empty() or b.long: return {}
+	if b.t!=0 and (absi(b.t)<3 or absi(b.t)>6): return {}
+	var route:=Plan.route(Plan.sector(b.a),dock)
+	if route.is_empty(): return {}
+	for t:Dictionary in route.terminals:
+		if t.a==b.a and t.axis==b.axis and t.t==b.t: return t
+	return {}
 
 func build() -> void:
 	var old:=mesh.collide
 	mesh.collide=false
-	for u:float in q.stops: _berth(u)
-	var end:=float(q.length)-3.0
-	# Twin running faces, with the central gap left for the suspension yokes.
-	for s:float in [-1,1]:
-		var v:=AXLE+1.02*s
-		block(3,end,RAIL,8.97,v-0.49,v+0.49,DARK,Parts.METAL)
-		block(3,end,8.97,10.06,v-0.26,v+0.26,STEEL,Parts.METAL)
-	block(3,end,10.06,10.42,AXLE-1.86,AXLE+1.86,shadow)
-	var n:=ceili((end-9.0)/25.0)
-	for i in n+1:
-		var u:=lerpf(6.0,end-3.0,float(i)/n)
-		# C frames transfer load to the underside of the old bridge. No
-		# braces, columns or lamp boxes intersect the open boarding lane.
-		block(u-0.84,u+0.84,-3.97,-1.92,-1.9,16.5,shadow,Parts.CONCRETE,false)
-		block(u-0.68,u+0.68,-1.92,10.42,14.52,16.3,cast)
-		block(u-0.96,u+0.96,10.42,11.55,7.95,16.66,cast)
-		block(u-0.41,u+0.41,0.05,10.13,16.3,16.58,STEEL,Parts.METAL,false)
-		block(u-0.31,u+0.31,8.59,8.83,16.58,16.72,COLD,Parts.LAMP,false)
-		mesh.beam(point(Vector3(u,-3.92,14.53)),point(Vector3(u,-9.27,-0.65)),0.85,1.08,STEEL,Parts.METAL)
-		mesh.beam(point(Vector3(u,-9.22,-0.61)),point(Vector3(u,-3.58,-0.61)),1.03,1.01,STEEL,Parts.METAL)
-		if i==0 or i==n:
-			var d:=1.0 if i==0 else -1.0
-			block(u-0.76,u+0.76,5.88,8.66,AXLE-1.84,AXLE+1.84,DARK,Parts.METAL)
-			for side:float in [-1,1]:
-				var a:=point(Vector3(u+d*0.74,6.72,AXLE+side*1.2))
-				mesh.tube(a,a+q.x*d*0.56,0.42,INOX)
-	mesh.collide=old
-
-func _berth(u:float) -> void:
-	block(u-5.35,u+5.35,-1.05,0,0,EDGE,stone,Parts.DECK)
-	block(u-3.98,u+3.98,-0.37,-0.19,EDGE,EDGE+0.05,INOX,Parts.METAL,false)
-	for s:float in [-1,1]:
-		var at:=u+4.67*s
-		block(at-0.56,at+0.56,0,1.04,0,EDGE-0.04,cast)
+	var s:=1 if q.back else -1
+	var a:=5.35 if q.back else -Plan.BERTH
+	var b:=Plan.BERTH if q.back else -5.35
+	block(a,b,-1.14,0,-4.18,4.18,stone,Parts.DECK)
+	block(a+0.12,b-0.12,-3.3,-1.14,-3.93,3.93,shadow)
+	for sign_z:float in [-1,1]:
+		var z:=3.91*sign_z
+		block(a,b,0,1.06,z-0.22,z+0.22,cast)
+		block(a+0.14,b-0.14,1.06,1.19,z-0.25,z+0.25,STEEL,Parts.METAL,false)
+		for i in 4:
+			var u:=s*(10.0+i*11)
+			block(u-1.7,u+1.7,0.43,0.54,z-sign_z*0.22-0.04,z-sign_z*0.22+0.04,COLD,Parts.LAMP,false)
+		mesh.beam(point(Vector3(s*4,-3,z*0.72)),point(Vector3(s*(Plan.BERTH+2),-9,z*0.72)),1.32,1.6,STEEL,Parts.METAL)
+	# Timetable over the branch entrance. The two faces of the pier are
+	# mirrored, but the text always faces the street.
+	var panel_x:=s*(Plan.BERTH-3.0)
+	for v:float in [-3.63,3.63]:
+		block(panel_x-0.53,panel_x+0.53,1.19,4.04,v-0.45,v+0.45,cast)
+	block(panel_x-0.65,panel_x+0.65,4.04,6.21,-4.32,4.32,DARK,Parts.METAL)
+	block(panel_x-0.74,panel_x+0.74,6.21,6.48,-4.47,4.47,cast)
+	# Portal and cantilever carry the terminal behind the two signal posts.
+	for u:float in [s*26, -s*4.68]:
+		block(u-0.87,u+0.87,-2.71,11.17,-5.91,-4.18,cast)
+		block(u-1.17,u+1.17,11.17,12.62,-6.14,12.73,shadow)
+		block(u-0.75,u+0.75,10.85,11.17,8.58,11.82,STEEL,Parts.METAL,false)
+		block(u-0.64,u+0.64,10.88,11.17,-3.3,3.25,DARK,Parts.METAL,false)
+		block(u-0.11,u+0.11,10.8,10.88,-2.94,2.94,COLD,Parts.LAMP,false)
+		mesh.beam(point(Vector3(u,4.44,-5.16)),point(Vector3(u,11.48,4.25)),0.88,1.03,STEEL,Parts.METAL)
+	# A single top face at the approach joint.
+	block(-5.35,5.35,-1.05,0,-4.18,EDGE,stone,Parts.DECK)
+	block(-5.21,5.21,-3.19,-1.05,-4.03,4.1,shadow)
+	block(-3.98,3.98,-0.37,-0.19,EDGE,EDGE+0.05,INOX,Parts.METAL,false)
+	for side:float in [-1,1]:
+		var at:=4.67*side
+		block(at-0.56,at+0.56,0,1.04,2.54,EDGE-0.04,cast)
 		block(at-0.42,at+0.42,1.04,3.47,2.82,4.32,STEEL,Parts.METAL)
 		block(at-0.48,at+0.48,3.47,3.75,2.72,4.39,DARK,Parts.METAL)
 		for i in 6:
 			block(at-0.29,at+0.29,1.34+i*0.28,1.44+i*0.28,2.68,2.82,DARK,Parts.METAL,false)
-		mesh.beam(point(Vector3(at,-1.1,4.19)),point(Vector3(at,-4.68,-0.81)),0.56,0.68,STEEL,Parts.METAL)
+	block(-5.3,5.3,0,1.02,-4.12,-3.68,cast)
+	var x:float=-s*5.1
+	block(x-0.2,x+0.2,0,1.11,-3.68,2.54,shadow)
+	mesh.collide=old
+
+# One continuous section. Adjacent strips share an exact edge even on a
+# grade change or the inside of a turn. There is no walkable bridge below.
+static func track(parent:Node3D,route:Dictionary) -> void:
+	var m:=Metal.new()
+	var details:=Parts.new()
+	details.collide=false
+	var prev:=[]
+	# Cross-section (transverse distance, height). Two wear strips under
+	# the box girder match the paired suspension shoes on each car.
+	var section:=[Vector2(-1.58,RAIL),Vector2(-0.51,RAIL),Vector2(-0.51,9.45),
+		Vector2(0.51,9.45),Vector2(0.51,RAIL),Vector2(1.58,RAIL),
+		Vector2(1.58,9.09),Vector2(1.29,9.09),Vector2(1.29,10.26),
+		Vector2(1.91,10.26),Vector2(1.91,10.85),Vector2(-1.91,10.85),
+		Vector2(-1.91,10.26),Vector2(-1.29,10.26),Vector2(-1.29,9.09),Vector2(-1.58,9.09)]
+	var end:float=route.length+39.0
+	var d:=-39.0
+	var joint:=0
+	while true:
+		var xf:=Plan.frame(route,d)
+		var ring:=[]
+		for p:Vector2 in section:
+			ring.append(xf.origin+xf.basis.z*p.x+Vector3.UP*p.y)
+		if not prev.is_empty():
+			for i in ring.size():
+				var j:=(i+1)%ring.size()
+				m._face([prev[i],ring[i],ring[j],prev[j]],INOX if i in [0,4] else DARK if i in [7,13] else STEEL,Metal.Finish.STEEL)
+		if d>=end or d==-39.0:
+			details.box(xf.origin+Vector3.UP*9.73,Vector3(4.04,2.58,4.04),DARK,Parts.METAL)
+		elif joint%4==0:
+			var at:=xf.origin+Vector3.UP*9.65
+			for side:float in [-1,1]:
+				var lip:=at+xf.basis.z*1.55*side
+				details.beam(lip,lip+xf.basis.z*0.58*side,0.59,1.12,STEEL,Parts.METAL)
+				if joint%16==0:
+					details.beam(lip+xf.basis.z*0.58*side,lip+xf.basis.z*0.74*side,0.37,0.26,COLD,Parts.LAMP)
+		if d>=end: break
+		prev=ring
+		joint+=1
+		d=minf(d+(3 if absf(d-route.turn-Plan.ARC*0.5)<Plan.ARC*0.5+10 else 9),end)
+	var view:=MeshInstance3D.new()
+	view.name="Guideway"
+	view.mesh=m._finish()
+	view.material_override=Metal.material(Parts.material())
+	parent.add_child(view)
+	details.commit(parent,Vector3.ZERO)

@@ -218,8 +218,6 @@ func finish() -> Node3D:
 		node.add_child(B.solids_body(_solids, _origin))
 	for site:Dictionary in node.get_meta(&"exchange_sites",[]):
 		ExchangeDrive.attach(node,_origin,site)
-	for route:Dictionary in node.get_meta(&"freight_lines",[]):
-		Train.attach(node,_origin,route)
 	for route:Dictionary in node.get_meta(&"dispatch_routes",[]):
 		var shuttle:=Shuttle.new()
 		shuttle.configure(route,_origin)

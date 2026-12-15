@@ -1,39 +1,55 @@
 extends Node3D
-## Entire consist rides on one AnimatableBody3D. Its phase belongs to the
-## district, including when this WALK chunk isn't resident.
+## Owned by the streamer, never by the departing WALK chunk. Each coach
+## follows the very same curve that was swept to make the guideway.
 const Cycle:=preload("res://world/events/DistrictCycle.gd")
 const Stock:=preload("res://world/events/FreightStock.gd")
 const Line:=Stock.Line
+const Plan:=Line.Plan
 const Parts:=Line.Parts
+const DWELL:=14.0
+const CORNER_SPEED:=16.0
+const BEND:=Plan.ARC+80.0
+const ACCEL:=5.0
 var q:Dictionary
-var deck:=AnimatableBody3D.new()
+var deck:AnimatableBody3D
+var coaches:Array[AnimatableBody3D]=[]
 var signals:Array[Node3D]=[]
+var boards:Array[Label3D]=[]
 var motors:Array[AudioStreamPlayer3D]=[]
 var _world:Node
 static var _drive:AudioStreamWAV
 static var _bell:AudioStreamWAV
 var bell:=AudioStreamPlayer3D.new()
 var _last:=0.0
+var _second:=-1
 
-static func attach(parent:Node3D,origin:Vector3,route:Dictionary) -> void:
+static func attach(parent:Node3D,route:Dictionary):
 	var train:=new()
 	train.q=route
-	train.name="Freight_%d_%d_%d_%d"%[route.a.x,route.a.y,route.t,route.side.x]
-	train.position=route.origin-origin
+	var key:Vector2i=route.terminals[0].a
+	train.name="Freight_%d_%d"%[key.x,key.y]
+	train.position=route.origin
 	train._assemble()
 	parent.add_child(train)
+	return train
 
 func _assemble() -> void:
-	deck.name="SuspendedCars"
-	deck.basis=Basis(Vector3.UP.cross(q.z),Vector3.UP,q.z)
-	add_child(deck)
-	var lamps:=Parts.new()
-	Stock.assemble(deck,q,lamps)
-	lamps.commit(deck,Vector3.ZERO)
+	Line.track(self,q)
+	var half:=int(q.cars)>>1
+	for i in range(-half,half+1):
+		var car:=AnimatableBody3D.new()
+		car.name="Coach%d"%i
+		var lamps:=Parts.new()
+		Stock.coach(car,q,lamps,i)
+		lamps.commit(car,Vector3.ZERO)
+		coaches.append(car)
+		add_child(car)
+	deck=coaches[half]
 	for i in 2:
+		var stop:Dictionary=q.terminals[i]
 		var light:=Node3D.new()
-		light.basis=deck.basis
-		light.position=q.x*q.stops[i]
+		light.basis=Basis(stop.x,Vector3.UP,stop.z)
+		light.position=stop.origin-q.origin
 		add_child(light)
 		signals.append(light)
 		var bars:=Parts.new()
@@ -41,12 +57,23 @@ func _assemble() -> void:
 			bars.box(Vector3(side*4.67,3.182,2.768),Vector3(0.69,0.238,0.124),Stock.WHITE,Parts.LAMP)
 			bars.box(Vector3(side*4.67,3.187,4.391),Vector3(0.71,0.262,0.154),Stock.WHITE,Parts.LAMP)
 		bars.commit(light,Vector3.ZERO)
+		var signboard:=Label3D.new()
+		var out:=Vector3(stop.side.x,0,stop.side.y)
+		signboard.position=stop.entry-q.origin+Vector3.UP*5.15+out*2.29
+		signboard.basis=Basis.looking_at(out,Vector3.UP)
+		signboard.font_size=64
+		signboard.pixel_size=0.009
+		signboard.modulate=Stock.WHITE
+		signboard.outline_size=0
+		signboard.visibility_range_end=110.0
+		boards.append(signboard)
+		add_child(signboard)
 		var motor:=AudioStreamPlayer3D.new()
-		motor.position=Vector3((2*i-1)*(q.cars>>1)*Line.PITCH,4,0)
+		motor.position=Vector3.UP*4
 		motor.bus=&"Ambience"
 		motor.unit_size=19.0
 		motor.max_distance=185.0
-		deck.add_child(motor)
+		coaches[i*half*2].add_child(motor)
 		motors.append(motor)
 	bell.bus=&"Ambience"
 	bell.unit_size=12.0
@@ -58,72 +85,97 @@ func _assemble() -> void:
 
 func _enter_tree() -> void:
 	_world=get_parent()
-	while _world and not _world.is_in_group(&"world_streamer"): _world=_world.get_parent()
-	if _world: _apply(_world.district.seconds,Vector3.INF,true)
+	if _world.is_in_group(&"world_streamer"):
+		_apply(_world.district.seconds,Vector3.INF,true)
+	else: _world=null
 	set_physics_process(_world!=null)
 
 func _physics_process(_dt:float) -> void:
 	if is_instance_valid(_world) and _world.stream_ready and is_instance_valid(_world.player):
 		_apply(_world.district.seconds,_world.player.global_position,false)
 
+# Speed, duration and distance of the first acceleration and the final
+# deceleration are symmetric in time on the inbound journey.
+static func _timing(length:float) -> Vector3:
+	var v:=minf(38.0,sqrt(length*ACCEL))
+	var coast:=(length-(v*v-0.5*CORNER_SPEED*CORNER_SPEED)/ACCEL)/v
+	return Vector3(v,coast,coast+(2*v-CORNER_SPEED)/ACCEL)
+
 static func period(plan:Dictionary) -> float:
-	return 60.0 if plan.cars==9 else 45.0
+	return 2*(DWELL+_timing(plan.turn-40).z+BEND/CORNER_SPEED+_timing(plan.length-plan.turn-Plan.ARC-40).z)
 
 static func phase(plan:Dictionary,clock:float) -> float:
-	# A whole number of trips in 180 s. Nearby spans do not all depart together.
-	return fposmod(Cycle.phase(plan.centre,clock)+float(plan.roll%10)*6.0,period(plan))
+	var cell:=Cycle.zone(plan.origin)
+	# A trip is longer than a local freight cycle. Never wrap at its 180s boundary.
+	return fposmod(clock-Cycle.LEAD+cell.x*37+cell.y*71+plan.roll%41,period(plan))
 
-# x = distance on rail, y = signed speed, z = time remaining at this stop.
+static func _straight(length:float,seg:Vector3,t:float) -> Vector2:
+	if t<seg.x/ACCEL: return Vector2(t*t*ACCEL*0.5,t*ACCEL)
+	if t<seg.x/ACCEL+seg.y: return Vector2((t-0.5*seg.x/ACCEL)*seg.x,seg.x)
+	var dt:=seg.z-t
+	return Vector2(length-dt*(CORNER_SPEED+0.5*ACCEL*dt),CORNER_SPEED+ACCEL*dt)
+
+# x = horizontal chainage, y = signed speed, z = time left for boarding.
 static func schedule(plan:Dictionary,t:float) -> Vector3:
 	var leg:=period(plan)*0.5
 	var t0:=fposmod(t,leg)
-	var returning:=t>=leg
-	var from:float=plan.stops[1 if returning else 0]
-	var to:float=plan.stops[0 if returning else 1]
-	var dwell:=10.5
-	var ramp:=2.0
-	var run:=leg-dwell
-	var dt:=maxf(t0-dwell,0)
-	var a:=minf(dt,ramp)
-	var b:=maxf(0,dt-run+ramp)
-	var v:=(to-from)/(run-ramp)
-	var x:=from+v*((a*a-b*b)/(2.0*ramp)+maxf(dt-ramp,0))
-	return Vector3(x,v*(a-b)/ramp,dwell-t0)
+	var back:=t>=leg
+	var left:=DWELL-t0
+	if left>=0: return Vector3(plan.length if back else 0.0,0,left)
+	var at:=leg-t0 if back else -left
+	var a:float=plan.turn-40
+	var b:float=plan.length-a-BEND
+	var start:=_timing(a)
+	var end:=_timing(b)
+	var state:Vector2
+	if at<start.z: state=_straight(a,start,at)
+	elif at<start.z+BEND/CORNER_SPEED: state=Vector2(a+CORNER_SPEED*(at-start.z),CORNER_SPEED)
+	else:
+		state=_straight(b,end,leg-DWELL-at)
+		state.x=plan.length-state.x
+	return Vector3(state.x,-state.y if back else state.y,left)
 
 func _apply(clock:float,player:Vector3,initial:bool) -> void:
 	var t:=phase(q,clock)
 	var frame:=schedule(q,t)
-	deck.position=q.x*frame.x+q.z*Line.AXLE
+	for i in coaches.size():
+		var d:=frame.x+(i-(coaches.size()>>1))*Line.PITCH
+		var xf:=Plan.frame(q,d)
+		# Pitch about the running shoes, so they stay on the overhead flange.
+		xf.origin+=(Vector3.UP-xf.basis.y)*Line.RAIL
+		coaches[i].transform=xf
 	var berth:=int(t>=period(q)*0.5)
-	# The two posts are steady for boarding, then flash twice and go dark.
 	var left:=frame.z
 	for i in 2:
 		signals[i].visible=i==berth and (left>2.6 or (left<2.28 and left>1.94) or (left<1.63 and left>1.29))
+		if initial or floori(t)!=_second:
+			var dest:Dictionary=q.terminals[1-i]
+			var open:=i==berth and left>0
+			var wait:=ceili(left if open else fposmod(i*period(q)*0.5-t,period(q)))
+			boards[i].text="М%02d   /   %+.0f м   /   %.1f км\n%s   %d:%02d"%[q.roll%100,dest.stop.y,q.length/1000.0,
+				"ОТПРАВЛЕНИЕ" if open else "ПРИБЫТИЕ",wait/60,wait%60]
+	_second=floori(t)
 	var warn:=not initial and left<=2.6 and _last>2.6
 	_last=left
 	if initial: return
-	var here:=to_local(player)-deck.position
-	if warn and here.length_squared()<70*70:
+	if warn and player.distance_squared_to(deck.global_position)<70*70:
 		if not _bell: _bell=_sample(true)
 		bell.stream=_bell
 		bell.play()
 	var speed:=absf(frame.y)
-	# Traction energises before departure. Fade the looping beds independently
-	# at the two ends so a passing head is followed by a quieter tail.
 	var gain:=maxf(smoothstep(0,4.2,speed),0.34*(1.0-smoothstep(0,2.4,absf(left))))
 	for i in 2:
 		var motor:=motors[i]
-		var delta:=here-deck.basis*motor.position
+		var delta:=player-motor.global_position
 		if gain<=0.001 or delta.length_squared()>185*185:
 			if motor.playing: motor.stop()
 			continue
 		motor.volume_db=linear_to_db(gain)-7.5-(2.8 if i==berth else 0.0)
-		motor.pitch_scale=0.69+minf(0.6,speed*0.033)+0.05*delta.normalized().dot(q.x)*signf(frame.y)
+		motor.pitch_scale=0.69+minf(0.6,speed*0.018)+0.05*delta.normalized().dot(motor.global_basis.x)*signf(frame.y)
 		if not motor.playing:
 			if not _drive: _drive=_sample(false)
 			motor.stream=_drive
 			motor.play(fposmod(clock+i*0.35,2.0))
-
 static func _sample(signal_only:bool) -> AudioStreamWAV:
 	const RATE:=12000
 	var data:=PackedByteArray()

@@ -13,7 +13,8 @@ class TestHost extends Node3D:
 	func _physics_process(delta:float) -> void:
 		if stream_ready: district.seconds+=delta
 
-var host:=TestHost.new()
+var host:Node3D
+var stream:=false
 var errors:=0
 var q:Dictionary
 var vehicle:Train
@@ -27,174 +28,122 @@ func check(ok:bool,msg:String) -> bool:
 		errors+=1
 	return ok
 
-func route(b:Dictionary) -> Dictionary:
-	if b.is_empty(): return {}
-	var flank:=B.Viaduct.plan(b)
-	if flank.is_empty(): flank=B.Dispatch.plan(b,flank,{})
-	return Line.plan(b,flank,{})
+const Plan:=Line.Plan
+var terminal:Dictionary
 
 func _run() -> void:
-	host.add_to_group("world_streamer")
-	root.add_child(host)
-	survey()
-	if Job.C.DISTRICT_EVENTS:
-		await cross(Vector2i.ZERO,P.PX,0)
-		await cross(Vector2i(-1,2),P.PZ,5)
+	stream=OS.get_cmdline_user_args().has("stream")
+	if stream:
+		host=load("res://world/WorldStreamer.gd").new()
+	else:
+		host=TestHost.new()
+		host.add_to_group("world_streamer")
+		root.add_child(host)
+	q=Plan.route(Vector2i.ZERO)
+	if not Job.C.DISTRICT_EVENTS:
+		check(q.is_empty(),"Disabled line")
+	elif check(not q.is_empty(),"No central express"):
+		if not stream: survey()
+		await cross()
+	if stream and is_instance_valid(host.player): host.player.free()
 	host.free()
 	for i in 45: await physics_frame
 	print("Freight errors=",errors)
 	quit(int(errors>0))
 
-func envelope(r:Dictionary) -> AABB:
-	return AABB(Vector3(8,-1.08,Line.AXLE-3.27),Vector3(r.length-16,9.73,6.54))
-
-func survey() -> void:
-	var count:=0
-	var long:=0
-	var output:FileAccess
-	var args:=OS.get_cmdline_user_args()
-	if not args.is_empty():
-		output=FileAccess.open(args[0],FileAccess.WRITE)
-		if not check(output!=null,"Cannot write geometry"): return
-	for x in range(-4,5):
-		for z in range(-4,5):
-			var k:=Vector2i(x,z)
-			for t in P.deck_tiers(k):
-				for side in [P.PX,P.PZ]:
-					var b:=P.bridge(k,side,t)
-					var r:=route(b)
-					if r.is_empty(): continue
-					count+=1
-					if b.long: long+=1
-					check(r==route(b),"Unstable line")
-					check(Line.plan(b,{},{"a":k,"t":t,"axis":b.axis}).is_empty(),"Took scenario bridge")
-					check(Line.plan(b,{"side":side},{}).is_empty(),"Double booking")
-					var m:=Job.Parts.new()
-					var shapes:=[]
-					Line.new(m,shapes,r,true).build()
-					check(m.collide and m.solid_specs().is_empty(),"Detail collision leaked")
-					var local:=Transform3D(Basis(r.x,Vector3.UP,r.z),r.origin).affine_inverse()
-					var swept:=envelope(r)
-					for spec in shapes:
-						var box:AABB=local*spec[1]*AABB(-spec[0]*0.5,spec[0])
-						check(not swept.intersects(box),"Beam in train path "+str(box))
-					if not output: continue
-					for e in m.boxes:
-						var xf:=Job.Parts.draw_transform(e)
-						var size:=xf.basis.get_scale()
-						if not xf.basis.is_equal_approx(Basis.from_scale(size)): continue
-						var c:=xf.origin
-						output.store_csv_line(PackedStringArray([count,e[1].to_html(),c.x,c.y,c.z,size.x,size.y,size.z]))
-	print("9x9 lines=",count," short=",count-long," long=",long)
-	check((long>0 and count>long) if Job.C.DISTRICT_EVENTS else count==0,"Coverage")
-	if not Job.C.DISTRICT_EVENTS: return
-	if args.size()>1:
-		output=FileAccess.open(args[1],FileAccess.WRITE)
-		if not check(output!=null,"Cannot write assembled stations"): return
-	else:
-		output=null
-	station(P.bridge(Vector2i.ZERO,P.PX,0),output)
-	station(P.bridge(Vector2i(-1,2),P.PZ,5),output)
-
-# Look for clashes across MASS and WALK, including the gallery at the
-# opposite end. Keep this export separate from the isolated rail pieces.
-func station(bridge:Dictionary,output:FileAccess) -> void:
-	var r:=route(bridge)
-	if not check(not r.is_empty(),"Missing station"): return
-	var swept:=Transform3D(Basis(r.x,Vector3.UP,r.z),r.origin)*envelope(r)
-	var nearby:=swept.grow(18)
-	var count:=0
-	for key:Vector2i in [bridge.a,bridge.b]:
-		var parts:=Job.Parts.new()
-		B.mass(parts,[],key,true)
-		for vi in P.lot(key).get("vols",[]).size():
-			for side in 4: B.face(parts,key,vi+1,side,true)
-		var parent:=Node3D.new()
-		B.walk(parts,[],parent,key,bridge.t)
-		parent.free()
-		for e in parts.boxes:
-			var xf:=Job.Parts.draw_transform(e)
-			var size:=xf.basis.get_scale()
-			if not xf.basis.is_equal_approx(Basis.from_scale(size)): continue
-			var c:=xf.origin
-			var box:=AABB(c-size*0.5,size)
-			if not nearby.intersects(box): continue
-			check(not swept.intersects(box),"City in train path "+str(box))
-			count+=1
-			if output:
-				output.store_csv_line(PackedStringArray([str(key),e[1].to_html(),c.x,c.y,c.z,size.x,size.y,size.z]))
-	print("Station ",bridge.a," tier=",bridge.t," nearby boxes=",count)
-	check(count>0,"Empty station")
-
-func cross(k:Vector2i,side:Vector2i,tier:int) -> void:
-	q=route(P.bridge(k,side,tier))
-	if not check(not q.is_empty(),"Missing test line"): return
-	var period:=Train.period(q)
-	var prev:=Train.schedule(q,0)
-	for tick in range(1,roundi(60*period)+1):
-		var state:=Train.schedule(q,fposmod(tick/60.0,period))
-		check(absf(state.x-prev.x)<0.36 and absf(state.y-prev.y)<0.20,"Timetable discontinuity")
-		prev=state
-	var key:=Vector3i(floori(float(k.x)/Job.C.CHUNK_LOTS),floori(float(tier)/Job.C.BAND_TIERS),floori(float(k.y)/Job.C.CHUNK_LOTS))
-	host.district.seconds=Cycle.PERIOD-Train.phase(q,0)
+func owner(stop:Dictionary) -> Node3D:
+	var k:Vector2i=stop.a
+	var key:=Vector3i(floori(float(k.x)/Job.C.CHUNK_LOTS),floori(float(stop.t)/Job.C.BAND_TIERS),floori(float(k.y)/Job.C.CHUNK_LOTS))
 	var job:=Job.new(Job.Kind.WALK,key)
 	while not job.step(Time.get_ticks_usec()+10000): pass
 	var chunk:=job.finish()
 	host.add_child(chunk)
-	vehicle=null
-	for n in chunk.get_children():
-		if n is Train and n.q.origin==q.origin: vehicle=n
-	if not check(is_instance_valid(vehicle),"Missing consist"):
-		chunk.free()
-		return
-	check(vehicle.deck.global_basis.determinant()>0.99,"Mirrored body")
-	var cars:=0
-	for node in vehicle.deck.get_children():
-		if node.has_node("Suspension"): cars+=1
-	check(cars==q.cars,"Missing cars")
+	return chunk
+
+func cross() -> void:
+	var period:=Train.period(q)
+	var chunk:Node3D
+	terminal=q.terminals[0]
 	host.player=load("res://player/PlayerCourier.tscn").instantiate()
-	host.player.position=q.origin+q.x*q.stops[0]-q.z*2.35+Vector3.UP*0.08
-	host.add_child(host.player)
-	host.stream_ready=true
+	if stream:
+		host._draw_distance=0
+		root.add_child(host)
+		root.add_child(host.player)
+		for i in 3200:
+			await physics_frame
+			if host.stream_ready: break
+		if not check(host.stream_ready and host.freight_trains.has(Vector2i.ZERO),"No train on startup"): return
+		vehicle=host.freight_trains[Vector2i.ZERO]
+		host.player.position=terminal.entry-terminal.x*3.5+Vector3.UP*0.1
+		for i in 12: await physics_frame
+		if not await _approach(terminal.x): return
+		for i in 1100:
+			if vehicle.signals[0].visible: break
+			await physics_frame
+	else:
+		host.district.seconds=period-Train.phase(q,0)
+		chunk=owner(terminal)
+		vehicle=Train.attach(host,q)
+		host.player.position=terminal.origin-terminal.z*2.35+Vector3.UP*0.08
+		host.add_child(host.player)
+		host.stream_ready=true
 	for i in 15: await physics_frame
-	print("Board at ",host.player.position," toward ",q.z," cars=",cars)
+	print("Board at ",host.player.position," toward ",terminal.z," cycle=",period)
 	for idx in 2:
 		if not check(vehicle.signals[idx].visible,"Dark loading posts"): break
 		if not await _jump(1): break
 		var sound:=false
 		var bell:=false
-		var end:float=q.stops[1-idx]
 		var slip:=0.0
-		for tick in 1990:
+		var start:=vehicle.deck.to_local(host.player.position)
+		var travelled:=0.0
+		var prev:=vehicle.deck.global_position
+		print("Rider local ",start)
+		for tick in ceili(60*period*0.5):
 			await physics_frame
-			var pos:=_local()
-			slip=maxf(slip,absf(pos.x-vehicle.deck.position.dot(q.x)))
+			if stream and not check(is_instance_valid(vehicle),"Train despawned"): return
+			if not stream and tick==1100:
+				chunk.free()
+				chunk=owner(q.terminals[1-idx])
+			var pos:=vehicle.deck.to_local(host.player.position)
+			slip=maxf(slip,pos.distance_to(start))
+			travelled+=vehicle.deck.global_position.distance_to(prev)
+			prev=vehicle.deck.global_position
 			sound=sound or vehicle.motors[0].playing
 			bell=bell or vehicle.bell.playing
-			if pos.y< -1 or vehicle.signals[1-idx].visible: break
+			if tick%600==0: print(tick," ",host.player.position," rel=",pos," floor=",host.player.is_on_floor())
+			if pos.y< -1 or slip>4.0 or vehicle.signals[1-idx].visible: break
+		terminal=q.terminals[1-idx]
+		print("Ride ",idx," exit=",_local()," peak drift=",slip," bell=",bell," drive=",sound," path=",travelled)
 		check(sound and bell,"Silent departure")
-		check(slip<0.6 and absf(_local().x-end)<0.6,"Lost rider "+str(_local())+" slip="+str(slip))
+		if not check(slip<1.1 and absf(_local().x)<0.8,"Lost rider "+str(_local())+" slip="+str(slip)): break
 		for i in 12: await physics_frame
 		if not await _jump(-1): break
-		print("Ride ",idx," exit=",_local()," peak drift=",slip," bell=",bell," drive=",sound)
+	if stream:
+		print("WALK ",host.walk.stats)
+		if not errors: await _approach(-terminal.x)
+		return
 	host.stream_ready=false
 	host.player.free()
-	host.district.seconds+=14.0
-	host.remove_child(chunk)
-	host.add_child(chunk)
-	for i in 3: await physics_frame
-	var expected:=Train.schedule(q,Train.phase(q,host.district.seconds))
-	check(absf(vehicle.deck.position.dot(q.x)-expected.x)<0.01 and absf(expected.y)>0.0,"Rail reset after reload")
 	chunk.free()
+	vehicle.free()
+	host.district.seconds+=28.0
+	vehicle=Train.attach(host,q)
+	for i in 3: await physics_frame
+	var frame:=Train.schedule(q,Train.phase(q,host.district.seconds))
+	var xf:=Plan.frame(q,frame.x)
+	var pos:=Plan.point(q,frame.x)+(Vector3.UP-xf.basis.y)*Line.RAIL
+	check(absf(frame.y)>0 and pos.distance_to(vehicle.deck.global_position)<0.02,"Reload reset")
+	vehicle.free()
 	await physics_frame
 
 func _local() -> Vector3:
-	var d:Vector3=host.player.global_position-q.origin
-	return Vector3(d.dot(q.x),d.y,d.dot(q.z))
+	var d:Vector3=host.player.global_position-terminal.origin
+	return Vector3(d.dot(terminal.x),d.y,d.dot(terminal.z))
 
 func _jump(dir:int) -> bool:
-	var actor:=host.player
-	var heading:Vector3=q.z*dir
+	var actor:CharacterBody3D=host.player
+	var heading:Vector3=terminal.z*dir
 	var yaw:=atan2(-heading.x,-heading.z)
 	actor.rotation.y=yaw
 	actor.parkour.set_yaw(yaw)
@@ -223,3 +172,119 @@ func _jump(dir:int) -> bool:
 	for i in 18: await physics_frame
 	var expected:=Line.TOP if dir==1 else 0.0
 	return check(landed and absf(_local().y-expected)<0.09 and absf(_local().z-goal)<2.08,"Jump failed dir="+str(dir)+" at "+str(_local()))
+
+
+func _approach(dir:Vector3) -> bool:
+	var actor:CharacterBody3D=host.player
+	var yaw:=atan2(-dir.x,-dir.z)
+	actor.rotation.y=yaw
+	actor.parkour.set_yaw(yaw)
+	var goal:=0.0 if dir==terminal.x else -Plan.BERTH-3.0
+	for tick in 1250:
+		var dist:=absf(goal-_local().x)
+		if dist<0.46: break
+		Input.action_press("move_forward",minf(1.0,dist/1.65))
+		await physics_frame
+	Input.action_release("move_forward")
+	for i in 20: await physics_frame
+	print("Approach ",_local()," world ",actor.position)
+	return check(actor.is_on_floor() and absf(_local().x-goal)<1.0,"Blocked access")
+
+
+func survey() -> void:
+	var args:=OS.get_cmdline_user_args()
+	var out:FileAccess
+	var city:FileAccess
+	if args.size()>=2 and not stream:
+		out=FileAccess.open(args[0],FileAccess.WRITE)
+		city=FileAccess.open(args[1],FileAccess.WRITE)
+		if not check(out!=null and city!=null,"Cannot write geometry"): return
+	var count:=0
+	var downhill:=0
+	for x in range(-2,3):
+		for z in range(-2,3):
+			var cell:=Vector2i(x,z)
+			var route:=Plan.route(cell)
+			if route.is_empty(): continue
+			count+=1
+			var a:Dictionary=route.terminals[0]
+			var b:Dictionary=route.terminals[1]
+			if b.t<0: downhill+=1
+			check(absf(b.stop.y-a.stop.y)>=3*Job.C.TIER_STEP,"No tier change")
+			check(a.x.dot(b.x)==0 and a.a!=b.a and Cycle.zone(a.stop)!=Cycle.zone(b.stop),"Local shuttle")
+			check(a.stop.distance_to(b.stop)>950 and route.length>1050,"Short line")
+			check(Plan.point(route,0).distance_to(a.stop)<0.01 and Plan.point(route,route.length).distance_to(b.stop)<0.01,"Unaligned terminal")
+			for stop:Dictionary in route.terminals:
+				var link:=P.bridge(stop.a,P.PX if stop.axis==0 else P.PZ,stop.t)
+				var flank:=B.Viaduct.plan(link)
+				if flank.is_empty(): flank=B.Dispatch.plan(link,flank,{})
+				check(Line.plan(link,flank,{})==stop,"Missing approach")
+				check(Plan.sector(stop.a)==cell and Plan.route(cell,stop).is_empty(),"Scenario dock conflict")
+				var m:=Job.Parts.new()
+				var specs:=[]
+				Line.new(m,specs,stop,true).build()
+				check(m.collide and m.solid_specs().is_empty(),"Leaked detail collisions")
+				if out: _write(m,out,str(stop.a))
+			var prev:=Train.schedule(route,0)
+			var period:=Train.period(route)
+			for tick in ceili(period*60):
+				var state:=Train.schedule(route,fposmod((tick+1)/60.0,period))
+				check(absf(state.x-prev.x)<0.65 and absf(state.y-prev.y)<0.10,"Discontinuous schedule")
+				prev=state
+			_clearance(route,city)
+			print("Sector ",cell," from ",a.a," to ",b.a," t",b.t," length=",snappedf(route.length,0.1))
+	if out: out.close()
+	if city: city.close()
+	print("25 sectors lines=",count," rising=",count-downhill," descending=",downhill)
+	check(count>1 and downhill>0 and downhill<count,"Missing bidirectional grades")
+
+func _write(m:Job.Parts,f:FileAccess,id:String,clip:=AABB(),corridor:=[]) -> void:
+	for e in m.boxes:
+		var xf:=Job.Parts.draw_transform(e)
+		var size:=xf.basis.get_scale()
+		if not xf.basis.is_equal_approx(Basis.from_scale(size)): continue
+		var c:=xf.origin
+		if clip.has_volume():
+			var box:=AABB(c-size*0.5,size)
+			if not clip.intersects(box): continue
+			# The merged box of the 90-degree turn also contains an unrelated
+			# tower. Keep the 23 m neighbourhood along the actual track.
+			if not corridor.any(func(sample:AABB): return sample.grow(23).intersects(box)): continue
+		f.store_csv_line(PackedStringArray([id,e[1].to_html(),c.x,c.y,c.z,size.x,size.y,size.z]))
+
+# Sample the swept envelope in world coordinates, including the 39 m
+# overrun at both stations. Only the designed rail seats above the shoes
+# are allowed to enter the top of the clearance box.
+func _clearance(route:Dictionary,city:FileAccess) -> void:
+	var lots:={}
+	for i in range(-39,ceili(route.length+43),4):
+		var p:=Plan.point(route,i)
+		var c:=Vector2(p.x,p.z)/Job.C.LOT
+		var high:=10.65 if i<40 or i>route.length-40 else 12.6
+		var box:=AABB(p-Vector3(4.1,2.4,4.1),Vector3(8.2,high+2.4,8.2))
+		for k in [c.floor(),c.ceil(),Vector2(floor(c.x),ceil(c.y)),Vector2(ceil(c.x),floor(c.y))]:
+			if (c-k).abs().x>0.72 or (c-k).abs().y>0.72: continue
+			var key:=Vector2i(k)
+			if not lots.has(key): lots[key]=[]
+			lots[key].append(box)
+	for k:Vector2i in lots:
+		var m:=Job.Parts.new()
+		var solids:=[]
+		B.mass(m,solids,k,true)
+		var parent:=Node3D.new()
+		for t in P.deck_tiers(k): B.walk(m,solids,parent,k,t)
+		parent.free()
+		for vi in P.lot(k).get("vols",[]).size():
+			for side in 4: B.face(m,k,vi+1,side,true)
+		var bounds:AABB=lots[k][0]
+		for b:AABB in lots[k]: bounds=bounds.merge(b)
+		if city: _write(m,city,str(k),bounds.grow(23),lots[k])
+		var unit:=AABB(-Vector3.ONE*0.5,Vector3.ONE)
+		for group in [m.boxes,m.tubes,m.drums,solids]:
+			for e in group:
+				var box:AABB=Job.Parts.draw_transform(e)*unit if e[0] is Transform3D else e[1]*AABB(-e[0]*0.5,e[0])
+				if not bounds.intersects(box): continue
+				for sample:AABB in lots[k]:
+					if sample.intersects(box):
+						check(false,"Obstruction "+str(k)+" "+str(box)+" by "+str(sample))
+						break

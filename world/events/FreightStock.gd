@@ -1,6 +1,6 @@
 extends RefCounted
-## Shared castings, one body per train. X follows the coaches, -Z faces the
-## loading edge. Both power units face out. Y is relative to bridge level.
+## Shared castings, one body per coach. X follows the coaches, -Z faces the
+## loading edge. Both power units face out. Y is relative to station level.
 const M:=preload("res://world/events/MachineMetal.gd")
 const Line:=preload("res://world/events/FreightLine.gd")
 const Parts:=Line.Parts
@@ -21,44 +21,48 @@ static func hull(body:AnimatableBody3D,at:Vector3,size:Vector3) -> void:
 	body.add_child(shape)
 
 static func assemble(body:AnimatableBody3D,q:Dictionary,lamps:Parts) -> void:
+	# Straight pose for offline model export.
+	var half:=int(q.cars)>>1
+	for i in range(-half,half+1):
+		coach(body,q,lamps,i,Vector3.RIGHT*(i*Line.PITCH))
+
+static func coach(body:AnimatableBody3D,q:Dictionary,lamps:Parts,i:int,centre:=Vector3.ZERO) -> void:
 	var base:=Parts.material()
 	var half:=int(q.cars)>>1
 	var swap:bool=(q.roll>>10)%2==1
-	for i in range(-half,half+1):
-		var centre:=Vector3.RIGHT*(i*Line.PITCH)
-		var car:=Node3D.new()
-		car.position=centre
-		body.add_child(car)
-		M.part(&"Suspension",_frame,car,base)
-		if i<half:
-			M.part(&"FlexCoupler",_coupler,car,base).position.x=Line.PITCH*0.5
-		if i==0:
-			car.name="ServiceWell"
-			M.part(&"TransitWell",_well,car,base)
-			hull(body,Vector3(0,-0.04,0),Vector3(13.54,1,Line.WIDTH))
-			hull(body,Vector3(0,1.04,2.93),Vector3(13.4,1.16,0.32))
-			hull(body,Vector3(0,6.27,0),Vector3(12.1,0.38,5.41))
-			for s:float in [-1,1]:
-				hull(body,Vector3(s*5.47,3.27,0),Vector3(0.64,5.62,5.64))
-				lamps.box(Vector3(4.95*s,3.93,-2.88),Vector3(0.19,2.78,0.10),WHITE,Parts.LAMP)
-				lamps.box(Vector3(0,6.02,1.62*s),Vector3(7.94,0.08,0.18),WHITE,Parts.LAMP)
-			lamps.box(Vector3(0,0.06,-3.16),Vector3(7.91,0.17,0.048),WHITE,Parts.LAMP)
-			continue
-		if absi(i)==half:
-			car.name="Motor"+str(i)
-			if i<0: car.rotation.y=PI
-			M.part(&"Tractor",_tractor,car,base)
-			for s:float in [-1,1]:
-				lamps.box(centre+Vector3(signi(i)*6.87,3.9,s*1.44),Vector3(0.08,0.28,1.26),WHITE,Parts.LAMP)
-		elif ((i<0)!=swap if absi(i)==1 else ((q.roll>>(i+9))&1)==0):
-			car.name="Reservoir"+str(i)
-			M.part(&"Reservoir",_tank,car,base)
-		else:
-			car.name="Mail"+str(i)
-			M.part(&"MailCassettes",_mail,car,base)
-		hull(body,centre+Vector3.UP*2.97,Vector3(13.6,6.22,5.93))
+	var car:=Node3D.new()
+	car.position=centre
+	body.add_child(car)
+	M.part(&"Suspension",_frame,car,base)
+	if i<half:
+		M.part(&"FlexCoupler",_coupler,car,base).position.x=Line.PITCH*0.5
+	if i==0:
+		car.name="ServiceWell"
+		M.part(&"TransitWell",_well,car,base)
+		hull(body,Vector3(0,-0.04,0),Vector3(13.54,1,Line.WIDTH))
+		hull(body,Vector3(0,1.04,2.93),Vector3(13.4,1.16,0.32))
+		hull(body,Vector3(0,6.27,0),Vector3(12.1,0.38,5.41))
 		for s:float in [-1,1]:
-			lamps.box(centre+Vector3(0,-0.07,s*3.157),Vector3(1.15,0.086,0.046),Line.COLD,Parts.LAMP)
+			hull(body,Vector3(s*5.47,3.27,0),Vector3(0.64,5.62,5.64))
+			lamps.box(Vector3(4.95*s,3.93,-2.88),Vector3(0.19,2.78,0.10),WHITE,Parts.LAMP)
+			lamps.box(Vector3(0,6.02,1.62*s),Vector3(7.94,0.08,0.18),WHITE,Parts.LAMP)
+		lamps.box(Vector3(0,0.06,-3.16),Vector3(7.91,0.17,0.048),WHITE,Parts.LAMP)
+		return
+	if absi(i)==half:
+		car.name="Motor"+str(i)
+		if i<0: car.rotation.y=PI
+		M.part(&"Tractor",_tractor,car,base)
+		for s:float in [-1,1]:
+			lamps.box(centre+Vector3(signi(i)*6.87,3.9,s*1.44),Vector3(0.08,0.28,1.26),WHITE,Parts.LAMP)
+	elif ((i<0)!=swap if absi(i)==1 else ((q.roll>>(i+9))&1)==0):
+		car.name="Reservoir"+str(i)
+		M.part(&"Reservoir",_tank,car,base)
+	else:
+		car.name="Mail"+str(i)
+		M.part(&"MailCassettes",_mail,car,base)
+	hull(body,centre+Vector3.UP*2.97,Vector3(13.6,6.22,5.93))
+	for s:float in [-1,1]:
+		lamps.box(centre+Vector3(0,-0.07,s*3.157),Vector3(1.15,0.086,0.046),Line.COLD,Parts.LAMP)
 
 static func _frame(m:M) -> void:
 	m.panel(Vector3(0,-0.04,0),Vector3(13.54,1.0,Line.WIDTH),STEEL,0.092)

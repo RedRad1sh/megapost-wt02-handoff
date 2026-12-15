@@ -24,8 +24,7 @@ func _initialize() -> void:
 	quit(int(not crane or not intake))
 
 func _freight() -> bool:
-	var b:=Job.P.bridge(Vector2i.ZERO,Job.P.PX,0)
-	var route:=Job.B.Line.plan(b,{},{})
+	var route:=Job.B.Line.Plan.route(Vector2i.ZERO)
 	if route.is_empty():
 		push_error("Missing freight route for seed 418273")
 		return false

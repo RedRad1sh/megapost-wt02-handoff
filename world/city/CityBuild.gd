@@ -615,9 +615,6 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		if not line.is_empty():
 			flank=line
 			Line.new(parts,solids,line,true).build()
-			var lines:Array=parent.get_meta(&"freight_lines",[])
-			lines.append(line)
-			parent.set_meta(&"freight_lines",lines)
 		Street.emit(parts,solids,Street.bridge(b,flank,dock))
 		for side: Vector2i in ([Vector2i(0, 1), Vector2i(0, -1)] if int(b.axis) == 0 else [Vector2i(1, 0), Vector2i(-1, 0)]):
 			var fixed := P._edge(rect, side) - float(side.x + side.y) * PARAPET_T * 0.5

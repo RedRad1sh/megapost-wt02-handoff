@@ -234,3 +234,9 @@ static func point(q:Dictionary,d:float) -> Vector3:
 		p+=a*(RADIUS*sin(u))+b*(RADIUS*(1-cos(u))+maxf(0,t-ARC))
 	p.y=height(q,d)
 	return p
+
+# Local X follows the rails. A level platform at either terminal is exact.
+static func frame(q:Dictionary,d:float) -> Transform3D:
+	var x:=(point(q,d+0.5)-point(q,d-0.5)).normalized()
+	var z:=x.cross(Vector3.UP).normalized()
+	return Transform3D(Basis(x,z.cross(x),z),point(q,d)-q.origin)

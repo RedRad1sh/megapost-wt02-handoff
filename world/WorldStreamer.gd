@@ -31,6 +31,7 @@ const SAFE_LIFT := 1.2
 ## Optional scenario dock. Owned by this streamer only, set before _ready.
 var scenario_dock: Dictionary = {}
 var district := Cycle.new()
+var freight_trains := {}
 var stream_ready := false
 var high_gpu_mode := false
 var low_graphics := true
@@ -212,8 +213,44 @@ func _replan(_force: bool) -> void:
 		wwant[k] = 1
 		if not wprio.has(k):
 			wprio[k] = 5000.0
+	if C.DISTRICT_EVENTS: _express(pos,wwant,wprio)
 	walk.plan(wwant, wprio)
 	_load_total = maxi(_load_total, pending_count())
+
+
+# One moving consist across many WALK chunks and tier bands. Only the
+# nearby station needs its approach geometry loaded. Re-entering from
+# the far end, or in mid-flight, recovers the same district clock.
+func _express(pos:Vector3,want:Dictionary,prio:Dictionary) -> void:
+	var nearby:={}
+	var first:=Job.Train.Plan.sector(P.lot_of(pos-Vector3(540,0,540)))
+	var last:=Job.Train.Plan.sector(P.lot_of(pos+Vector3(540,0,540)))
+	for x in range(first.x,last.x+1):
+		for z in range(first.y,last.y+1):
+			var key:=Vector2i(x,z)
+			var q:=Job.Train.Plan.route(key,scenario_dock)
+			if q.is_empty(): continue
+			var from:Vector3=q.terminals[0].stop
+			var corner:Vector3=from+q.terminals[0].x*(q.turn+Job.Train.Plan.RADIUS)
+			var to:Vector3=q.terminals[1].stop
+			var flat:=Vector3(1,0,1)
+			var a:=Geometry3D.get_closest_point_to_segment(pos*flat,from*flat,corner*flat)
+			var b:=Geometry3D.get_closest_point_to_segment(pos*flat,corner*flat,to*flat)
+			var dist:=minf(a.distance_to(pos*flat),b.distance_to(pos*flat))
+			if dist>510 or not q.bounds.grow(510).has_point(pos): continue
+			nearby[key]=true
+			if not freight_trains.has(key): freight_trains[key]=Job.Train.attach(self,q)
+			for stop:Dictionary in q.terminals:
+				if pos.distance_to(stop.stop)>410: continue
+				var owner:=_walk_key(stop.a,stop.t)
+				want[owner]=1
+				prio[owner]=-410.0
+	for key:Vector2i in freight_trains.keys():
+		if nearby.has(key): continue
+		var train:Node3D=freight_trains[key]
+		remove_child(train)
+		train.queue_free()
+		freight_trains.erase(key)
 
 
 func _walk_key(lot: Vector2i, tier: int) -> Vector3i:
