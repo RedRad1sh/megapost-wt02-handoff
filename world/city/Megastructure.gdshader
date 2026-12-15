@@ -314,7 +314,8 @@ void fragment() {
 		}
 	} else if (k == 9) {
 		// Волна сигналов проходит по реальным секциям кольца за 42 секунды.
-		float offset = abs(fract(TIME * logistics_speed / 42.0 - info.a + 0.5) - 0.5);
+		float clock = district_clock.x >= 0.0 ? district_clock.x : TIME;
+		float offset = abs(fract(clock * logistics_speed / 42.0 - info.a + 0.5) - 0.5);
 		EMISSION = col * (0.035 + 3.2 * (1.0 - smoothstep(0.0,0.068,offset)));
 		ALBEDO = col * 0.12;
 	} else if (k == 5) {

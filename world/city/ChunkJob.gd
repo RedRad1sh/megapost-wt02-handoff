@@ -8,6 +8,7 @@ const Train := preload("res://world/events/FreightTrain.gd")
 const ExchangeDrive := preload("res://world/events/ExchangeDrive.gd")
 const Shuttle := preload("res://world/events/DispatchShuttle.gd")
 const Trace := preload("res://world/events/HumanTrace.gd")
+const RingHoist := preload("res://world/events/RingHoist.gd")
 const FaultHoist := preload("res://world/events/FaultHoist.gd")
 const Rotor := preload("res://world/events/VentRotor.gd")
 const Parts := preload("res://world/city/CityParts.gd")
@@ -224,6 +225,8 @@ func finish() -> Node3D:
 	_parts.commit(node, _origin, false, _prepared_facades)
 	for site:Dictionary in _parts.human_traces:
 		Trace.attach(node,_origin,site)
+	for track in _parts.ring_tracks:
+		RingHoist.attach(node,_origin,track,kind==Kind.MASS_NEAR)
 	for site:Dictionary in _parts.failed_hoists:
 		FaultHoist.attach(node,_origin,site)
 	for link:Dictionary in node.get_meta(&"fan_links",[]):

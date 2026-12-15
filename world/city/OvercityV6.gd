@@ -181,6 +181,13 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 			p.drum(tube-U*ht,8.2,3.3,OXIDE,M)
 		if i%3!=0:
 			p.beam(inner-U*130.0-v*8.9-t*4.4,inner-U*130.0-v*8.9+t*4.4,1.1,2.6,HOT,L)
+		# A recessed travelling light remains readable from below the station.
+		p.collide=false
+		var socket:=o+v*(r*0.866)-U*34.4
+		p.beam(socket-t*8.0,socket+t*8.0,6.0,5.2,IRON,M)
+		p.beam(socket-t*6.9-U*2.9,socket+t*6.9-U*2.9,4.7,1.1,HOT,9.0)
+		p.boxes[-1][2].a=float(i)/n
+		p.collide=structural
 		if not near:continue
 		p.collide=false
 		for sg:float in [-1.0,1.0]:
@@ -189,9 +196,6 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 			p.tube(pivot+off-U*68.0,inner+off-U*121.0,1.01,OXIDE if sg<0 else STEEL)
 		var tip:=inner-v*8.3
 		p.tube(tip-U*123.0,tip-U*76.0,1.6,IRON)
-		var socket:=o+v*(r*0.866)-U*34.4
-		p.beam(socket-t*7.0,socket+t*7.0,6.0,5.2,IRON,M)
-		p.box(socket-U*2.9,Vector3(3.2,1.1,3.2),HOT,9.0,0.0,0.0,float(i)/n)
 		p.collide=structural
 		var plate:=o+v*(r*1.005)
 		if primary:
@@ -225,7 +229,10 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 		if near:
 			for j in range(-3,4):
 				var bar:=rail+vec*j/4.0
-				p.box(bar-U*1.76,Vector3(1.2,0.72,1.2),FOG,L)
+				p.box(bar+U*1.76,Vector3(1.2,0.72,1.2),FOG,L)
+		if C.DISTRICT_EVENTS:
+			p.ring_tracks.append({"rail":rail,"axis":line,"bore":bore,"side":sg,"center":o})
+		elif near:
 			var cab:=rail+vec*sg*0.28-U*(26.0 if sg>0 else 45.0)
 			p.collide=false
 			for side:float in [-1.0,1.0]:
