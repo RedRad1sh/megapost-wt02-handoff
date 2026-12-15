@@ -149,6 +149,40 @@ func floor_at(lane:int) -> bool:
 	var ray:=PhysicsRayQueryParameters3D.create(link.to_global(p+Vector3.UP),link.to_global(p-Vector3.UP*0.4))
 	return not root.world_3d.direct_space_state.intersect_ray(ray).is_empty()
 
+func late_jump() -> void:
+	var z:=Site.LOWER
+	# The deck is already down inside the mouth and its tip is receding.
+	await reset(Vector3(-q.reach-3.8,0,z),Drive.START+1.28)
+	if not await go(-q.reach+7.8,z,-Drive.DROP,-q.reach-0.85): return
+	var stopped:=link.cursor
+	check(link.held and stopped>Drive.START and not link.lights[0].visible,"No emergency brake")
+	for i in 90: await physics_frame
+	check(link.cursor==stopped and host.player.is_on_floor(),"Carried under sleeve")
+	if not await go(-q.reach-8.2,z,0,-q.reach+1.35): return
+	for i in 550: await physics_frame
+	check(not link.held and floor_at(1) and not floor_at(0),"No restart after braking")
+	print("Late jump braked at ",stopped," returned ",at())
+
+func long_hold() -> void:
+	# Simulate a hold of half a cycle. Both pairs should regain district
+	# time without jumping from one configuration to the other.
+	var rig:=Drive.new()
+	rig.q=q
+	rig.assemble()
+	var zero:=180.0-rig.phase(0)
+	rig._last=zero
+	var previous:=Vector2.ZERO
+	for tick in range(1,144*20):
+		var t:=tick/20.0
+		rig.advance(zero+t,Vector3(2,0,Site.LOWER) if t<76 else Vector3.INF)
+		var state:=Drive.stroke(rig.cursor,0)
+		if t<76: check(state==Vector2.ZERO,"Closed during long hold")
+		check(previous.distance_to(state)<0.061,"Discontinuous stroke")
+		previous=state
+	check(not rig._offset and absf(rig.cursor-53.95)<0.01,"District clock drift")
+	print("Resynchronised after long hold at ",rig.cursor)
+	rig.free()
+
 func protect(lane:int) -> void:
 	var z:=Site.UPPER if lane else Site.LOWER
 	var h:=lane*Site.RISE
@@ -180,6 +214,9 @@ func _run() -> void:
 		q=Site.plan(Vector2i(1,-1),P.PZ,0)
 		if check(not q.is_empty(),"Missing reference"): load_pair()
 		if check(link!=null,"No exchange"):
+			long_hold()
+			await late_jump()
+			jumps=0
 			for high in [false,true]:
 				for s:float in [1,-1]: await cross(s,high)
 			check(jumps==4,"Expected two jumps each way")

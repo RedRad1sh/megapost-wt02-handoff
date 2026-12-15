@@ -14,6 +14,8 @@ const DROP:=0.78
 var q:Dictionary
 var decks:Array[AnimatableBody3D]=[]
 var drums:Array[MeshInstance3D]=[]
+var weights:Array[MeshInstance3D]=[]
+var shoes:Array[MeshInstance3D]=[]
 var lights:Array[Node3D]=[]
 var drive:=AudioStreamPlayer3D.new()
 var callout:=AudioStreamPlayer3D.new()
@@ -106,6 +108,18 @@ func _indicators(bars:Parts,lane:int,s:float) -> void:
 	var at:=2*r+7.6
 	bars.box(Vector3(s*at,0.016,z),Vector3(0.2,0.032,2.76),Site.COLD,Parts.LAMP)
 	bars.box(Vector3(s*(r-0.027),y-0.23,z),Vector3(0.054,0.14,half*1.87),Site.COLD,Parts.LAMP)
+	var head:=2*r+4.0
+	if lane:
+		# Ascending steps on the marker echo the lit stair string.
+		for i in 4:
+			bars.box(Vector3(s*(head+0.31),2.49+0.37*i,14.99+0.33*i),Vector3(0.10,0.32,0.235),Site.COLD,Parts.LAMP)
+		for i in 9:
+			var u:=(i+0.5)/9.0
+			bars.box(Vector3(s*(head+7.2*u),4.46-4*u,16.543),Vector3(0.37,0.107,0.066),Site.COLD,Parts.LAMP)
+	else:
+		bars.box(Vector3(s*(head+0.31),1.67,15.43),Vector3(0.1,0.19,1.16),Site.COLD,Parts.LAMP)
+		for i in 4:
+			bars.box(Vector3(s*(head+3.2+i*1.34),0.015,z-2.41),Vector3(0.85,0.03,0.117),Site.COLD,Parts.LAMP)
 
 func phase(clock:float) -> float:
 	return fposmod(Cycle.phase(q.origin,clock)+9*(q.roll%5),2*LEG)
@@ -122,10 +136,13 @@ func _pose(t:float) -> void:
 	for lane in 2:
 		var state:=stroke(t,lane)
 		var travel:float=state.x*(q.reach+0.16)
+		weights[lane].position.y=0.15+6.18*state.x
 		for i in 2:
 			var s:=2*i-1
 			decks[lane*2+i].position=Vector3(s*travel,lane*Site.RISE-DROP*state.y,Site.UPPER if lane else Site.LOWER)
 			drums[lane*2+i].rotation.z=s*travel/1.08
+			for side in 2:
+				shoes[lane*4+i*2+side].position.y=lane*Site.RISE-DROP*state.y
 		var local:=fposmod(t-lane*LEG,2*LEG)
 		lights[lane].visible=local<WARN or (local<START and fposmod(local-WARN,1.0)<0.42)
 
@@ -167,7 +184,14 @@ func advance(clock:float,p:Vector3) -> void:
 	var target:=phase(clock)
 	var before:=held
 	held=false
-	if local<=START and local+dt>=WARN and _near(p,lane):
+	# A late jump onto an already moving apron must not carry the courier
+	# into its sleeve. Keep both lanes dark and brake at the current pose.
+	var late:bool=local>START and absf(p.x)<q.reach-0.04 and _near(p,lane)
+	var pinch:=local>START and absf(p.x)<1.25 and _near(p,1-lane) and p.y<(1-lane)*Site.RISE-0.81
+	if late or pinch:
+		held=true
+		_offset=true
+	elif local<=START and local+dt>=WARN and _near(p,lane):
 		# Keep both feet and the entire landing still. Replay the full
 		# warning once clear, including when the player turns around.
 		held=true
@@ -176,12 +200,18 @@ func advance(clock:float,p:Vector3) -> void:
 	else:
 		cursor=fposmod(prev+dt,2*LEG) if _offset else target
 		# Rejoin the district only when both poses are identical and idle.
-		if _offset and int(cursor>=LEG)==int(target>=LEG) and fposmod(cursor,LEG)<WARN and fposmod(target,LEG)<WARN:
-			_offset=false
-			cursor=target
-	_pose(cursor)
-	if held: lights[lane].visible=true
+		if _offset and fposmod(cursor,LEG)<WARN:
+			if int(cursor>=LEG)==int(target>=LEG) and fposmod(target,LEG)<WARN:
+				_offset=false
+				cursor=target
+			else:
+				# Long holds can leave the clocks half a cycle apart. Extend
+				# this dwell until the district catches up to the same deck.
+				cursor=floorf(cursor/LEG)*LEG
 	var u:=fposmod(cursor,LEG)
+	# While parked, avoid waking all four physics bodies every tick.
+	if u>=WARN or local>=WARN or lane!=int(cursor>=LEG): _pose(cursor)
+	if held and u<=START: lights[lane].visible=true
 	var close_by:=p.distance_squared_to(drive.position)<125*125
 	if close_by and not held and u>=WARN and u<START and (before or local<WARN):
 		callout.play()
@@ -203,12 +233,45 @@ func _mechanism() -> void:
 			wheel.position=foundation+Vector3.BACK*0.39*dir
 			if not lane: wheel.rotation.y=PI
 			drums.append(wheel)
+			# The rear of each rack stays on a jack even with the 2.7 m
+			# jump open. The jack follows only the vertical part of the stroke.
+			for d:float in [-1,1]:
+				var z:=Site.UPPER+1.58*d if lane else Site.LOWER+2.33*d
+				var base:=Vector3(s*(q.reach+1.23),lane*Site.RISE,z)
+				Metal.part(&"ExchangeCylinder",_cylinder,self,mat).position=base
+				var shoe:=Metal.part(&"ExchangeShoe",_shoe,self,mat)
+				shoe.position=base
+				shoes.append(shoe)
 	# Fin banks sit below the pipe gallery, outside both lanes.
 	for s:float in [-1,1]:
+		var counter:=Metal.part(&"ExchangeBallast",_ballast,self,mat)
+		counter.position=Vector3(Site.hoist_x(q,s)*s,0,23.8)
+		weights.append(counter)
 		for i in 3:
 			var vent:=Metal.part(&"ExchangeOilCooler",_cooler,self,mat)
 			vent.position=Vector3(s*(q.reach+5.35+i*2.18),2.14,14.78)
 			vent.rotation.y=PI
+
+static func _cylinder(m:Metal) -> void:
+	m.turned(Vector3.ZERO,Vector3.UP,[[-3.48,0.63],[-3.32,0.63],[-3.27,0.49],
+		[-3.08,0.49],[-3.04,0.55],[-2.99,0.55]],Metal.IRON,24)
+
+static func _shoe(m:Metal) -> void:
+	m.rod(Vector3.DOWN*3.05,Vector3.DOWN*2.12,0.31,Metal.ZINC,24)
+	m.panel(Vector3.DOWN*2.04,Vector3(1.82,0.24,1.05),Metal.PLATE,0.039)
+	for d:float in [-1,1]:
+		m.panel(Vector3(0,-1.81,d*0.49),Vector3(1.56,0.22,0.116),Metal.INK,0.024)
+
+static func _ballast(m:Metal) -> void:
+	m.panel(Vector3.ZERO,Vector3(3.22,3.06,0.87),Metal.INK,0.12)
+	for i in 5:
+		m.panel(Vector3(0,-1.05+i*0.526,0.39),Vector3(3.33,0.48,0.34),Metal.PLATE,0.046)
+	for d:float in [-1,1]:
+		m.panel(Vector3(1.21*d,0,0.593),Vector3(0.22,2.83,0.147),Metal.IRON)
+		for h:float in [-1,1]:
+			var at:=Vector3(1.21*d,1.21*h,0.65)
+			m.rod(at,at+Vector3.BACK*0.08,0.067,Metal.ZINC,6)
+			m.panel(Vector3(1.69*d,h*1.14,0),Vector3(0.21,0.48,0.62),Metal.ZINC)
 
 static func _bearing(m:Metal) -> void:
 	m.panel(Vector3(0,0,0.045),Vector3(2.79,2.9,0.22),Metal.INK,0.085)

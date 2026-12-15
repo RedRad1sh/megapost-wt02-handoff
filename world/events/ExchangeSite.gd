@@ -123,3 +123,40 @@ func _house(s:float) -> void:
 	for i in maxi(1,int((h-mouth)/9)):
 		var u:=mouth+1.41+i*9
 		_span(s,u,u+0.24,0.8,0.84,13.94,14.23,COLD,Parts.LAMP,false)
+	_facade(s,r,head,high)
+
+static func hoist_x(site:Dictionary,s:float) -> float:
+	return site.reach+6.7 if (s>0)==bool(site.roll&4) else 2*site.reach-4.6
+
+func _facade(s:float,r:float,head:float,high:float) -> void:
+	var x:=hoist_x(q,s)
+	# The guides extend past the outer wall. The weight passes in front of
+	# the sill while its yoke stays between the two steel guide channels.
+	_span(s,x-2.67,x+2.67,-3.87,-2.02,22.1,24.75,shadow)
+	_span(s,x-2.89,x+2.89,high-0.74,high+1.92,22.37,24.91,cast)
+	_span(s,x-2.42,x+2.42,high-0.29,high+1.54,24.91,25.12,DARK,Parts.METAL,false)
+	for i in 8:
+		var at:=x-2.22+0.57*i
+		_span(s,at,at+0.41,high-0.16,high+1.44,25.12,25.27,STEEL,Parts.METAL,false)
+	for d:float in [-1,1]:
+		var a:=x+d*2.07
+		_span(s,a-0.29,a+0.29,-2.02,high-0.74,22.69,24.48,STEEL,Parts.METAL)
+		_span(s,a-0.12,a+0.12,-2.02,high-0.74,24.48,24.57,RIM,Parts.METAL,false)
+		_span(s,a-0.39,a+0.39,-1.37,0.8,22.49,22.69,DARK,Parts.METAL,false)
+		mesh.tube(point(Vector3(x*s+d*1.18,-1.94,23.05)),point(Vector3(x*s+d*1.18,high-0.74,23.05)),0.127,RIM)
+		mesh.beam(point(Vector3(s*a,-3.5,24.04)),point(Vector3(s*a,-6.29,19.48)),0.72,0.86,STEEL,Parts.METAL)
+	# Cast fins around the cable escape and a recessed ribbed soffit.
+	_span(s,r+0.69,head-0.77,0.12,3.36,22.29,22.43,DARK,Parts.METAL,false)
+	for i in int(head-r)-2:
+		var a:=r+1.07+i
+		_span(s,a,a+0.32,0.26,3.22,22.43,22.64,cast,Parts.CONCRETE,false)
+	for i in 3:
+		var z:=17.4+1.79*i
+		_span(s,r+3.32,head-5.16,high-0.94,high,z,z+0.61,cast,Parts.CONCRETE)
+	# Split indicator tower on the approach. The two routes diverge here.
+	_span(s,head-1.35,head+0.03,0,6.37,14.55,16.39,shadow)
+	_span(s,head+0.03,head+0.26,1.02,4.34,14.69,16.28,DARK,Parts.METAL,false)
+	_span(s,head-1.55,head+0.62,4.34,4.81,14.46,16.48,STEEL,Parts.METAL)
+	for i in 5:
+		var y:=5.02+i*0.23
+		_span(s,head+0.03,head+0.14,y,y+0.12,14.82,16.12,STEEL,Parts.METAL,false)

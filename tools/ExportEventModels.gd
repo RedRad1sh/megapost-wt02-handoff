@@ -157,6 +157,9 @@ func _save(label:String,parts:Parts,rig:Node3D,as_cars:=false) -> bool:
 			_add(id,model,xf,e[1],e[2].r)
 	if not as_cars: _moving(rig,Transform3D.IDENTITY)
 	rig.free()
+	return _write_scene(label)
+
+func _write_scene(label:String) -> bool:
 	var doc:=GLTFDocument.new()
 	var state:=GLTFState.new()
 	var path:=output.path_join(label+".glb")
