@@ -15,6 +15,7 @@ enum S { GROUND, AIR, DODGE, SLIDE, WALLRUN, WALLCLIMB, LEDGE_HANG, LEDGE_PULLUP
 var body: CharacterBody3D
 var tuning: FaithTuning
 var walls: ParkourWalls
+var coach_ride := preload("res://player/parkour/CoachRide.gd").new()
 
 var state: S = S.GROUND
 var prev_state: S = S.GROUND
@@ -94,6 +95,7 @@ func start() -> void:
 
 
 func reset_after_warp() -> void:
+	coach_ride.reset()
 	# Только следующий move_and_slide может подтвердить опору в новой точке.
 	turn_180_active = false
 	turn_180_elapsed = 0.0
@@ -152,7 +154,7 @@ func set_yaw(v: float) -> void:
 
 
 func move() -> void:
-	body.move_and_slide()
+	air_peak_y += coach_ride.move(body)
 
 
 func ev(event_name: StringName, payload: Dictionary) -> void:

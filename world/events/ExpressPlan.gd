@@ -235,8 +235,23 @@ static func point(q:Dictionary,d:float) -> Vector3:
 	p.y=height(q,d)
 	return p
 
+# Differentiate the Hermite grade and circular bend directly. Subtracting two
+# float world points a metre apart made the suspension jitter on distant lines.
+static func grade(q:Dictionary,d:float) -> float:
+	var nodes:Array=q.knots
+	if d<=nodes[0].x: return 0.0
+	for i in nodes.size()-1:
+		var a:Vector2=nodes[i]
+		var b:Vector2=nodes[i+1]
+		if d>b.x: continue
+		var u:=(d-a.x)/(b.x-a.x)
+		return 6*u*(1-u)*(b.y-a.y)/(b.x-a.x)+(1-u)*(1-3*u)*q.tangents[i]+u*(3*u-2)*q.tangents[i+1]
+	return 0.0
+
 # Local X follows the rails. A level platform at either terminal is exact.
 static func frame(q:Dictionary,d:float) -> Transform3D:
-	var x:=(point(q,d+0.5)-point(q,d-0.5)).normalized()
+	var u:=clampf((d-q.turn)/RADIUS,0.0,PI*0.5)
+	var heading:Vector3=q.terminals[0].x*cos(u)+q.terminals[1].x*sin(u)
+	var x:=(heading+Vector3.UP*grade(q,d)).normalized()
 	var z:=x.cross(Vector3.UP).normalized()
 	return Transform3D(Basis(x,z.cross(x),z),point(q,d)-q.origin)

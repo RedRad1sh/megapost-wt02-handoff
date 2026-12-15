@@ -1,4 +1,5 @@
 extends SceneTree
+## Add -- jumps or -- stream jumps for in-motion jumps and render sampling.
 ## godot --headless --fixed-fps 60 --path . -s tools/VerifyFreightLine.gd -- res://freight.tmp res://stations.tmp
 const Job:=preload("res://world/city/ChunkJob.gd")
 const Train:=Job.Train
@@ -16,6 +17,7 @@ class TestHost extends Node3D:
 
 var host:Node3D
 var stream:=false
+var jumps:=false
 var errors:=0
 var q:Dictionary
 var vehicle:Train
@@ -32,6 +34,7 @@ func check(ok:bool,msg:String) -> bool:
 
 func _run() -> void:
 	stream=OS.get_cmdline_user_args().has("stream")
+	jumps=OS.get_cmdline_user_args().has("jumps")
 	if stream:
 		host=load("res://world/WorldStreamer.gd").new()
 	else:
@@ -42,7 +45,7 @@ func _run() -> void:
 	if not Job.C.DISTRICT_EVENTS:
 		check(q.is_empty(),"Disabled line")
 	elif check(not q.is_empty(),"No central express"):
-		if not stream: survey()
+		if not stream and not jumps: survey()
 		await cross()
 	if stream and is_instance_valid(host.player): host.player.free()
 	host.free()
@@ -100,17 +103,52 @@ func cross() -> void:
 		var travelled:=0.0
 		var prev:=vehicle.deck.global_position
 		print("Rider local ",start)
+		var departure:=false
+		var in_air:=false
+		var landings:=0
+		var elapsed:=0.0
+		var drift:=0.0
+		var shake:=0.0
+		var before:Vector3=host.player.global_position
+		var arc:=Train._timing(q.turn-40).z+Train.BEND*0.5/Train.CORNER_SPEED
+		var duration:=period*0.5-Train.DWELL
+		var takeoffs:=[3.0,10.0,arc if idx==0 else duration-arc,duration-3.0]
 		for tick in ceili(60*period*0.5):
-			await physics_frame
+			# Compare the passenger and the committed body AFTER the motor tick.
+			# At physics_frame the floor is already one tick ahead.
+			await process_frame
 			if stream and not check(is_instance_valid(vehicle),"Train despawned"): return
 			if not stream and tick==1100:
 				chunk.free()
 				chunk=owner(q.terminals[1-idx])
-			grounded=grounded and host.player.is_on_floor()
+			if not jumps: grounded=grounded and host.player.is_on_floor()
 			if stream and tick%45==0:
 				var prev_stop:Dictionary=q.terminals[idx]
 				handover=handover or not host.walk.wanted.has(host._walk_key(prev_stop.a,prev_stop.t))
 			var pos:=vehicle.deck.to_local(host.player.position)
+			if jumps:
+				Input.action_release("jump")
+				if not vehicle.deck.global_position.is_equal_approx(prev): departure=true
+				if departure: elapsed+=1.0/60
+				if not takeoffs.is_empty() and elapsed>=takeoffs[0]:
+					takeoffs.pop_front()
+					Input.action_press("jump")
+				if not host.player.is_on_floor():
+					in_air=true
+				elif in_air:
+					in_air=false
+					landings+=1
+					check(host.player.velocity.length()<0.2,"Velocity inherited on landing")
+				if host.player.is_on_floor(): drift=maxf(drift,pos.distance_to(start))
+				# The POV interpolates the last two physics samples. Test the same
+				# fractions against the actual drawn floor, including during turns.
+				var view:=vehicle._skins[vehicle.coaches.size()>>1]
+				for fraction:float in [0.05,0.54,0.96]:
+					vehicle._present(fraction)
+					var rider:=view.to_local(before.lerp(host.player.global_position,fraction))
+					if host.player.is_on_floor() and pos.y<0.47:
+						shake=maxf(shake,Vector2(rider.x-pos.x,rider.z-pos.z).length())
+				before=host.player.global_position
 			slip=maxf(slip,pos.distance_to(start))
 			travelled+=vehicle.deck.global_position.distance_to(prev)
 			prev=vehicle.deck.global_position
@@ -124,7 +162,11 @@ func cross() -> void:
 		check(grounded and travelled>1050,"Interrupted ride")
 		if stream: check(handover,"First WALK chunk still required")
 		check(vehicle.cabin.text.contains("СТОЯНКА"),"Stale stop display")
-		if not check(slip<1.1 and absf(_local().x)<0.8,"Lost rider "+str(_local())+" slip="+str(slip)): break
+		if jumps:
+			Input.action_release("jump")
+			print("Cabin jumps=",landings," grounded drift=",drift," between-tick shift=",shake)
+			check(landings==4 and not in_air and drift<0.14 and shake<0.025,"Cabin movement")
+		if not check(slip<(1.7 if jumps else 0.18) and absf(_local().x)<0.18,"Lost rider "+str(_local())+" slip="+str(slip)): break
 		for i in 12: await physics_frame
 		if not await _jump(-1): break
 		if not stream and idx==0:
@@ -148,8 +190,38 @@ func cross() -> void:
 	var xf:=Plan.frame(q,frame.x)
 	var pos:=Plan.point(q,frame.x)+(Vector3.UP-xf.basis.y)*Line.RAIL
 	check(absf(frame.y)>0 and pos.distance_to(vehicle.deck.global_position)<0.02,"Reload reset")
+	if jumps: await _jump_clear()
 	vehicle.free()
 	await physics_frame
+
+func _jump_clear() -> void:
+	# Spawn on the reloaded coach at cruising speed, then clear its open side.
+	var actor:CharacterBody3D=load("res://player/PlayerCourier.tscn").instantiate()
+	host.player=actor
+	actor.position=vehicle.deck.to_global(Vector3(0,Line.TOP+0.02,-0.8))
+	host.add_child(actor)
+	host.stream_ready=true
+	for i in 6: await physics_frame
+	if not check(actor.is_on_floor(),"No moving start"):
+		actor.free()
+		return
+	var out:Vector3=-vehicle.deck.global_basis.z
+	var yaw:=atan2(-out.x,-out.z)
+	actor.rotation.y=yaw
+	actor.parkour.set_yaw(yaw)
+	var speed:=actor.get_platform_velocity().slide(Vector3.UP)
+	Input.action_press("move_forward")
+	for i in 65:
+		if i==14: Input.action_press("jump")
+		if i==16: Input.action_release("jump")
+		await physics_frame
+		if vehicle.deck.to_local(actor.global_position).z< -3.8: break
+	Input.action_release("move_forward")
+	Input.action_release("jump")
+	var carried:=actor.velocity.dot(speed.normalized())
+	print("Exit jumped clear, inherited=",carried," deck=",speed.length())
+	check(not actor.is_on_floor() and speed.length()>30 and absf(carried-speed.length())<1.0,"Lost exit momentum")
+	actor.free()
 
 func _local() -> Vector3:
 	var d:Vector3=host.player.global_position-terminal.origin

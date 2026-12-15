@@ -13,6 +13,9 @@ const ACCEL:=5.0
 var q:Dictionary
 var deck:AnimatableBody3D
 var coaches:Array[AnimatableBody3D]=[]
+var _skins:Array[Node3D]=[]
+var _previous:Array[Transform3D]=[]
+var _current:Array[Transform3D]=[]
 var signals:Array[Node3D]=[]
 var boards:Array[Label3D]=[]
 var cabin:=Label3D.new()
@@ -41,8 +44,15 @@ func _assemble() -> void:
 		var car:=AnimatableBody3D.new()
 		car.name="Coach%d"%i
 		var lamps:=Parts.new()
-		Stock.coach(car,q,lamps,i)
-		lamps.commit(car,Vector3.ZERO)
+		var skin:=Node3D.new()
+		skin.name="Livery"
+		car.add_child(skin)
+		_skins.append(skin)
+		Stock.coach(car,q,lamps,i,Vector3.ZERO,skin)
+		lamps.commit(skin,Vector3.ZERO)
+		# Allow a capsule to overlap the last few centimetres of the sill.
+		var half_width:=Line.WIDTH*0.5+0.27
+		car.set_meta(&"coach_bounds",AABB(Vector3(-7.06,0.16,-half_width),Vector3(14.12,10,2*half_width)))
 		coaches.append(car)
 		add_child(car)
 	deck=coaches[half]
@@ -53,7 +63,7 @@ func _assemble() -> void:
 	cabin.modulate=Stock.WHITE
 	cabin.outline_size=0
 	cabin.visibility_range_end=45.0
-	deck.add_child(cabin)
+	_skins[half].add_child(cabin)
 	for i in 2:
 		var stop:Dictionary=q.terminals[i]
 		var light:=Node3D.new()
@@ -98,10 +108,31 @@ func _enter_tree() -> void:
 		_apply(_world.district.seconds,Vector3.INF,true)
 	else: _world=null
 	set_physics_process(_world!=null)
+	set_process(_world!=null and not get_tree().physics_interpolation)
+	_previous.clear()
+	_current.clear()
+	for car in coaches:
+		_previous.append(car.transform)
+		_current.append(car.transform)
 
 func _physics_process(_dt:float) -> void:
 	if is_instance_valid(_world) and _world.stream_ready and is_instance_valid(_world.player):
+		# AnimatableBody3D commits the last requested pose at physics sync.
+		# Sample that pose, on the same ticks as CourierAvatar, not the next target.
+		for i in coaches.size():
+			_previous[i]=_current[i]
+			_current[i]=coaches[i].transform
 		_apply(_world.district.seconds,_world.player.global_position,false)
+
+func _process(_dt:float) -> void:
+	_present(clampf(Engine.get_physics_interpolation_fraction(),0.0,1.0))
+
+func _present(alpha:float) -> void:
+	# Only the skin, lighting strips and destination board move between ticks.
+	# Collision shapes and the motor always see the exact fixed-step pose.
+	for i in coaches.size():
+		var pose:=_current[i]
+		_skins[i].transform=pose.inverse()*_previous[i].interpolate_with(pose,alpha)
 
 # Speed, duration and distance of the first acceleration and the final
 # deceleration are symmetric in time on the inbound journey.

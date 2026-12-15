@@ -26,13 +26,13 @@ static func assemble(body:AnimatableBody3D,q:Dictionary,lamps:Parts) -> void:
 	for i in range(-half,half+1):
 		coach(body,q,lamps,i,Vector3.RIGHT*(i*Line.PITCH))
 
-static func coach(body:AnimatableBody3D,q:Dictionary,lamps:Parts,i:int,centre:=Vector3.ZERO) -> void:
+static func coach(body:AnimatableBody3D,q:Dictionary,lamps:Parts,i:int,centre:=Vector3.ZERO,visual:Node3D=body) -> void:
 	var base:=Parts.material()
 	var half:=int(q.cars)>>1
 	var swap:bool=(q.roll>>10)%2==1
 	var car:=Node3D.new()
 	car.position=centre
-	body.add_child(car)
+	visual.add_child(car)
 	M.part(&"Suspension",_frame,car,base)
 	if i<half:
 		M.part(&"FlexCoupler",_coupler,car,base).position.x=Line.PITCH*0.5
