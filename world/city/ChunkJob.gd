@@ -7,6 +7,7 @@ const B := preload("res://world/city/CityBuild.gd")
 const Shuttle := preload("res://world/events/DispatchShuttle.gd")
 const Trace := preload("res://world/events/HumanTrace.gd")
 const FaultHoist := preload("res://world/events/FaultHoist.gd")
+const Rotor := preload("res://world/events/VentRotor.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const Envelope := preload("res://world/city/LandmarkSkin.gd")
 const DC := preload("res://world/city/DetailCollision.gd")
@@ -208,6 +209,8 @@ func finish() -> Node3D:
 		Trace.attach(node,_origin,site)
 	for site:Dictionary in _parts.failed_hoists:
 		FaultHoist.attach(node,_origin,site)
+	for link:Dictionary in node.get_meta(&"fan_links",[]):
+		Rotor.attach(node,_origin,link)
 	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - tf) / 1000.0
 	if not _solids.is_empty():
 		node.add_child(B.solids_body(_solids, _origin))

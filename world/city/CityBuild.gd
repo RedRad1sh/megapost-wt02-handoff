@@ -7,6 +7,7 @@ extends RefCounted
 const Overcity := preload("res://world/city/OvercityV6.gd")
 const Facade := preload("res://world/city/FacadeV5.gd")
 const Dispatch := preload("res://world/events/DispatchDock.gd")
+const Vent := preload("res://world/events/VentLink.gd")
 const Viaduct := preload("res://world/city/Viaduct.gd")
 const Works := preload("res://world/city/CivilWorks.gd")
 const C := preload("res://world/city/CityConfig.gd")
@@ -549,6 +550,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		gaps = gaps.duplicate(true)
 		for side: Vector2i in service_gaps:
 			(gaps[side] as Array).append_array(service_gaps[side])
+	Vent.walk(key,t,gaps,parts,solids,parent)
 	Street.emit(parts,solids,Street.deck(key,t,d,gaps))
 	for s in P.SIDES:
 		var fixed := P._edge(o, s) - float(s.x + s.y) * PARAPET_T * 0.5
