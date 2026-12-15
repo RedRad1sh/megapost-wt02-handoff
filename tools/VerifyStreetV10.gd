@@ -65,6 +65,8 @@ func _tier(k:Vector2i,t:int) -> void:
 		var roof:=B.Viaduct.plan(b)
 		var dispatch:=B.Dispatch.plan(b,roof,{})
 		if not dispatch.is_empty(): roof=dispatch
+		var line:=B.Line.plan(b,roof,{})
+		if not line.is_empty(): roof=line
 		var dock:={"a":k,"t":t,"axis":b.axis}
 		check(S.bridge(b,roof,dock).is_empty(),"Scenario dock obstructed")
 		for item in S.bridge(b,roof,{}):

@@ -31,7 +31,12 @@ static func _landing(parts:Parts,solids:Array,parent:Node3D,s:Dictionary,upper:b
 	var right:=Plan.UPPER_GATE.y
 	var front:=depth+(1.16 if upper else 1.66)
 	k._box(Vector3((left+right)*.5,-.19,(front-.12)*.5),Vector3(right-left,.38,front+.12),Kit.TREAD,Parts.DECK,true)
-	# Опоры под настилом, не в траектории капсулы. Внутренний край перекрывает плиту галереи.
+	# Keep the 12 cm overlap for physics only. The visible tread starts at
+	# the gallery lip, so the two floors never draw on the same plane.
+	var ext:=k.along.abs()*(right-left)+Vector3.UP*0.38+k.normal.abs()*front
+	var centre:=k._p((left+right)*0.5,-0.19,front*0.5)
+	(parts.boxes.back() as Array).append(Transform3D(Basis.from_scale(ext),centre))
+	# Опоры под настилом, вне траектории капсулы.
 	for u:float in [left+.17,right-.17]:
 		k._beam(Vector3(u,-1.95,-.65),Vector3(u,-.36,front-.26),.24,.28,Kit.GIRDER,Parts.METAL,true)
 	# Переднее/крайнее ограждения. На верхнем кармане открыт только небольшой боковой вход к трубе.

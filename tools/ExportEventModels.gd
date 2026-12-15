@@ -1,6 +1,6 @@
 extends SceneTree
 ## Offline geometry snapshots for Blender. Never used by the streamer.
-## godot --headless --path . -s tools/ExportEventModels.gd -- /absolute/output/directory
+## godot --headless --path . -s tools/ExportEventModels.gd -- /absolute/output/directory [freight]
 const Job:=preload("res://world/city/ChunkJob.gd")
 const Parts:=Job.Parts
 const Street:=Job.B.Street
@@ -11,14 +11,28 @@ var scene:Node3D
 
 func _initialize() -> void:
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=1 or not args[0].is_absolute_path() or not DirAccess.dir_exists_absolute(args[0]):
+	if args.size() not in [1,2] or (args.size()==2 and args[1]!="freight") or not args[0].is_absolute_path() or not DirAccess.dir_exists_absolute(args[0]):
 		push_error("Pass an existing absolute output directory.")
 		quit(1)
 		return
 	output=args[0]
+	if args.size()==2:
+		quit(int(not _freight()))
+		return
 	var crane:=_hoist()
 	var intake:=_fan()
 	quit(int(not crane or not intake))
+
+func _freight() -> bool:
+	var b:=Job.P.bridge(Vector2i.ZERO,Job.P.PX,0)
+	var route:=Job.B.Line.plan(b,{},{})
+	if route.is_empty():
+		push_error("Missing freight route for seed 418273")
+		return false
+	var parts:=Parts.new()
+	var body:=AnimatableBody3D.new()
+	Job.Train.Stock.assemble(body,route,parts)
+	return _save("MegaPost_Freight",parts,body)
 
 func _hoist() -> bool:
 	var key:=Vector2i(0,1)

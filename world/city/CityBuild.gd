@@ -7,6 +7,7 @@ extends RefCounted
 const Overcity := preload("res://world/city/OvercityV6.gd")
 const Facade := preload("res://world/city/FacadeV5.gd")
 const Dispatch := preload("res://world/events/DispatchDock.gd")
+const Line := preload("res://world/events/FreightLine.gd")
 const Vent := preload("res://world/events/VentLink.gd")
 const Viaduct := preload("res://world/city/Viaduct.gd")
 const Works := preload("res://world/city/CivilWorks.gd")
@@ -608,6 +609,13 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 			var routes:Array=parent.get_meta(&"dispatch_routes",[])
 			routes.append(dispatch)
 			parent.set_meta(&"dispatch_routes",routes)
+		var line:=Line.plan(b,flank,dock)
+		if not line.is_empty():
+			flank=line
+			Line.new(parts,solids,line,true).build()
+			var lines:Array=parent.get_meta(&"freight_lines",[])
+			lines.append(line)
+			parent.set_meta(&"freight_lines",lines)
 		Street.emit(parts,solids,Street.bridge(b,flank,dock))
 		for side: Vector2i in ([Vector2i(0, 1), Vector2i(0, -1)] if int(b.axis) == 0 else [Vector2i(1, 0), Vector2i(-1, 0)]):
 			var fixed := P._edge(rect, side) - float(side.x + side.y) * PARAPET_T * 0.5
@@ -819,13 +827,13 @@ static func _parapet(parts: Parts, solids: Array, along_z: bool, fixed: float, f
 		return
 	var a := Vector3(fixed, y, from) if along_z else Vector3(from, y, fixed)
 	var b := Vector3(fixed, y, to) if along_z else Vector3(to, y, fixed)
-	parts.box((a + b) * 0.5 + Vector3.UP * 0.12, Vector3(0.5, 0.24, length) if along_z else Vector3(length, 0.24, 0.5), Color("#55565a"), Parts.CONCRETE)
+	parts.box((a + b) * 0.5 + Vector3.UP * 0.12, Vector3(PARAPET_T, 0.24, length) if along_z else Vector3(length, 0.24, PARAPET_T), Color("#55565a"), Parts.CONCRETE)
 	parts.beam(a + Vector3.UP * PARAPET_H, b + Vector3.UP * PARAPET_H, 0.12, 0.12, RUST, Parts.METAL)
 	parts.beam(a + Vector3.UP * 0.6, b + Vector3.UP * 0.6, 0.07, 0.07, METAL, Parts.METAL)
 	var n := maxi(1, ceili(length / 3.0))
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		parts.box(p + Vector3.UP * PARAPET_H * 0.5, Vector3(0.14, PARAPET_H, 0.14), RUST, Parts.METAL)
+		parts.box(p + Vector3.UP * ((PARAPET_H + 0.24) * 0.5), Vector3(0.14, PARAPET_H - 0.24, 0.14), RUST, Parts.METAL)
 
 
 static func solids_body(solids: Array, origin: Vector3) -> StaticBody3D:
