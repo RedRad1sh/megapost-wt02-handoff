@@ -13,6 +13,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const Lift := preload("res://world/gen/PostalFreightLift.gd")
+const Cradle := preload("res://world/events/MaintenanceCradle.gd")
 const Tower := preload("res://world/city/CityTower.gd")
 const Interiors := preload("res://world/city/CityInteriors.gd")
 const Giga := preload("res://world/city/CityGiga.gd")
@@ -555,7 +556,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 		var to := o.end.y if s.x != 0 else o.end.x
 		for seg in _cut(from, to, gaps[s]):
 			_parapet(parts, solids, s.x != 0, fixed, seg.x, seg.y, y)
-	# Ограждение проёмов лифтов по бокам (спереди — ворота самого лифта).
+	# Боковые ограждения сохраняют открытый заход на люльку с галереи.
 	for hole in P.lift_holes(key, t):
 		var inward: Vector3 = Vector3(P.lot(key).lift_side.x, 0, P.lot(key).lift_side.y)
 		if absf(inward.x) > 0.5:
@@ -622,7 +623,11 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 				_parapet(parts, solids, side.x != 0, fixed, from, to, y, not bool(b.long))
 	var lift := P.lift(key, t)
 	if not lift.is_empty():
-		var node := Lift.build(parent, lift.origin, lift.inward, float(lift.travel))
+		var node:Node3D
+		if C.DISTRICT_EVENTS:
+			node = Cradle.build(parent,lift,P.h5(key.x,key.y,t,11606))
+		else:
+			node = Lift.build(parent, lift.origin, lift.inward, float(lift.travel))
 		node.name = "Lift_%d_%d_%d" % [key.x, t, key.y]
 
 

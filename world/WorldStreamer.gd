@@ -189,6 +189,16 @@ func _replan(_force: bool) -> void:
 				if d < C.WALK_ENTER + (C.HYSTERESIS if walk.level_of(key) != Layer.NONE else 0.0):
 					wwant[key] = 1
 					wprio[key] = d + absf(float(db)) * 300.0
+	# A cradle belongs to the lower landing. A long uninterrupted shaft can
+	# cross more than one WALK band, leaving the upper landing without its car.
+	var focus:=P.lot_of(pos)
+	for low in P.deck_tiers(focus):
+		if low>=(band-C.WALK_BANDS)*C.BAND_TIERS: break
+		var lift:=P.lift(focus,low)
+		if lift.is_empty() or lift.high<band*C.BAND_TIERS: continue
+		var owner:=_walk_key(focus,low)
+		wwant[owner]=1
+		wprio[owner]=0.0
 	if pos.y < -700.0 + 350.0:
 		for dz in range(-wreach, wreach + 1):
 			for dx in range(-wreach, wreach + 1):
