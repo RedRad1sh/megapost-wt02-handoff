@@ -15,6 +15,7 @@ var deck:AnimatableBody3D
 var coaches:Array[AnimatableBody3D]=[]
 var signals:Array[Node3D]=[]
 var boards:Array[Label3D]=[]
+var cabin:=Label3D.new()
 var motors:Array[AudioStreamPlayer3D]=[]
 var _world:Node
 static var _drive:AudioStreamWAV
@@ -45,6 +46,14 @@ func _assemble() -> void:
 		coaches.append(car)
 		add_child(car)
 	deck=coaches[half]
+	cabin.rotation.y=PI
+	cabin.position=Vector3(0,4.58,2.354)
+	cabin.font_size=64
+	cabin.pixel_size=0.005
+	cabin.modulate=Stock.WHITE
+	cabin.outline_size=0
+	cabin.visibility_range_end=45.0
+	deck.add_child(cabin)
 	for i in 2:
 		var stop:Dictionary=q.terminals[i]
 		var light:=Node3D.new()
@@ -106,7 +115,7 @@ static func period(plan:Dictionary) -> float:
 
 static func phase(plan:Dictionary,clock:float) -> float:
 	var cell:=Cycle.zone(plan.origin)
-	# A trip is longer than a local freight cycle. Never wrap at its 180s boundary.
+	# Use one clock origin even when crossing sectors. Local cycles wrap at 180 s.
 	return fposmod(clock-Cycle.LEAD+cell.x*37+cell.y*71+plan.roll%41,period(plan))
 
 static func _straight(length:float,seg:Vector3,t:float) -> Vector2:
@@ -148,13 +157,20 @@ func _apply(clock:float,player:Vector3,initial:bool) -> void:
 	var left:=frame.z
 	for i in 2:
 		signals[i].visible=i==berth and (left>2.6 or (left<2.28 and left>1.94) or (left<1.63 and left>1.29))
-		if initial or floori(t)!=_second:
+	# Show the destination tier, not absolute world Y interpreted as a climb.
+	var countdown:=ceili(left if left>0 else left+period(q)*0.5-DWELL)
+	if initial or _second!=countdown or signf(left)!=signf(_last):
+		_second=countdown
+		for i in 2:
 			var dest:Dictionary=q.terminals[1-i]
 			var open:=i==berth and left>0
 			var wait:=ceili(left if open else fposmod(i*period(q)*0.5-t,period(q)))
-			boards[i].text="М%02d   /   %+.0f м   /   %.1f км\n%s   %d:%02d"%[q.roll%100,dest.stop.y,q.length/1000.0,
+			boards[i].text="М%02d   /   ЯРУС %+d   /   %.1f км\n%s   %d:%02d"%[q.roll%100,dest.t,q.length/1000.0,
 				"ОТПРАВЛЕНИЕ" if open else "ПРИБЫТИЕ",wait/60,wait%60]
-	_second=floori(t)
+		var target:Dictionary=q.terminals[1-berth]
+		var tier:int=q.terminals[berth].t if left>0 else target.t
+		cabin.text="М%02d    /    ЯРУС %+d\n%s   %d:%02d"%[q.roll%100,tier,
+			"СТОЯНКА" if left>0 else "ПРИБЫТИЕ",countdown/60,countdown%60]
 	var warn:=not initial and left<=2.6 and _last>2.6
 	_last=left
 	if initial: return
@@ -176,6 +192,7 @@ func _apply(clock:float,player:Vector3,initial:bool) -> void:
 			if not _drive: _drive=_sample(false)
 			motor.stream=_drive
 			motor.play(fposmod(clock+i*0.35,2.0))
+
 static func _sample(signal_only:bool) -> AudioStreamWAV:
 	const RATE:=12000
 	var data:=PackedByteArray()

@@ -113,4 +113,43 @@ static func track(parent:Node3D,route:Dictionary) -> void:
 	view.mesh=m._finish()
 	view.material_override=Metal.material(Parts.material())
 	parent.add_child(view)
+	_brackets(details,route)
 	details.commit(parent,Vector3.ZERO)
+
+
+# Take a load to a neighbouring shaft at each intermediate row. A crossing
+# with no wall, or with a gallery at the attachment level, stays a free span.
+static func _brackets(parts:Parts,route:Dictionary) -> void:
+	for i in range(1,route.knots.size()-1):
+		var d:float=route.knots[i].x
+		var xf:=Plan.frame(route,d)
+		var at:Vector3=xf.origin+route.origin
+		var s:=Vector2i(roundi(xf.basis.z.x),roundi(xf.basis.z.z))
+		var axis:=absi(s.y)
+		for side:int in ([1,-1] if (route.roll+i)&1 else [-1,1]):
+			var n:=xf.basis.z*side
+			var k:=Plan.P.lot_of(at+n*30.0)
+			var lot:=Plan.P.lot(k)
+			if lot.is_empty() or lot.get("colossus",false): continue
+			var y:=at.y+12.75
+			var wall:=Plan.P.rect_at(lot,y)
+			if wall.size==Vector2.ZERO or wall!=Plan.P.rect_at(lot,y+5.25): continue
+			var u:=at[2-2*axis]
+			if u<wall.position[1-axis]+4 or u>wall.end[1-axis]-4: continue
+			var face:Vector2i=-s*side
+			if lot.lift_side==face: continue
+			var t:=Plan.P.tier_of(y)
+			var gap:=Plan.P.tier_y(t)-y
+			if gap> -12 and gap<15 and not Plan.P.deck(k,t).is_empty(): continue
+			var reach:float=(Plan.P._edge(wall,face)-at[axis*2])*n[axis*2]
+			if reach<24 or reach>147: continue
+			var pivot:=xf.origin+Vector3.UP*12.12
+			var root:=pivot+n*(reach+0.7)
+			parts.beam(pivot-n*2.38,root-n*2.36,2.58,1.52,STEEL,Parts.METAL)
+			parts.beam(pivot-n*1.23-Vector3.UP*1.16,pivot+n*1.28-Vector3.UP*1.16,1.83,1.04,DARK,Parts.METAL)
+			parts.beam(root-n*3.33+Vector3.UP*2.56,root+Vector3.UP*2.56,6.1,6.98,Color("#536068"),Parts.CONCRETE)
+			for sign_u:float in [-1,1]:
+				var off:=Vector3.UP.cross(n)*sign_u*0.93
+				parts.beam(pivot+n*1.45+off,root-n*1.75+off+Vector3.UP*5.04,0.42,0.63,INOX,Parts.METAL)
+			parts.beam(pivot-n*2.42,pivot-n*2.75,1.73,0.34,COLD,Parts.LAMP)
+			break

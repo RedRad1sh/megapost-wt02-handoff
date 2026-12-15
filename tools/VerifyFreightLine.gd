@@ -6,6 +6,7 @@ const B:=Job.B
 const P:=Job.P
 const Line:=B.Line
 const Cycle:=Train.Cycle
+const Plan:=Line.Plan
 class TestHost extends Node3D:
 	var stream_ready:=false
 	var player:CharacterBody3D
@@ -18,6 +19,7 @@ var stream:=false
 var errors:=0
 var q:Dictionary
 var vehicle:Train
+var terminal:Dictionary
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -27,9 +29,6 @@ func check(ok:bool,msg:String) -> bool:
 		if errors<7: push_error(msg)
 		errors+=1
 	return ok
-
-const Plan:=Line.Plan
-var terminal:Dictionary
 
 func _run() -> void:
 	stream=OS.get_cmdline_user_args().has("stream")
@@ -95,6 +94,8 @@ func cross() -> void:
 		var sound:=false
 		var bell:=false
 		var slip:=0.0
+		var grounded:=true
+		var handover:=false
 		var start:=vehicle.deck.to_local(host.player.position)
 		var travelled:=0.0
 		var prev:=vehicle.deck.global_position
@@ -105,6 +106,10 @@ func cross() -> void:
 			if not stream and tick==1100:
 				chunk.free()
 				chunk=owner(q.terminals[1-idx])
+			grounded=grounded and host.player.is_on_floor()
+			if stream and tick%45==0:
+				var prev_stop:Dictionary=q.terminals[idx]
+				handover=handover or not host.walk.wanted.has(host._walk_key(prev_stop.a,prev_stop.t))
 			var pos:=vehicle.deck.to_local(host.player.position)
 			slip=maxf(slip,pos.distance_to(start))
 			travelled+=vehicle.deck.global_position.distance_to(prev)
@@ -116,9 +121,18 @@ func cross() -> void:
 		terminal=q.terminals[1-idx]
 		print("Ride ",idx," exit=",_local()," peak drift=",slip," bell=",bell," drive=",sound," path=",travelled)
 		check(sound and bell,"Silent departure")
+		check(grounded and travelled>1050,"Interrupted ride")
+		if stream: check(handover,"First WALK chunk still required")
+		check(vehicle.cabin.text.contains("СТОЯНКА"),"Stale stop display")
 		if not check(slip<1.1 and absf(_local().x)<0.8,"Lost rider "+str(_local())+" slip="+str(slip)): break
 		for i in 12: await physics_frame
 		if not await _jump(-1): break
+		if not stream and idx==0:
+			if not await _approach(terminal.x): break
+			if not await _approach(-terminal.x): break
+			for tick in ceili(period*60):
+				if vehicle.signals[1].visible: break
+				await physics_frame
 	if stream:
 		print("WALK ",host.walk.stats)
 		if not errors: await _approach(-terminal.x)
@@ -179,7 +193,8 @@ func _approach(dir:Vector3) -> bool:
 	var yaw:=atan2(-dir.x,-dir.z)
 	actor.rotation.y=yaw
 	actor.parkour.set_yaw(yaw)
-	var goal:=0.0 if dir==terminal.x else -Plan.BERTH-3.0
+	var along:=1 if terminal.back else -1
+	var goal:=0.0 if dir==terminal.x*(-along) else (Plan.BERTH+3.0)*along
 	for tick in 1250:
 		var dist:=absf(goal-_local().x)
 		if dist<0.46: break
@@ -225,6 +240,9 @@ func survey() -> void:
 				Line.new(m,specs,stop,true).build()
 				check(m.collide and m.solid_specs().is_empty(),"Leaked detail collisions")
 				if out: _write(m,out,str(stop.a))
+			var mounts:=Job.Parts.new()
+			Line._brackets(mounts,route)
+			if out: _write(mounts,out,"ties"+str(cell),AABB(),[],route.origin)
 			var prev:=Train.schedule(route,0)
 			var period:=Train.period(route)
 			for tick in ceili(period*60):
@@ -238,12 +256,17 @@ func survey() -> void:
 	print("25 sectors lines=",count," rising=",count-downhill," descending=",downhill)
 	check(count>1 and downhill>0 and downhill<count,"Missing bidirectional grades")
 
-func _write(m:Job.Parts,f:FileAccess,id:String,clip:=AABB(),corridor:=[]) -> void:
+func _write(m:Job.Parts,f:FileAccess,id:String,clip:=AABB(),corridor:=[],origin:=Vector3.ZERO) -> void:
 	for e in m.boxes:
 		var xf:=Job.Parts.draw_transform(e)
 		var size:=xf.basis.get_scale()
-		if not xf.basis.is_equal_approx(Basis.from_scale(size)): continue
-		var c:=xf.origin
+		if not xf.basis.is_equal_approx(Basis.from_scale(size)):
+			if origin==Vector3.ZERO: continue
+			# Rail mounts also use signed and quarter-turn bases.
+			var ext:=xf.basis.x.abs()+xf.basis.y.abs()+xf.basis.z.abs()
+			if absf(ext.x*ext.y*ext.z-size.x*size.y*size.z)>0.0005: continue
+			size=ext
+		var c:=xf.origin+origin
 		if clip.has_volume():
 			var box:=AABB(c-size*0.5,size)
 			if not clip.intersects(box): continue

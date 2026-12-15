@@ -95,6 +95,10 @@ static func _coupler(m:M) -> void:
 
 static func _well(m:M) -> void:
 	m.panel(Vector3(0,6.27,0),Vector3(12.1,0.38,5.41),STEEL,0.062)
+	# A suspended destination board over the far rail leaves the sightline open.
+	m.panel(Vector3(0,4.58,2.47),Vector3(5.06,1.14,0.17),INK,0.05)
+	for x:float in [-2.13,2.13]:
+		m.rod(Vector3(x,5.11,2.47),Vector3(x,6.14,2.47),0.046,STEEL)
 	m.panel(Vector3(0,0.81,2.93),Vector3(13.4,0.7,0.32),INK)
 	m.rod(Vector3(-5.36,1.58,2.93),Vector3(5.36,1.58,2.93),0.078,PALE)
 	for j in 5:
