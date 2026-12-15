@@ -17,6 +17,11 @@ var _delay:=0.0
 var _held:=false
 var _open:=0.0
 static var _hum:AudioStreamWAV
+static var _rim:ConcavePolygonShape3D
+static var _blades:ConcavePolygonShape3D
+static var _envelope:CylinderShape3D
+var _sweep:=CollisionShape3D.new()
+var _parked:=CollisionShape3D.new()
 
 static func attach(parent:Node3D,origin:Vector3,q:Dictionary) -> void:
 	var a:=new()
@@ -32,6 +37,7 @@ func _assemble() -> void:
 	housing.position.y=HUB
 	wheel=Metal.part(&"Impeller",_rotor,self,mat)
 	wheel.position.y=HUB
+	_collision()
 	var bars:=Parts.new()
 	for s:float in [-1,1]:
 		# Split doors retract sideways into the cheeks, below the drive shaft.
@@ -46,7 +52,7 @@ func _assemble() -> void:
 			gate.position=Vector3(GATE*s,0,side*0.79)
 			gates.append(gate)
 			add_child(gate)
-		bars.box(Vector3(4.293*s,3.31,0),Vector3(0.106,0.119,2.97),Color("#b8d7d4"),Parts.LAMP)
+	indicators(bars)
 	add_child(lights)
 	bars.commit(lights,Vector3.ZERO)
 	motor.position.y=HUB
@@ -55,6 +61,44 @@ func _assemble() -> void:
 	motor.max_distance=87
 	add_child(motor)
 	_pose(55)
+
+# Only cast profiles and vanes contribute triangles. All intakes share
+# these shapes. At speed a single smooth swept volume protects the opening.
+static func _surface(m:Metal,start:int) -> ConcavePolygonShape3D:
+	var points:=PackedVector3Array()
+	for i in range(start,m.near.size()): points.append(m.verts[m.near[i]])
+	var shape:=ConcavePolygonShape3D.new()
+	shape.set_faces(points)
+	shape.backface_collision=true
+	return shape
+
+func _collision() -> void:
+	var frame:=StaticBody3D.new()
+	frame.position.y=HUB
+	add_child(frame)
+	var shell:=CollisionShape3D.new()
+	shell.shape=_rim
+	frame.add_child(shell)
+	var bearing:=CollisionShape3D.new()
+	var hub:=CylinderShape3D.new()
+	hub.height=7.44
+	hub.radius=0.87
+	bearing.shape=hub
+	bearing.rotation.z=PI*0.5
+	frame.add_child(bearing)
+	if not _envelope:
+		_envelope=CylinderShape3D.new()
+		_envelope.height=1.2
+		_envelope.radius=5.37
+	_sweep.shape=_envelope
+	_sweep.rotation.z=PI*0.5
+	_parked.shape=_blades
+	frame.add_child(_sweep)
+	frame.add_child(_parked)
+
+static func indicators(bars:Parts) -> void:
+	for s:float in [-1,1]:
+		bars.box(Vector3(4.293*s,3.31,0),Vector3(0.106,0.119,2.97),Color("#b8d7d4"),Parts.LAMP)
 
 static func _grille(m:Metal) -> void:
 	for y:float in [0.095,1.56,3.025]:
@@ -80,12 +124,27 @@ static func _housing(m:Metal) -> void:
 			var col:=Metal.IRON if j>=11 or j==5 else Metal.PLATE
 			_face(m,[Vector3.RIGHT*p[0]+u*p[1],Vector3.RIGHT*p[0]+v*p[1],
 				Vector3.RIGHT*q[0]+v*q[1],Vector3.RIGHT*q[0]+u*q[1]],col)
+	_rim=_surface(m,0)
 	for s:float in [-1,1]:
 		for i in 36:
 			var at:=Vector3.UP.rotated(Vector3.RIGHT,TAU*i/36.0)*6.155
 			m.rod(at+Vector3.RIGHT*1.44*s,at+Vector3.RIGHT*1.57*s,0.106,Metal.INK,12)
 		m.turned(Vector3.ZERO,Vector3.RIGHT*s,[[1.09,0.59],[1.33,0.59],[1.37,0.85,0.62],[1.63,0.85],
 			[1.69,0.73],[3.22,0.73],[3.24,0.96],[3.54,0.96],[3.59,0.83]],Metal.IRON,48)
+		m.turned(Vector3.ZERO,Vector3.RIGHT*s,[[3.59,0.71],[3.66,0.69],[3.69,0.49,0.7],
+			[3.79,0.43],[3.82,0.39]],Metal.ENAMEL,40)
+		m.rod(Vector3(s*3.82,0,0),Vector3(s*3.86,0,0),0.23,Metal.INK,24)
+		for j in 12:
+			var bolt:=Vector3.UP.rotated(Vector3.RIGHT,TAU*j/12)*0.773
+			m.rod(bolt+Vector3.RIGHT*s*3.58,bolt+Vector3.RIGHT*s*3.684,0.067,Metal.ZINC,6)
+		for k:float in [-1,1]:
+			m.rod(Vector3(3.44*s,-1.53,1.4*k),Vector3(3.44*s,-0.52,0.65*k),0.092,Metal.PALE)
+			var last:=Vector3(2.67*s,-0.35,0.67*k)
+			for j in range(1,11):
+				var t:=j/10.0
+				var p:=Vector3(s*(2.67+0.61*sin(t*PI)), -0.35-0.89*t-0.54*sin(t*PI), k*(0.67+3.1*t))
+				m.rod(last,p,0.087,Metal.INK,12)
+				last=p
 		for j in 24:
 			var rot:=Basis(Vector3.RIGHT,TAU*j/24)
 			m.panel(Vector3(s*2.48,0,0)+rot.y*0.797,Vector3(1.42,0.158,0.093),Metal.PLATE,0.016,rot)
@@ -106,6 +165,7 @@ static func _rotor(m:Metal) -> void:
 		for i in 12:
 			var at:=Vector3.UP.rotated(Vector3.RIGHT,TAU*i/12.0)*0.813
 			m.rod(at+Vector3.RIGHT*s*1.023,at+Vector3.RIGHT*s*1.108,0.078,Metal.ZINC,8)
+	var start:=m.near.size()
 	for blade in 6:
 		var ray:=Vector3.DOWN.rotated(Vector3.RIGHT,TAU*(blade+0.5)/6.0)
 		var tangent:=Vector3.RIGHT.cross(ray)
@@ -129,6 +189,10 @@ static func _rotor(m:Metal) -> void:
 			if i==10:
 				for j in range(1,7): _face(m,[loop[0],loop[j],loop[j+1]],Metal.INK)
 			last=loop
+	_blades=_surface(m,start)
+
+static func inside(at:Vector3) -> bool:
+	return (absf(at.x)<GATE-0.26 and occupied(at)) or (absf(at.x)<1.22 and Vector2(at.y-HUB,at.z).length_squared()<33.64)
 
 func _enter_tree() -> void:
 	_host=get_parent()
@@ -136,10 +200,9 @@ func _enter_tree() -> void:
 	if _host!=null:
 		var player:Node3D=_host.player
 		var at:=to_local(player.global_position) if is_instance_valid(player) else Vector3.INF
-		var inside:=absf(at.x)<GATE+0.26 and occupied(at)
-		_held=inside
+		_held=inside(at) or (absf(at.x)<GATE+0.26 and occupied(at))
 		_delay=0.0
-		_pose(55 if inside else phase(_host.district.seconds))
+		_pose(55 if _held else phase(_host.district.seconds))
 
 func phase(clock:float) -> float:
 	return fposmod(Cycle.phase(global_position,clock),PERIOD)
@@ -158,6 +221,9 @@ func _pose(t:float,delay:=0.0) -> void:
 	_open=smoothstep(48.0,49.3,t) if t>=48 else 1.0-smoothstep(0.0,1.3,t)
 	for gate in gates: gate.position.z=signf(gate.position.z)*(0.79+SLIDE*_open)
 	lights.visible=_open>0.97
+	var parked:=t>=48 or t<=delay+2
+	if _sweep.disabled!=parked: _sweep.disabled=parked
+	if _parked.disabled==parked: _parked.disabled=not parked
 	var rpm:=clampf((t-2-delay)/4.0,0,1)-clampf((t-44)/4.0,0,1)
 	motor.volume_db=lerpf(-48,-7,rpm)
 	motor.pitch_scale=lerpf(0.51,1.0,rpm)
@@ -166,7 +232,7 @@ func _physics_process(_dt:float) -> void:
 	if not is_instance_valid(_host) or not _host.stream_ready or not is_instance_valid(_host.player): return
 	var at:=to_local(_host.player.global_position)
 	var t:=phase(_host.district.seconds)
-	if occupied(at) and (absf(at.x)<GATE-0.26 or _open>=0.97 or (_open>0.01 and t<1.3)):
+	if inside(at) or (occupied(at) and (_open>=0.97 or (_open>0.01 and t<1.3))):
 		_held=true
 		_pose(55)
 		if motor.playing: motor.stop()

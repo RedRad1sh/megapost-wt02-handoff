@@ -118,6 +118,10 @@ func crossing(q:Dictionary) -> void:
 	check(wall,"No return wall run")
 	print("Outside return ",at()," wallrun=",wall)
 
+func across_at_hub() -> bool:
+	var query:=PhysicsRayQueryParameters3D.create(fan.to_global(Vector3(-1.5,1.65,0)),fan.to_global(Vector3(1.5,1.65,0)))
+	return not root.world_3d.direct_space_state.intersect_ray(query).is_empty()
+
 func interlock() -> void:
 	await spawn(-8,0,52)
 	Input.action_press("move_forward")
@@ -128,11 +132,13 @@ func interlock() -> void:
 		host.player.parkour.set_yaw(yaw)
 		await physics_frame
 	Input.action_release("move_forward")
+	check(across_at_hub(),"No physical rotor envelope")
 	check(at().x< -Rotor.GATE and at().x> -4 and fan._open==0 and fan.motor.playing,"Closed gate "+str(at()))
 	for i in 900:
 		if fan._open>0.98: break
 		await physics_frame
 	check(fan._open>0.98 and not fan.motor.playing,"Gate did not open")
+	check(not across_at_hub(),"No blade clearance")
 	await run_to(0)
 	for i in 800: await physics_frame
 	var parent:=fan.get_parent()
@@ -161,6 +167,6 @@ func _run() -> void:
 			await crossing(q)
 			await interlock()
 	host.free()
-	for i in 12: await physics_frame
+	for i in 40: await physics_frame
 	print("Vent errors=",errors)
 	quit(int(errors>0))

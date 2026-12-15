@@ -60,6 +60,13 @@ static func _motor(m:Metal) -> void:
 		for i in 11:
 			var x:=s*(0.25+i*0.057)
 			m.rod(Vector3(x,-0.494,0),Vector3(x+0.034*s,-0.494,0),0.216,Metal.PLATE)
+		# Fairleads connect each vertical cable to its drum tangentially.
+		for line:float in LINES:
+			var guide:=Vector3(s*0.53,-0.494,line)
+			m.rod(guide,guide+Vector3(0,0.16,-0.54*line),0.021,Metal.INK,12)
+			m.rod(guide-Vector3.RIGHT*0.112,guide+Vector3.RIGHT*0.112,0.064,Metal.PALE)
+			for d:float in [-1,1]:
+				m.panel(guide+Vector3(d*0.094,0.148,0),Vector3(0.039,0.395,0.165),Metal.IRON)
 		m.rod(Vector3(1.15*s,-0.494,0),Vector3(1.27*s,-0.494,0),0.174,Metal.PALE,24)
 	m.panel(Vector3(0,-0.47,0),Vector3(0.213,0.46,0.58),Metal.IRON)
 

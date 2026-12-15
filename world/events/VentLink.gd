@@ -111,10 +111,12 @@ func build() -> void:
 				_section(s,2.96,3.18,1.24+j*0.63,1.46+j*0.63,z*4.67-1.24,z*4.67+1.24,DARK,Parts.METAL,false)
 			_section(s,4.24,4.32,0.43,2.94,v-0.069,v+0.069,LIP,Parts.METAL,false)
 		_section(s,1.55,4.24,3.13,3.49,-1.58,1.58,DARK,Parts.METAL)
-		_section(s,3.55,3.92,3.49,6.81,-2.55,2.55,STEEL,Parts.METAL)
-		for j in 8:
-			var z:=-2.05+0.58*j
-			_section(s,3.92,4.09,3.68,6.64,z-0.125,z+0.125,DARK,Parts.METAL,false)
+		# The saddle carries the motor but leaves its silhouette and the vane
+		# tips visible from each approach, including at courier eye height.
+		_section(s,2.94,4.13,3.49,3.82,-1.82,1.82,STEEL,Parts.METAL)
+		_section(s,3.07,3.81,3.82,4.59,-0.69,0.69,DARK,Parts.METAL)
+		for z:float in [-1,1]:
+			_section(s,3.04,3.93,3.82,3.98,z*1.4-0.13,z*1.4+0.13,LIP,Parts.METAL,false)
 	block(-10,10,0,6.9,-7.91,-6.63,cast)
 	block(-10,10,6.9,7.48,-8.22,-6.34,shadow,Parts.CONCRETE)
 	block(-3.51,3.51,-3.71,-0.94,-7.8,-3.24,shadow,Parts.CONCRETE)
