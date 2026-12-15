@@ -42,6 +42,7 @@ func _assemble() -> void:
 	var lamps:=Parts.new()
 	for s:float in [-1,1]:
 		lamps.box(Vector3(0,0.54,0.425*s),Vector3(0.53,0.061,0.029),Color("#b7dbdb"),Parts.LAMP)
+	lamps.moving=true
 	lamps.commit(status,Vector3.ZERO)
 	audio.bus=&"Ambience"
 	audio.max_distance=42

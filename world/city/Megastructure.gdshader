@@ -22,6 +22,7 @@ uniform float floor_pitch = 3.6;
 uniform float abyss_y = -700.0;
 uniform float sky_y = 1500.0;
 #include "res://world/city/CityAir.gdshaderinc"
+#include "res://world/city/RigidSurface.gdshaderinc"
 uniform float fog_density = 0.00073;
 uniform float horizon_end = 3400.0;
 uniform float distance_softness : hint_range(0.5, 2.0) = 1.0;
@@ -37,6 +38,7 @@ uniform vec4 district_clock = vec4(-1.0,780.0,180.0,18.0);
 uniform vec3 wake_tower = vec3(0.0);
 varying flat vec2 service;
 varying vec3 box_coord;
+varying flat float rigid_surface;
 varying vec3 wp;
 varying vec3 wn;
 varying flat vec4 info;
@@ -71,6 +73,24 @@ float shaft_angle(vec2 centre) {
 void vertex() {
 	box_coord = VERTEX;
 	info = INSTANCE_CUSTOM;
+	// CityParts.RIGID_OFFSET. Keep shared district signals and fog in world space.
+	bool moving = info.r >= 16.0;
+	if (moving) info.r -= 16.0;
+	bool blade = info.r > 9.5 && info.r < 11.5;
+	rigid_surface = (moving || blade) ? 1.0 : 0.0;
+	paint_x = vec4(1.0,0.0,0.0,1.0);
+	paint_z = vec3(0.0,0.0,1.0);
+	if (moving || blade) {
+		// Unposed local metres. Keep the projection face fixed through turns.
+		mat3 model = mat3(MODEL_MATRIX);
+		vec3 scale_m = paint_scale(model);
+		paint_x = vec4(model[0]/scale_m.x,sign(determinant(model)));
+		paint_z = model[2]/scale_m.z;
+		box_coord = VERTEX*scale_m;
+		wn = normalize(NORMAL/scale_m);
+	} else {
+		wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	}
 	service = vec2(0.0);
 	vec3 centre = MODEL_MATRIX[3].xyz;
 	if (district_clock.x>=0.0 && (info.r==5.0 || info.g>0.0)) {
@@ -82,19 +102,20 @@ void vertex() {
 			service.y = smoothstep(0.0,2.0,wake_tower.z)*(1.0-smoothstep(15.0,17.0,wake_tower.z));
 		}
 	}
-	if (info.r > 9.5 && info.r < 11.5) {
+	if (blade) {
 		bool x_axis = info.r < 10.5;
 		vec3 pivot = x_axis ? vec3(0.0,info.b,info.g) : vec3(info.g,info.b,0.0);
 		float angle = shaft_angle(centre.xz+pivot.xz)*logistics_speed*info.a;
 		float sn = sin(angle), cs = cos(angle);
 		mat3 basis_world = mat3(MODEL_MATRIX);
 		mat3 inv_world = inverse(basis_world);
+		paint_x.xyz = rotor(paint_x.xyz,x_axis,sn,cs);
+		paint_z = rotor(paint_z,x_axis,sn,cs);
 		VERTEX = inv_world * (rotor(basis_world*VERTEX - pivot,x_axis,sn,cs) + pivot);
 		NORMAL = normalize(inv_world * rotor(basis_world*NORMAL,x_axis,sn,cs));
 		info = vec4(1.0,0.0,0.0,0.0);
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 float aa_line(float coord, float pitch, float width) {
@@ -115,7 +136,8 @@ void fragment() {
 	bool top = wn.y > 0.6;
 	bool bottom = wn.y < -0.6;
 	bool xface = abs(wn.x) > abs(wn.z);
-	vec2 uv = top || bottom ? wp.xz : vec2(xface ? wp.z : wp.x, wp.y);
+	vec3 p = rigid_surface > 0.5 ? box_coord : wp;
+	vec2 uv = top || bottom ? p.xz : vec2(xface ? p.z : p.x, p.y);
 	vec3 T = top || bottom ? vec3(1.0, 0.0, 0.0) : (xface ? vec3(0.0, 0.0, sign(wn.x)) : vec3(-sign(wn.z), 0.0, 0.0));
 	vec3 B = top || bottom ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 
@@ -251,6 +273,7 @@ void fragment() {
 	nt.z = sqrt(max(0.0625, 1.0-dot(nt.xy,nt.xy)));
 	float ns = normal_strength * (set == 0 ? 0.40 : 0.54) * normal_fade;
 	vec3 n_ws = normalize(T * nt.x * ns + B * nt.y * ns + wn * max(nt.z, 0.2));
+	if (rigid_surface > 0.5) n_ws = paint_world(n_ws,paint_x,paint_z);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_ws, 0.0)).xyz);
 	ROUGHNESS = set == 2 ? 0.65 : 0.92;
 	METALLIC = set == 2 ? 0.3 : 0.0;

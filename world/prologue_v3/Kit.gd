@@ -89,6 +89,25 @@ func finish(role: String) -> StandardMaterial3D:
 	materials[role] = m
 	return m
 
+# Keep the triplanar finish on a moving part without changing its static
+# neighbours. A scaled unit pipe needs its length included in the tile scale.
+var _rigid_finishes := {}
+
+func bind_rigid_finish(root: Node) -> void:
+	if root is MeshInstance3D:
+		var src := root.material_override as StandardMaterial3D
+		if src and src.uv1_world_triplanar and materials.find_key(src) != null:
+			var scale_m: Vector3 = root.scale.abs()
+			var key := [src, scale_m]
+			if not _rigid_finishes.has(key):
+				var copy := src.duplicate() as StandardMaterial3D
+				copy.uv1_world_triplanar = false
+				copy.uv1_scale *= scale_m
+				_rigid_finishes[key] = copy
+			root.material_override = _rigid_finishes[key]
+	for child in root.get_children():
+		bind_rigid_finish(child)
+
 func box(id: String, p: Vector3, size: Vector3, role: String, solid := true, rot := Vector3.ZERO) -> Node3D:
 	var node: Node3D = StaticBody3D.new() if solid else MeshInstance3D.new()
 	node.name = id

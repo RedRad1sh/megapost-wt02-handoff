@@ -41,6 +41,21 @@ func _piece(role: String, shape: Mesh, pose: Transform3D) -> void:
 func _flush() -> void:
 	for key in batches:
 		var b: Dictionary = batches[key]
+		if parent is AnimatableBody3D and b.material.uv1_world_triplanar:
+			# Bake the scaled unit boxes once in cabin metres. Each finish
+			# still has one draw and keeps the same pitch across seams.
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for pose: Transform3D in b.poses:
+				surface.append_from(b.shape,0,pose)
+			var skin := MeshInstance3D.new()
+			skin.name = "Kit_"+key
+			skin.mesh = surface.commit()
+			skin.material_override = b.material
+			skin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			parent.add_child(skin)
+			q.bind_rigid_finish(skin)
+			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = b.shape

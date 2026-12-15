@@ -46,6 +46,7 @@ func _assemble() -> void:
 	deck.commit(car,Vector3.ZERO)
 	lines.name="Suspension"
 	add_child(lines)
+	wire.moving=true
 	wire.commit(lines,Vector3.ZERO)
 	_move(0.0)
 

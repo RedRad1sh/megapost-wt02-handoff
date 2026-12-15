@@ -31,6 +31,10 @@ func build(site: Dictionary) -> void:
 	_pump()
 	preload("res://world/prologue_v3/Courts.gd").new().build(self)
 	preload("res://world/prologue_v3/Fixtures.gd").new().install(self)
+	for part in [carriage, wheel, mug, line.lower, line.upper]:
+		bind_rigid_finish(part)
+	if not line.native:
+		bind_rigid_finish(line.porter)
 
 func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> Node3D:
 	var actor: Node3D
@@ -60,6 +64,7 @@ func _actor(id: String, model: String, p: Vector3, yaw: float, clip := "") -> No
 				pipe(Vector3(0.22*side,1.35,0),Vector3(0.31*side,0.85,0.13),0.076,tint)
 			if id=="781":
 				actor.scale = Vector3.ONE * 1.3
+		bind_rigid_finish(actor)
 		group = room
 	actor.name = id
 	actor.position = p

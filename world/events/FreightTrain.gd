@@ -49,6 +49,7 @@ func _assemble() -> void:
 		car.add_child(skin)
 		_skins.append(skin)
 		Stock.coach(car,q,lamps,i,Vector3.ZERO,skin)
+		lamps.moving=true
 		lamps.commit(skin,Vector3.ZERO)
 		# Allow a capsule to overlap the last few centimetres of the sill.
 		var half_width:=Line.WIDTH*0.5+0.27

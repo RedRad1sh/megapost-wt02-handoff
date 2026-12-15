@@ -39,13 +39,19 @@ func _initialize() -> void:
 			quit(1)
 			return
 		print(mode, "  scale=", options.scale, "  MSAA enum=", options.msaa)
-	for path in ["core/Atmosphere.gdshader","world/city/Megastructure.gdshader","world/city/AbyssSky.gdshader"]:
+	for path in ["core/Atmosphere.gdshader","world/city/Megastructure.gdshader","world/city/StreetSurface.gdshader","world/city/AbyssSky.gdshader"]:
 		var shader := load("res://"+path) as Shader
 		if shader == null or shader.get_shader_uniform_list().is_empty():
 			push_error("Check shader " + path)
 			quit(1)
 			return
-	print("Gradient and shader resources OK. Layout ", Config.LAYOUT_VERSION)
+	var cast := Parts.StreetMeshes.material(Parts.material(), true)
+	var fixed := Parts.StreetMeshes.material(Parts.material())
+	if cast == fixed or cast.get_shader_parameter("rigid_surface") != true or fixed.get_shader_parameter("rigid_surface") == true:
+		push_error("Shared static and moving projections")
+		quit(1)
+		return
+	print("Gradient, shader resources and rigid materials OK. Layout ", Config.LAYOUT_VERSION)
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
 		quit()

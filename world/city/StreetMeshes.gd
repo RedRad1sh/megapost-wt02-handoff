@@ -5,6 +5,7 @@ const SURFACE := preload("res://world/city/StreetSurface.gdshader")
 enum Finish { PAINT, BOX, STEEL, FILM, PAPER, NOTE, BARREL, LABEL }
 static var _cache := {}
 static var _material: ShaderMaterial
+static var _casting: ShaderMaterial
 var verts := PackedVector3Array()
 var normals := PackedVector3Array()
 var colors := PackedColorArray()
@@ -13,13 +14,19 @@ var tags := PackedVector2Array()
 var near := PackedInt32Array()
 var far := PackedInt32Array()
 
-static func material(base: ShaderMaterial) -> ShaderMaterial:
+static func material(base: ShaderMaterial, rigid := false) -> ShaderMaterial:
 	if not _material:
 		_material = ShaderMaterial.new()
 		_material.shader = SURFACE
 		_material.set_shader_parameter("ink", ImageTexture.create_from_image(ink()))
 		for k in ["tex_metal", "nrm_metal", "mean_lin"]:
 			_material.set_shader_parameter(k, base.get_shader_parameter(k))
+	# Keep the shared guideway and streets on the continuous world projection.
+	if rigid:
+		if not _casting:
+			_casting = _material.duplicate()
+			_casting.set_shader_parameter("rigid_surface", true)
+		return _casting
 	return _material
 
 static func mesh(id: String) -> ArrayMesh:

@@ -20,6 +20,9 @@ const LAMP := 5.0
 const ROUTE_PAINT := 6.0
 const CYCLE := 7.0
 const CARRIER := 8.0
+# Encoded only in the render copy. Kinds 10/11 already denote animated blades.
+const RIGID_OFFSET := 16.0
+var moving := false
 
 static var _material: ShaderMaterial
 static var _box_mesh: BoxMesh
@@ -247,6 +250,7 @@ func count() -> int:
 ## Создаёт узлы под parent. origin — начало координат parent в мире.
 func commit(parent: Node3D, origin: Vector3, with_props := true, prepared_facades := 0) -> void:
 	var mat := material()
+	var rigid := moving or parent is AnimatableBody3D
 	# Range checks use the MultiMesh centre. A WALK chunk spans 520 m,
 	# so a single chunk-wide batch can vanish under the player's feet.
 	for id: String in street:
@@ -261,18 +265,18 @@ func commit(parent: Node3D, origin: Vector3, with_props := true, prepared_facade
 			cells[cell].append(entry)
 		var mesh := StreetMeshes.mesh(id)
 		for batch: Array in cells.values():
-			var detail := _instance(batch, mesh, StreetMeshes.material(mat), origin)
+			var detail := _instance(batch, mesh, StreetMeshes.material(mat, rigid), origin)
 			detail.name = "Street_" + id
 			detail.visibility_range_end = 32.0 if small else 160.0
 			detail.visibility_range_end_margin = 2.0 if small else 6.0
 			parent.add_child(detail)
 	StreetNotes.attach(parent,origin,street_notes)
 	if not boxes.is_empty() and (prepared_facades & 1) == 0:
-		parent.add_child(_instance(boxes, _box_mesh, mat, origin))
+		parent.add_child(_instance(boxes, _box_mesh, mat, origin, rigid))
 	if not tubes.is_empty() and (prepared_facades & 2) == 0:
-		parent.add_child(_instance(tubes, _tube_mesh, mat, origin))
+		parent.add_child(_instance(tubes, _tube_mesh, mat, origin, rigid))
 	if not drums.is_empty():
-		parent.add_child(_instance(drums, _drum_mesh, mat, origin))
+		parent.add_child(_instance(drums, _drum_mesh, mat, origin, rigid))
 	if not leaves.is_empty():
 		var lv := _instance(leaves, _box_mesh, mat, origin)
 		lv.name = "DoorLeaves"
@@ -358,7 +362,7 @@ static func draw_transform(entry: Array) -> Transform3D:
 		return entry[4]
 	return entry[0]
 
-static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3) -> MultiMeshInstance3D:
+static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3, rigid := false) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -373,7 +377,9 @@ static func _instance(parts: Array, mesh: Mesh, mat: Material, origin: Vector3) 
 		xf.origin -= origin
 		mm.set_instance_transform(i, xf)
 		mm.set_instance_color(i, p[1])
-		mm.set_instance_custom_data(i, p[2])
+		var encoded: Color = p[2]
+		if rigid: encoded.r += RIGID_OFFSET
+		mm.set_instance_custom_data(i, encoded)
 		var b := xf * unit
 		# Предел поворота лопастей с учётом перекладки MultiMesh по высотным ячейкам.
 		var info:Color=p[2]

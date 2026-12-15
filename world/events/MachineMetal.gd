@@ -19,7 +19,7 @@ static func part(label:StringName,make:Callable,parent:Node3D,base:ShaderMateria
 	var view:=MeshInstance3D.new()
 	view.name=label
 	view.mesh=_meshes[label]
-	view.material_override=material(base)
+	view.material_override=material(base,true)
 	parent.add_child(view)
 	return view
 

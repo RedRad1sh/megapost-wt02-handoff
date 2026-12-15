@@ -1,25 +1,39 @@
 shader_type spatial;
 render_mode diffuse_burley;
 #include "res://world/city/CityAir.gdshaderinc"
+#include "res://world/city/RigidSurface.gdshaderinc"
 uniform sampler2D tex_metal : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm_metal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ink : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec4 mean_lin = vec4(0.147,0.085,0.060,0.155);
+uniform bool rigid_surface = false;
+varying vec3 paint_point;
 varying vec3 wp;
 varying vec3 wn;
 varying flat float kind;
 
 void vertex() {
 	kind = INSTANCE_CUSTOM.r;
-	vec3 scale_m = vec3(length(MODEL_MATRIX[0].xyz),length(MODEL_MATRIX[1].xyz),length(MODEL_MATRIX[2].xyz));
+	vec3 scale_m = paint_scale(mat3(MODEL_MATRIX));
 	vec3 n = NORMAL;
 	if (UV2.x==1.0) {
 		float cut = min(0.021,min(scale_m.x,min(scale_m.y,scale_m.z))*0.16);
 		VERTEX += sign(VERTEX)*step(abs(VERTEX),vec3(0.475))*(vec3(0.05)-cut/scale_m);
 		n *= scale_m;
 	}
-	wn = normalize(mat3(MODEL_MATRIX)*(n/(scale_m*scale_m)));
 	wp = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	paint_x = vec4(1.0,0.0,0.0,1.0);
+	paint_z = vec3(0.0,0.0,1.0);
+	if (rigid_surface) {
+		mat3 model = mat3(MODEL_MATRIX);
+		paint_x = vec4(model[0]/scale_m.x,sign(determinant(model)));
+		paint_z = model[2]/scale_m.z;
+		paint_point = VERTEX*scale_m;
+		wn = normalize(n/scale_m);
+	} else {
+		paint_point = wp;
+		wn = normalize(mat3(MODEL_MATRIX)*(n/(scale_m*scale_m)));
+	}
 }
 
 void fragment() {
@@ -29,7 +43,7 @@ void fragment() {
 	bool film = finish==3;
 	bool drum = finish==6;
 	vec3 axis = abs(n);
-	vec2 plane = axis.y>max(axis.x,axis.z) ? wp.xz : (axis.x>axis.z ? wp.zy : wp.xy);
+	vec2 plane = axis.y>max(axis.x,axis.z) ? paint_point.xz : (axis.x>axis.z ? paint_point.zy : paint_point.xy);
 	vec2 uv = (drum && axis.y<0.7) ? UV*vec2(2.0,1.0) : plane;
 	vec3 ray = wp-CAMERA_POSITION_WORLD;
 	float dist = length(ray);
@@ -62,6 +76,7 @@ void fragment() {
 	vec2 scratch = texture(nrm_metal,uv*0.65).rg*2.0-1.0;
 	vec3 t = normalize(cross(axis.y<0.94 ? vec3(0,1,0) : vec3(0,0,1),n));
 	n = normalize(n+(t*scratch.x+cross(n,t)*scratch.y)*close*(paper?0.08:0.23));
+	if (rigid_surface) n = paint_world(n,paint_x,paint_z);
 	NORMAL = normalize(mat3(VIEW_MATRIX)*n);
 	float transmission = exp(-0.00073*max(dist-8.0,0.0));
 	ALBEDO = col*transmission;
