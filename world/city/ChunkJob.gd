@@ -22,6 +22,8 @@ var key: Vector3i          # (cx, band, cz); для массы band = 0
 var node: Node3D
 var _parts := Parts.new()
 var _solids: Array = []
+var _support: StaticBody3D
+var _solid_cursor := 0
 var _todo: Array = []      # [lot_key, tier]
 var _origin: Vector3
 ## Детали near-массы по ячейкам DetailCollision.CELL: Vector3i -> [Array[Transform3D], Array[bool цилиндр], AABB].
@@ -83,8 +85,6 @@ func _init(k: int, chunk: Vector3i, dock: Dictionary = {}) -> void:
 
 ## Работает до deadline (usec). true — готово к commit().
 func step(deadline: int) -> bool:
-	if _todo.is_empty():
-		return _step_physics(deadline) and _step_facades(deadline)
 	while not _todo.is_empty():
 		var item: Array = _todo.pop_back()
 		match kind:
@@ -117,7 +117,22 @@ func step(deadline: int) -> bool:
 			break
 	if not _todo.is_empty():
 		return false
-	return _step_physics(deadline) and _step_facades(deadline)
+	return _step_physics(deadline) and _step_facades(deadline) and _step_solids(deadline)
+
+
+# A heavy chunk can have over 1,800 shapes. Assemble within the frame budget
+# off-tree, after detail binning (which can append to _solids). Discarding the
+# unfinished chunk frees its partially built body too. Installation stays atomic.
+func _step_solids(deadline: int) -> bool:
+	while _solid_cursor < _solids.size():
+		if Time.get_ticks_usec() >= deadline: return false
+		if _support == null:
+			_support = StaticBody3D.new()
+			node.add_child(_support)
+		var end := mini(_solid_cursor + 64, _solids.size())
+		B.append_solids(_support, _solids, _origin, _solid_cursor, end)
+		_solid_cursor = end
+	return Time.get_ticks_usec() < deadline
 
 
 ## Раскладка деталей near-массы по ячейкам (коллизию строит DetailCollision рядом с курьером).
@@ -214,8 +229,8 @@ func finish() -> Node3D:
 	for link:Dictionary in node.get_meta(&"fan_links",[]):
 		Rotor.attach(node,_origin,link)
 	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - tf) / 1000.0
-	if not _solids.is_empty():
-		node.add_child(B.solids_body(_solids, _origin))
+	if _support != null:
+		node.move_child(_support, node.get_child_count() - 1)
 	for site:Dictionary in node.get_meta(&"exchange_sites",[]):
 		ExchangeDrive.attach(node,_origin,site)
 	for route:Dictionary in node.get_meta(&"dispatch_routes",[]):

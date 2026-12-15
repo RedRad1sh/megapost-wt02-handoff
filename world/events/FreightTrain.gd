@@ -126,7 +126,11 @@ func _physics_process(_dt:float) -> void:
 		_apply(_world.district.seconds,_world.player.global_position,false)
 
 func _process(_dt:float) -> void:
-	_present(clampf(Engine.get_physics_interpolation_fraction(),0.0,1.0))
+	var alpha:=clampf(Engine.get_physics_interpolation_fraction(),0.0,1.0)
+	# The fallback camera without a loaded first-person rig uses tick poses.
+	if is_instance_valid(_world.player) and _world.player.has_method(&"pov_motion_fraction"):
+		alpha=_world.player.pov_motion_fraction()
+	_present(alpha)
 
 func _present(alpha:float) -> void:
 	# Only the skin, lighting strips and destination board move between ticks.
@@ -224,6 +228,12 @@ func _apply(clock:float,player:Vector3,initial:bool) -> void:
 			if not _drive: _drive=_sample(false)
 			motor.stream=_drive
 			motor.play(fposmod(clock+i*0.35,2.0))
+
+# Precompute both samples before the player is released. The lazy paths above
+# are still used by isolated scenes and the model export needs neither.
+static func prepare_audio() -> void:
+	if not _bell: _bell=_sample(true)
+	if not _drive: _drive=_sample(false)
 
 static func _sample(signal_only:bool) -> AudioStreamWAV:
 	const RATE:=12000

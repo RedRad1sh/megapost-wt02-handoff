@@ -892,6 +892,12 @@ func _build_fade_overlay() -> void:
 	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade_rect)
 
+func pov_motion_fraction() -> float:
+	if avatar != null and avatar.call("is_ready") and avatar.get("show_in_first_person") and is_physics_processing():
+		return clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	return 1.0
+
+
 func _update_motion_feel(delta: float, horizontal_speed: float, direction: Vector3) -> void:
 	var moving_weight := clampf(horizontal_speed / SPRINT_SPEED, 0.0, 1.0)
 	var gait := sin(bob_time)

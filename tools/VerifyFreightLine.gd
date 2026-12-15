@@ -49,7 +49,12 @@ func _run() -> void:
 		await cross()
 	if stream and is_instance_valid(host.player): host.player.free()
 	host.free()
-	for i in 45: await physics_frame
+	# The mixer releases the last looping voice on wall time. Fixed FPS can
+	# run dozens of simulated ticks before the audio thread mixes once.
+	var drain_until:=Time.get_ticks_msec()+200
+	while Time.get_ticks_msec()<drain_until:
+		OS.delay_msec(4)
+		await process_frame
 	print("Freight errors=",errors)
 	quit(int(errors>0))
 

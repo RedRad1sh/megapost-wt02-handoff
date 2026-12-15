@@ -837,7 +837,13 @@ static func _parapet(parts: Parts, solids: Array, along_z: bool, fixed: float, f
 
 static func solids_body(solids: Array, origin: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()
-	for s: Array in solids:
+	append_solids(body, solids, origin, 0, solids.size())
+	return body
+
+
+static func append_solids(body: StaticBody3D, solids: Array, origin: Vector3, first: int, end: int) -> void:
+	for index in range(first, end):
+		var s: Array = solids[index]
 		var node := CollisionShape3D.new()
 		if s.size() > 2 and bool(s[2]):
 			var cyl := CylinderShape3D.new()
@@ -853,4 +859,3 @@ static func solids_body(solids: Array, origin: Vector3) -> StaticBody3D:
 		node.transform = xf
 		if s.size() > 3: node.set_meta(&"facade_grip", int(s[3]))
 		body.add_child(node)
-	return body
