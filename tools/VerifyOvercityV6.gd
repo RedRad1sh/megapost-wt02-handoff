@@ -48,7 +48,10 @@ func run():
 				V.build(a,k,true)
 				V.build(b,k,false)
 				check(a.count()>b.count() and b.count()>100,"LOD")
-				check(a.collide and b.collide and a.solid_specs().is_empty(),"overcity collision")
+				check(a.collide and b.collide and b.solid_specs().is_empty(),"far station or leaked collision state")
+				check(a.solid_specs().size()>=10*int(q.count),"missing station supports")
+				for i in 10*int(q.count):
+					check(a.boxes[i][3] and a.boxes[i][0]==b.boxes[i][0],"ring surface differs across LODs")
 				var decks:Array[AABB]=[]
 				for tx in range(x-3,x+4):
 					for tz in range(z-3,z+4):
@@ -73,10 +76,12 @@ func run():
 				counts.rotors+=1
 				var p:=Parts.new()
 				V.build(p,k,true)
-				check(p.solid_specs().is_empty(),"fan collision")
+				if q.is_empty():check(p.solid_specs().is_empty(),"fan collision")
 				var blades:=0
 				for ob in p.boxes:
-					if ob[2].r==10.0 or ob[2].r==11.0:blades+=1
+					if ob[2].r==10.0 or ob[2].r==11.0:
+						check(not ob[3],"spinning blade collision")
+						blades+=1
 				check(blades==32,"blade count")
 				counts.blades+=blades
 			var spans:=P.high_links(k)

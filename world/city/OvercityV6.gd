@@ -97,9 +97,12 @@ static func plan(k:Vector2i)->Dictionary:
 static func build(p:Parts,k:Vector2i,near:bool)->void:
 	if not on():return
 	var prev:=p.collide
-	p.collide=false
 	var a:=plan(k)
-	if not a.is_empty():station(p,a,near)
+	if not a.is_empty():
+		# ChunkJob keeps the long spans. Shorter pieces stream with DetailCollision.
+		p.collide=near and prev
+		station(p,a,near)
+	p.collide=false
 	if P.is_colossus(k) and not G.is_site(k):resonator(p,k,near)
 	p.collide=prev
 
@@ -124,6 +127,7 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 	var bore:=float(a.bore)*r
 	var n:=int(a.count)
 	var yaw:=float(a.yaw)
+	var structural:=p.collide
 	var stone:=CAST.lerp(Color("#5e6869"),pick(k,3,11))
 	# Внешняя обойма, верхний привод, спуск к открытому зеву.
 	band(p,o,r*0.918,-5.0,r*0.156,46.0,n,stone,0,yaw)
@@ -145,16 +149,19 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 		var dist:=start.distance_to(end)
 		p.beam(start,end,32.0,29.0,stone,0)
 		p.beam(start-U*14.0,end-U*14.0,43.0,6.0,SLATE,M)
-		p.beam(start+U*15.0,end+U*15.0,36.0,5.0,CAST,0)
+		# Keep the underside at +12.5. A 25 cm step meets the +22.4 lip.
+		p.beam(start+U*17.325,end+U*17.325,36.0,9.65,CAST,0)
 		for side:float in [-1.0,1.0]:
 			var v:=axis*side*19.0
 			p.tube(start+v+U*6.0,end+v+U*6.0,3.9,OXIDE if side>0 else STEEL)
 			p.beam(start+v-U*8.0,end+v-U*8.0,4.0,7.0,STEEL,M)
 			p.beam(start+v*1.45-U*25.0,start.lerp(end,0.48)+v+U*11.0,6.0,8.0,CAST,0)
 		if near:
+			p.collide=false
 			for j in range(0,int(dist),18):
 				p.beam(start+ray*j-axis*21.0-U*17.0,start+ray*j+axis*21.0-U*17.0,1.8,3.2,IRON,M)
 				p.box(start+ray*j-U*18.7,Vector3(4.0,0.57,2.3),FOG,L)
+			p.collide=structural
 	for i in n:
 		var ang:=yaw+TAU*i/n
 		var v:=Vector3(cos(ang),0.0,sin(ang))
@@ -175,6 +182,7 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 		if i%3!=0:
 			p.beam(inner-U*130.0-v*8.9-t*4.4,inner-U*130.0-v*8.9+t*4.4,1.1,2.6,HOT,L)
 		if not near:continue
+		p.collide=false
 		for sg:float in [-1.0,1.0]:
 			var off:=t*sg*6.6
 			p.tube(outer+off-U*29.0,pivot+off-U*68.0,1.27,IRON)
@@ -184,15 +192,18 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 		var socket:=o+v*(r*0.866)-U*34.4
 		p.beam(socket-t*7.0,socket+t*7.0,6.0,5.2,IRON,M)
 		p.box(socket-U*2.9,Vector3(3.2,1.1,3.2),HOT,9.0,0.0,0.0,float(i)/n)
+		p.collide=structural
 		var plate:=o+v*(r*1.005)
 		if primary:
 			p.beam(plate-U*20.0,plate+U*33.0,6.8,9.0,OXIDE,M)
 			p.tube(plate+U*25.0,plate+U*41.0,2.1,STEEL)
 			p.box(plate+U*41.0,Vector3(2.8,1.1,2.8),HOT,L)
+		p.collide=false
 		for j in 3:
 			var center:=plate+v*0.66+t*(j-1)*10.0+U*6.0
 			p.beam(center-t*4.9,center+t*4.9,1.4,5.4,IRON,M)
 			if (i+j)%4==0:p.beam(center+v*0.95-t*3.1,center+v*0.95+t*3.1,0.8,0.82,FOG,L)
+		p.collide=structural
 		if i%4!=2:
 			p.drum(tube-U*(ht+10.0),5.9,10.0,IRON,M)
 			p.drum(tube-U*(ht+10.4),4.5,0.5,STEEL,M)
@@ -216,8 +227,10 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 				var bar:=rail+vec*j/4.0
 				p.box(bar-U*1.76,Vector3(1.2,0.72,1.2),FOG,L)
 			var cab:=rail+vec*sg*0.28-U*(26.0 if sg>0 else 45.0)
+			p.collide=false
 			for side:float in [-1.0,1.0]:
 				p.tube(rail+vec*sg*0.28+line*side*4.4,cab+line*side*4.4,0.37,STEEL)
+			p.collide=structural
 			p.beam(cab-line*5.5,cab+line*5.5,7.4,8.8,OXIDE,M)
 			p.beam(cab-line*6.0-U*4.1,cab+line*6.0-U*4.1,8.8,1.8,SLATE,M)
 			p.beam(cab-line*3.5-U*5.1,cab+line*3.5-U*5.1,0.77,0.65,HOT,L)
