@@ -398,6 +398,15 @@ static func _hall(t: Wall,q: Dictionary) -> void:
 			t.box(x,lo+0.45,d*(0.24+0.48*j),3.4,1.8,d*0.4,STEEL,METAL)
 		for i in 5:
 			t.box(x+sg*1.64,lo+cap*1.4+i*0.86,d*0.56,0.47,0.50,d*0.62,STEEL,METAL,false)
+	# One upper relief pipe on the existing service rack. The stream starts
+	# beside the hall, well above the bridge. Keep this one pipe in far.
+	var outlet_side := 1.0 if q.phase>0.5 else -1.0
+	if C.DISTRICT_EVENTS:
+		var out_x := u+outlet_side*(w*0.5+0.98)
+		var lip := t.pt(out_x,lo+3.39,d*0.91)
+		if not t.near: t.pipe(t.pt(out_x,lo+3.39,-0.15),lip,0.69,OXIDE)
+		var phase := float(q.phase)
+		t.parts.exhaust(lip,t.n*minf(39.0,1.35*d),phase,22.0+14.0*phase,31.0*phase)
 	var n := clampi(roundi(w/6.5),3,9)
 	if not t.near: return
 	for i in n:
@@ -453,6 +462,18 @@ static func _roof(p: Parts,k: Vector2i,l: Dictionary,near: bool,role: int) -> vo
 		t.box(u,top+h+0.94,d-depth*0.18,w*0.82,1.58,depth*0.2,STEEL,METAL)
 	elif role in [3,5]:
 		t.skin(core,top+h*0.59,d,0.34*w,h*1.18,depth+1.6,IRON,METAL,Vector3(0,.56,0),Vector3(0,.28,0))
+	# Keep the active outlet in the distant silhouette too. No invented
+	# rooftop emitters on the lift houses which lack a pair of risers.
+	if role not in [1,4]:
+		var timing := A.draw(k,0,7688)
+		var active := C.DISTRICT_EVENTS and (role==3 or timing<0.53)
+		for i in 2:
+			if not near and (not active or i==0): continue
+			var x := u+sign_u*(i*1.2-w*0.30)
+			var lip := t.pt(x,top+h+2.0+i*1.5,d-depth*0.5-0.58)
+			t.pipe(t.pt(x,top,d-depth*0.5-0.58),lip,0.68,IRON)
+			if active and i==1:
+				p.exhaust(lip,Vector3.UP*lerpf(49.0,84.0,phase),draw,23.0+timing*17.0,A.draw(k,0,7689)*31.0)
 	if not near: return
 	# Дверь обслуживания, проём закрыт. Рельс над проходом выше головы, без опор на маршруте.
 	var face_d := d+depth*0.5
@@ -469,10 +490,6 @@ static func _roof(p: Parts,k: Vector2i,l: Dictionary,near: bool,role: int) -> vo
 		var out := minf(9.0,width*0.21)
 		t.box(inner-sign_u*out*0.42,top+5.3,d,out+1.6,0.8,1.3,STEEL,METAL)
 		t.box(inner-sign_u*out*0.8,top+4.88,d,1.6,0.63,1.62,OXIDE,METAL)
-	else:
-		for i in 2:
-			var x := u+sign_u*(i*1.2-w*0.30)
-			t.pipe(t.pt(x,top,d-depth*0.5-0.58),t.pt(x,top+h+2.0+i*1.5,d-depth*0.5-0.58),0.68,IRON)
 	if h > 18.0 and role != 2:
 		t.box(core,top+h*(1.18 if role in [3,5] else 1.36)+0.26,d,0.8,0.68,0.8,AMBER,GLOW,false)
 
@@ -491,7 +508,10 @@ static func _collector(p: Parts,k: Vector2i,q: Dictionary,near: bool) -> void:
 	var z := r+1.45
 	t.pipe(t.pt(u,y,z),t.pt(u,y,r-2.0),2.05,OXIDE)
 	t.pipe(t.pt(u,y,z+0.3),t.pt(u,y,z-0.2),2.5,STEEL)
-	t.pipe(t.pt(u,y,z+0.6),t.pt(u,y,z+0.3),1.74,BLACK)
+	var lip := t.pt(u,y,z+0.6)
+	t.pipe(lip,t.pt(u,y,z+0.3),1.74,BLACK)
+	var timing := A.draw(k,0,7690)
+	p.exhaust(lip,t.n*lerpf(32.0,53.0,timing),timing,34.0+timing*13.0,A.draw(k,0,7691)*40.0)
 	var feet := y-4.2
 	if not near: return
 	for i in 10:

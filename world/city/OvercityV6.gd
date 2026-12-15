@@ -176,9 +176,17 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 		p.beam(outer-U*13.0,outer+v*0.058*r-U*13.0,14.0 if primary else 7.0,51.0,SLATE,M)
 		var tube:=o+v*r*0.774
 		var ht:=33.0+pick(k,i,13)*35.0
+		if primary:ht=maxf(ht,55.0)
 		if i%4!=2:
 			p.drum(tube-U*ht,7.6,ht+11.0,STEEL if primary else SLATE,M)
 			p.drum(tube-U*ht,8.2,3.3,OXIDE,M)
+			if primary or near:
+				var lip:=tube-U*(ht+10.4)
+				p.drum(tube-U*(ht+10.0),5.9,10.0,IRON,M)
+				p.drum(lip,4.5,0.5,STEEL,M)
+				if primary:
+					# Open with the passing 42 s signal, then let the jet decay.
+					p.exhaust(lip,-U*(75.0+ht*0.4),pick(k,i,67),42.0,42.0*i/n)
 		if i%3!=0:
 			p.beam(inner-U*130.0-v*8.9-t*4.4,inner-U*130.0-v*8.9+t*4.4,1.1,2.6,HOT,L)
 		# A recessed travelling light remains readable from below the station.
@@ -209,8 +217,6 @@ static func station(p:Parts,a:Dictionary,near:bool)->void:
 			if (i+j)%4==0:p.beam(center+v*0.95-t*3.1,center+v*0.95+t*3.1,0.8,0.82,FOG,L)
 		p.collide=structural
 		if i%4!=2:
-			p.drum(tube-U*(ht+10.0),5.9,10.0,IRON,M)
-			p.drum(tube-U*(ht+10.4),4.5,0.5,STEEL,M)
 			for j in 3:p.drum(tube-U*(ht-6.0-j*7.0),7.96,1.36,IRON,M)
 	if near:
 		band(p,o,r*0.995,-19.0,4.5,2.9,n,OXIDE,M,yaw)
@@ -398,7 +404,12 @@ static func resonator(p:Parts,k:Vector2i,near:bool)->void:
 				p.beam(c,c-x*sg*(110.0+j*23.0),6.6,8.0,IRON,M)
 			if near:
 				p.tube(foot+front*14.0,top+front*14.0,1.9,OXIDE)
+			if near or j==0:
 				p.drum(top+U*3.0,9.5,1.5,IRON,M)
+			if j==0:
+				# Only the first stack on either side is outside the tower wall.
+				var timing:=pick(k,int(sg),69)
+				p.exhaust(top+U*4.5,U*(151.0+timing*43.0),timing,37.0+timing*12.0,timing*36.0)
 		p.beam(o+x*sg*r*0.66-U*0.70*r,o-front*131.0+x*sg*r*0.41-U*191.0,22.0,31.0,CAST,0)
 	p.tube(o-front*116.0,o-front*37.0,r*0.86,SLATE)
 	p.tube(o-front*40.0,o-front*28.0,r*0.847,Color("#11171b"))

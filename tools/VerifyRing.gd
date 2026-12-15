@@ -46,8 +46,11 @@ func run() -> void:
 		var chunk := job.finish()
 		host.district.seconds = 31.0
 		host.add_child(chunk)
+		check(chunk.has_node("Exhaust")==V.C.DISTRICT_EVENTS,"Missing or disabled exhaust batch")
 		if V.C.DISTRICT_EVENTS:
 			await exercise(host,chunk,level==Job.Kind.MASS_NEAR)
+		else:
+			check(not chunk.has_node("RingHoistA") and not chunk.has_node("RingHoistB"),"Disabled hoists")
 		var detail := Detail.new({"stats":{"built":1},"current":{job.key:{"level":level,"node":chunk}}})
 		await physics_frame
 		for i in int(q.count):

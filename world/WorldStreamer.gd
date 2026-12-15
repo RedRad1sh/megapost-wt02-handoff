@@ -534,6 +534,7 @@ func apply_graphics_options(options: Dictionary) -> void:
 	if _draw_distance>=0: radius = [1500.0,C.MASS_FAR_LOW,C.MASS_FAR_ENTER][_draw_distance]
 	var city_material := preload("res://world/city/CityParts.gd").material()
 	city_material.set_shader_parameter("horizon_end",radius)
+	if C.DISTRICT_EVENTS: Cycle.Exhaust.material().set_shader_parameter("horizon_end",radius)
 	if world_environment and world_environment.environment:
 		var env := world_environment.environment
 		env.ssao_enabled = not low_graphics and RenderingServer.get_current_rendering_method() == "forward_plus"

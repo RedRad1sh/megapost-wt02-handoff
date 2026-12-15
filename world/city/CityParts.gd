@@ -33,6 +33,7 @@ var street_notes: Array = []
 var human_traces: Array = []
 var failed_hoists: Array = []
 var ring_tracks: Array[Dictionary] = []
+var exhausts: Array[Dictionary] = []
 var street := {} # mesh id -> non-colliding instances in the floor’s WALK chunk
 var boxes: Array = []
 var tubes: Array = []
@@ -99,6 +100,12 @@ static func material() -> ShaderMaterial:
 		_drum_mesh.radial_segments = 28
 		_drum_mesh.rings = 0
 	return _material
+
+
+## Register the outlet where its mesh is built. Flow is displacement in metres.
+func exhaust(at:Vector3, flow:Vector3, seed_value:float, period:float, delay:float) -> void:
+	if C.DISTRICT_EVENTS:
+		exhausts.append({"at":at,"flow":flow,"seed":seed_value,"period":period,"delay":delay})
 
 
 ## Ось-выровненный бокс.

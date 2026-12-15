@@ -3,6 +3,7 @@ extends RefCounted
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const Parts := preload("res://world/city/CityParts.gd")
+const Exhaust := preload("res://world/events/ExhaustField.gd")
 const PERIOD := 180.0
 const SPAN := 3.0*C.LOT
 const LEAD := 18.0
@@ -83,6 +84,7 @@ static func phase(at:Vector3,clock:float) -> float:
 func advance(host:Node3D,at:Vector3,delta:float) -> void:
 	var prev := seconds
 	seconds += delta
+	Exhaust.material().set_shader_parameter("seconds",seconds)
 	var t := phase(at,seconds)
 	if t<phase(at,prev):
 		# The tone comes from the nearest transformer level, never the camera.
@@ -119,6 +121,7 @@ func release() -> void:
 	# The building material is cached across scenes.
 	var mat := Parts.material()
 	mat.set_shader_parameter("district_clock",null)
+	Exhaust.material().set_shader_parameter("seconds",0.0)
 	mat.set_shader_parameter("wake_tower",null)
 
 func _play(host:Node3D,at:Vector3,kind:int) -> void:
