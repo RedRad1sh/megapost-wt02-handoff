@@ -5,6 +5,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 const B := preload("res://world/city/CityBuild.gd")
 const Shuttle := preload("res://world/events/DispatchShuttle.gd")
+const Trace := preload("res://world/events/HumanTrace.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const Envelope := preload("res://world/city/LandmarkSkin.gd")
 const DC := preload("res://world/city/DetailCollision.gd")
@@ -202,6 +203,8 @@ static func _key_of(origin: Vector3, size: Vector3) -> Vector3i:
 func finish() -> Node3D:
 	var tf := Time.get_ticks_usec()
 	_parts.commit(node, _origin, false, _prepared_facades)
+	for site:Dictionary in _parts.human_traces:
+		Trace.attach(node,_origin,site)
 	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - tf) / 1000.0
 	if not _solids.is_empty():
 		node.add_child(B.solids_body(_solids, _origin))

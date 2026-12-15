@@ -27,6 +27,7 @@ static var _tube_mesh: CylinderMesh
 static var _drum_mesh: CylinderMesh
 
 var street_notes: Array = []
+var human_traces: Array = []
 var street := {} # mesh id -> non-colliding instances in the floor’s WALK chunk
 var boxes: Array = []
 var tubes: Array = []

@@ -26,13 +26,24 @@ static func _keep(roll:int,percent:int) -> bool:
 	return roll%10000 < percent*clampi(C.V10_DETAIL_PERCENT,0,100)
 
 static func _site(out:Array,kind:int,origin:Vector3,front:Vector3,roll:int,zone:String) -> void:
-	out.append({"kind":kind,"origin":origin,"front":front,"roll":roll,"zone":zone})
+	var site:={"kind":kind,"origin":origin,"front":front,"roll":roll,"zone":zone}
+	out.append(site)
+	if not C.DISTRICT_EVENTS or zone not in ["court","gallery"]: return
+	# Reuse occupied footprints. The low digits already select the equipment.
+	var coin:=(roll>>16)%100
+	if kind==K.RECLAIM and origin.y<C.TIER0_Y and coin<23:
+		site.trace=&"coals"
+	elif kind==K.POWER and coin<16:
+		site.trace=&"tape"
+	elif kind==K.POST and zone=="gallery" and coin==85:
+		site.trace=&"lantern"
 
 static func emit(parts,solids:Array,sites:Array) -> void:
 	if sites.is_empty(): return
 	var group := Kit.Parts.new()
 	for site:Dictionary in sites:
 		Kit.new(group,solids,site)
+		if site.has("trace"): parts.human_traces.append(site)
 	parts.street_notes.append_array(group.street_notes)
 	parts.add_street("case",group.boxes)
 	parts.add_street("pipe",group.tubes)

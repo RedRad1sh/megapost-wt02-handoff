@@ -32,8 +32,11 @@ func _init(parts:Parts, bodies:Array, site:Dictionary) -> void:
 	var old:=p.collide
 	p.collide=false
 	match site.kind:
-		Kind.RECLAIM: _reclaim()
-		Kind.POST: _cart()
+		Kind.RECLAIM: _reclaim(site.get("trace")==&"coals")
+		Kind.POST:
+			_cart()
+			if site.get("trace")==&"lantern":
+				hull(-0.89,0,-1.10,0.51,1.77,0.39)
 		Kind.ARCHIVE: _archive()
 		Kind.PRESSURE: _pressure()
 		Kind.REPAIR: _bench()
@@ -136,8 +139,17 @@ func _waste_paper(u:float,v:float) -> void:
 
 # The machine accepts sealed drums. Human refuse accumulates at one end,
 # beyond the sensor post. The clear side always faces the moving courier.
-func _reclaim() -> void:
-	_drum(-0.46,0.067,0)
+func _reclaim(hot:bool) -> void:
+	if hot:
+		model("brazier",-0.46,0,0.067,Color("#5a5751"))
+		hull(-0.46,0,0.067,0.6,0.53,0.6)
+		# Charred broken pieces of a packing skid inside the cut drum.
+		for i in 4:
+			var a:=0.33+float(i)*1.48
+			var xf:=Transform3D(Basis(x,Vector3.UP,z)*Basis(Vector3.UP,a)*Basis(Vector3.BACK,0.55),_pt(-0.46+cos(a)*0.095,0.51,0.067-sin(a)*0.095))
+			p.add_street("case",[[xf.scaled_local(Vector3(0.313,0.069,0.083)),BLACK,Color(Parts.METAL,0,0,0),false]])
+	else:
+		_drum(-0.46,0.067,0)
 	var cycle:=(roll>>9)%4
 	if cycle!=0: _drum(-1.24,-0.076,1)
 	if cycle==0:

@@ -17,7 +17,7 @@ func check(ok:bool,what:String) -> void:
 	errors += 1
 
 func _run() -> void:
-	var ids := ["case","pipe","label","barrel","bag","tin","carton","scrap","note","wheel","reel"]
+	var ids := ["case","pipe","label","barrel","brazier","bag","tin","carton","scrap","note","wheel","reel"]
 	for id in ids:
 		_geometry(id)
 	for pool in [Notes.FREIGHT,Notes.RECLAIM,Notes.RECORDS,Notes.REPAIR]:

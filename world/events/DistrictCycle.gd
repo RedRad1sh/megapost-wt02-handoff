@@ -9,6 +9,7 @@ const LEAD := 18.0
 const WAKE_PERIOD := 1800.0
 const WAKE_DURATION := 17.0
 var seconds := 0.0
+var next_lantern := 0.0
 var wake := Vector3.ZERO
 var _sound := {}
 var _reply_time := -1.0

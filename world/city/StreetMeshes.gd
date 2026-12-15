@@ -29,6 +29,7 @@ static func mesh(id: String) -> ArrayMesh:
 			"case": b._case()
 			"pipe": b._pipe()
 			"barrel": b._barrel()
+			"brazier": b._brazier()
 			"wheel": b._wheel()
 			"reel": b._reel()
 			"bag": b._bag()
@@ -170,6 +171,13 @@ func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:=""
 				var a := c+1+i
 				var b := c+1+(i+skip)%steps
 				indices.append_array([c,a,b] if cap==0 else [c,b,a])
+
+func _brazier() -> void:
+	var soot:=Color("#393635")
+	_turn([[0,0.315],[0.008,0.336,0.84],[0.027,0.336,1],[0.04,0.319],
+		[0.253,0.319],[0.269,0.332,0.77],[0.283,0.332,1],[0.296,0.319],
+		[0.47,0.319,0.2,soot],[0.518,0.322,0.61,soot],[0.533,0.315,0.97],
+		[0.526,0.307,0.87],[0.462,0.303,0,soot],[0.393,0.286,0,soot]],64,Finish.PAINT)
 
 func _barrel() -> void:
 	var profile := [[0,0.316],[0.004,0.329,0.92],[0.012,0.333,1],[0.025,0.333,0.85],
