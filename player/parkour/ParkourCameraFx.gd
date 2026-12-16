@@ -2,7 +2,7 @@ class_name ParkourCameraFx
 extends RefCounted
 ## ParkourCameraFx — процедурная камера из faith-runner (crates/faith_move/src/camera.rs),
 ## применённая к курьеру MegaPost. Повторяет поведение faith_camera_fx.gd из пака:
-##  - инерционный крен на поворотах (TdSkelControlLazySpring: 0.15 * отставание yaw, догон за dt / 0.2);
+##  - инерционный крен на поворотах;
 ##  - наклон от стены на волране;
 ##  - пружинное проседание на приземлениях (LandNode) и импульсная тряска (trauma shake);
 ##  - микро-тряска на полном спринте и в подкате;
@@ -12,8 +12,8 @@ extends RefCounted
 ## Skill Roll остаётся на Head, чтобы внешняя запись camera.rotation.x (капчеры) продолжала работать.
 
 @export var wallrun_tilt_deg: float = 13.5
-@export var lazy_spring_roll_factor: float = 0.15
-@export var lazy_spring_catchup_tau: float = 0.20
+@export var lazy_spring_roll_factor: float = 0.09
+@export var lazy_spring_catchup_tau: float = 0.13
 @export var sprint_fov_boost: float = 6.0
 @export var sprint_fov_reference: float = 72.0
 @export var base_fov_boost_at_energy: float = 6.0
@@ -40,7 +40,7 @@ func on_event(event_name: StringName, payload: Dictionary) -> void:
 	match event_name:
 		&"landing":
 			var amount: float = payload.get("amount", 0.2)
-			dip_velocity -= lerpf(1.4, 4.8, amount)
+			dip_velocity -= lerpf(0.7, 4.2, amount)
 			trauma = maxf(trauma, amount * 0.45)
 		&"hard_landing":
 			dip_velocity -= 6.5
@@ -80,8 +80,8 @@ func pose(delta: float, yaw_now: float, speed_norm: float, sprint_energy: float,
 	# 4. Тряска: импульсная trauma + постоянная на спринте/подкате.
 	trauma = maxf(0.0, trauma - delta * 2.8)
 	var ambient := 0.0
-	if in_slide or sprint_energy > 0.85:
-		ambient = 0.008
+	if on_ground and moving and (in_slide or sprint_energy > 0.85):
+		ambient = 0.003
 	var amount: float = trauma * trauma * 0.04 + ambient
 	shake_x = sin(clock * 43.0) * amount
 	shake_y = cos(clock * 57.0) * amount

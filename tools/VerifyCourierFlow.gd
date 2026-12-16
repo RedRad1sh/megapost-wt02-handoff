@@ -126,6 +126,32 @@ func run() -> void:
 	await tap("jump")
 	check(player.velocity.y<5.6,"Double jump")
 
+	await start()
+	await tap("jump")
+	await ticks(42)
+	Input.action_press("crouch")
+	for i in 16:
+		if player.is_on_floor(): break
+		await physics_frame
+	print("Running jump to slide state=",motor.state," feet=",player.position.y," speed=",motor.hspeed())
+	check(motor.state==S.SLIDE and absf(player.position.y)<0.05 and motor.hspeed()>6.5,"Running jump to slide")
+	Input.action_press("move_right")
+	await ticks(15)
+	print("Slide horizontal=",player.velocity.x," eye=",motor.eye_height)
+	check(player.velocity.x>0.95 and motor.eye_height<1.2,"Slide steering or eye height")
+	Input.action_release("move_right")
+	await tap("jump")
+	check(motor.state==S.AIR and player.velocity.y>5.0,"Jump-slide-jump chain")
+	await ticks(60)
+	check(motor.state==S.GROUND and player.crouching,"Held crouch must not trigger another slide")
+
+	await start()
+	await tap("jump")
+	await ticks(10)
+	Input.action_press("crouch")
+	await ticks(45)
+	check(motor.state==S.GROUND and player.crouching,"An early leg tuck became a slide")
+
 	await start(Vector3(40,0,0),48)
 	Input.action_press("crouch")
 	for i in 80:

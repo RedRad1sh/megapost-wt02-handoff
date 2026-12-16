@@ -31,6 +31,7 @@ var dodge_sign: float = 0.0
 
 var slide_dir: Vector3 = Vector3.FORWARD
 var slide_elapsed: float = 0.0
+var _slide_rise := false
 var is_coiling: bool = false
 var crouch_from_slide: bool = false
 ## Обычный присед на земле: выставляет курьер через _update_crouch (нужен _can_stand).
@@ -168,6 +169,7 @@ func setState(next_state: S) -> void:
 	if state == next_state:
 		return
 	prev_state = state
+	_slide_rise = state == S.SLIDE and next_state in [S.GROUND, S.AIR]
 	if next_state != S.AIR:
 		is_coiling = false
 	if next_state != S.GROUND or state not in [S.AIR, S.SLIDE]:
@@ -298,7 +300,9 @@ func tick(delta: float) -> void:
 		S.GROUND: _tick_ground(delta, f_in, s_in, jump_hit, crouch_hit, crouch_held, turn_hit)
 		S.AIR: _tick_air(delta, f_in, s_in, jump_hit, jump_held, crouch_held, turn_hit)
 		S.DODGE: _tick_dodge(delta)
-		S.SLIDE: _tick_slide(delta, f_in, s_in, crouch_held, jump_hit)
+		S.SLIDE:
+			# Forward is not a steering input. Holding W must not weaken A/D.
+			_tick_slide(delta, f_in, Input.get_axis("move_left", "move_right"), crouch_held, jump_hit)
 		S.VAULT: walls.tick_vault(delta)
 		S.ROLL: _tick_roll(delta)
 		S.HARD_LANDING: _tick_hard_landing(delta)
@@ -348,7 +352,8 @@ func _tick_ground(delta: float, f_in: float, s_in: float, jump_hit: bool, crouch
 	var limit := _speed_limit()
 	var sprint := Input.is_action_pressed(SPRINT_KEY) and not crouch_walk and limit > tuning.speed_jog and f_in > 0.5
 	if crouch_hit and can_slide():
-		_start_slide(hv.normalized(), hv.length())
+		_start_slide()
+		move()
 		return
 	if wish.length_squared() > 0.01:
 		var target := minf(_base_walk_speed(), limit)
@@ -503,16 +508,16 @@ func can_slide() -> bool:
 	return not crouch_walk and hvel().dot(fwd()) >= tuning.slide_min_speed
 
 
-func _start_slide(initial_dir: Vector3, start_speed: float) -> void:
-	slide_dir = initial_dir.normalized()
+func _start_slide() -> void:
+	# The caller owns movement. A landing has already consumed this physics tick.
+	slide_dir = hvel().normalized()
 	slide_elapsed = 0.0
 	crouch_from_slide = true
-	body.velocity = Vector3(slide_dir.x * start_speed, body.velocity.y, slide_dir.z * start_speed)
-	ev(&"slide_start", {"speed": start_speed})
+	landing_brake_left = 0.0
+	body.velocity.y = -0.5
+	ev(&"slide_start", {"speed": hspeed()})
 	setState(S.SLIDE)
 	snap_capsule(tuning.crouch_slide_height, 0.0)
-	# В первый тик подката игрок продолжает ехать, а не пропускает движение.
-	move()
 
 
 func _tick_slide(delta: float, f_in: float, s_in: float, crouch_held: bool, jump_hit: bool) -> void:
@@ -551,6 +556,12 @@ func _tick_slide(delta: float, f_in: float, s_in: float, crouch_held: bool, jump
 # ------------------------------------------------------------------ 8. LANDINGS
 
 func _handle_touchdown(from_normal_jump: bool) -> void:
+	# The bottom of the tucked capsule, not its local origin, touched the floor.
+	# Realign the feet before measuring the drop or changing to a low pose.
+	if cap_bottom > 0.0:
+		body.global_position.y += cap_bottom
+		eye_height -= cap_bottom
+		snap_capsule(cap_height, 0.0)
 	var drop: float = maxf(0.0, air_peak_y - body.global_position.y)
 	was_jump_grounded = false
 
@@ -592,6 +603,12 @@ func _handle_touchdown(from_normal_jump: bool) -> void:
 	var amount: float = clampf(remap(drop, 0.5, tuning.hard_landing_drop_height, 0.2, 1.0), 0.2, 1.0)
 	ev(&"landing", {"drop_height": drop, "amount": amount})
 	body.call("on_landed", drop)
+	# A late Ctrl joins the two moves. Holding a tuck from takeoff stays a tuck.
+	if from_normal_jump and _jump_left <= 0.0 and not crouch_from_slide \
+			and clock - last_roll_press <= tuning.landing_slide_buffer \
+			and Input.is_action_pressed(CROUCH_KEY) and can_slide():
+		_start_slide()
+		return
 	setState(S.GROUND)
 
 
@@ -689,7 +706,14 @@ func _apply_orientation() -> void:
 	var target_eye: float = cap_bottom + cap_height - 0.15
 	if absf(target_eye - eye_height) > 0.0005:
 		# Вертикальный ход глаз ограничен по скорости: рост капсулы не должен дёргать камеру.
-		eye_height = move_toward(eye_height, target_eye, MAX_EYE_SPEED * body.get_physics_process_delta_time())
+		var rate := MAX_EYE_SPEED
+		if state == S.SLIDE:
+			rate = 5.4
+		elif _slide_rise and eye_height < target_eye:
+			rate = 3.6
+		eye_height = move_toward(eye_height, target_eye, rate * body.get_physics_process_delta_time())
+	if crouch_walk or eye_height >= tuning.standing_height - 0.151:
+		_slide_rise = false
 	if body.has_method("apply_parkour_orientation"):
 		body.call("apply_parkour_orientation", yaw_rad, pitch_rad, eye_height)
 	_applied_yaw = yaw_rad

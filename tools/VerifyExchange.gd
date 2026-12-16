@@ -110,7 +110,8 @@ func go(x:float,z:float,y:float=0,jump_at:=INF) -> bool:
 		var yaw:=atan2(-heading.x,-heading.z)
 		actor.rotation.y=yaw
 		actor.parkour.set_yaw(yaw)
-		Input.action_press("move_forward",minf(1.0,delta.length()/1.7))
+		# A keyboard approach must not stall inside the stick dead zone.
+		Input.action_press("move_forward")
 		if delta.length()>3.0: Input.action_press("sprint")
 		else: Input.action_release("sprint")
 		if jump_at!=INF and not jumped and s*(p.x-jump_at)>=0:

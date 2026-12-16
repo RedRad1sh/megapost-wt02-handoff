@@ -912,8 +912,9 @@ func _update_motion_feel(delta: float, horizontal_speed: float, direction: Vecto
 	var moving_weight := clampf(horizontal_speed / SPRINT_SPEED, 0.0, 1.0)
 	var gait := sin(bob_time)
 	var double_gait := sin(bob_time * 2.0 + 0.6)
-	var bob_y := gait * 0.035 * moving_weight
-	var sway_x := double_gait * 0.018 * moving_weight
+	var stride := moving_weight if is_on_floor() and parkour != null and parkour.state == ParkourMotor.S.GROUND else 0.0
+	var bob_y := gait * 0.025 * stride
+	var sway_x := double_gait * 0.012 * stride
 	landing_bounce = move_toward(landing_bounce, 0.0, delta * 0.42)
 	var pstate := parkour.state if parkour != null else ParkourMotor.S.GROUND
 	if parkour == null or camera_fx == null:
@@ -939,7 +940,7 @@ func _update_motion_feel(delta: float, horizontal_speed: float, direction: Vecto
 	var shake: Vector3 = fx["shake"]
 	head.position = head.position.lerp(
 		head_base_position + Vector3(sway_x, bob_y - landing_bounce + extra_dip, 0.0) + shake,
-		delta * 11.0
+		1.0 - exp(-delta * (24.0 if pstate == ParkourMotor.S.SLIDE else 11.0))
 	)
 	# Кувырок камеры на 360° во время Skill Roll (roll_flip).
 	if pstate == ParkourMotor.S.ROLL:

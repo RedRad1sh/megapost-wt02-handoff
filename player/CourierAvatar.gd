@@ -52,7 +52,7 @@ const WALK_MAX := 3.65
 const JOG_MAX := 5.6
 const GAIT_MARGIN := 0.15
 const GAIT_REFERENCE_SPEED := 4.0
-const SLIDE_ENTER_TIME := 0.22
+const SLIDE_ENTER_TIME := 0.16
 
 ## TdSwanNeck
 const SWAN_FORWARD := 0.35
@@ -70,12 +70,13 @@ const NEAR_POV := 0.05
 const REFERENCE_EYE_OFFSET := Vector3(0.0, 0.08, 0.09)
 const REFERENCE_HEAD_BOB := 0.25
 const REFERENCE_FOV := 59.0
+const SPRINT_FOV_GAIN := 3.5
 # Затухание без перелёта. Обе скорости — только для добавки от позы, не для обзора мышью.
 const EYE_TRACK_RATE := 24.0
 const ANGLE_TRACK_RATE := 23.0
 const VISUAL_TELEPORT_DISTANCE := 0.8
 const SLIDE_POSE_IN := 0.10
-const SLIDE_POSE_OUT := 0.32
+const SLIDE_POSE_OUT := 0.18
 const LEDGE_EYE_RELEASE_TIME := 0.22
 const WALL_FOV := 72.0
 ## Кость головы держится на столько позади камеры (глаза впереди черепа).
@@ -698,6 +699,9 @@ func _update_pov(delta: float, motor) -> void:
 	mount.global_transform = Transform3D(view_basis * _camera.basis.inverse(), eye_world)
 	_camera.position = Vector3.ZERO
 	var fov_target := WALL_FOV if wall else REFERENCE_FOV
+	if st in [motor.S.GROUND, motor.S.AIR, motor.S.SLIDE]:
+		# Keep the running perspective through takeoff without reacting to jump boost.
+		fov_target += SPRINT_FOV_GAIN * float(motor.sprint_energy)
 	var fov := lerpf(_camera.fov, fov_target, 1.0 - exp(-12.0 * delta))
 	_camera.fov = fov_target if absf(fov - fov_target) < 0.01 else fov
 	_camera.near = CityLook.near_for(_camera, NEAR_POV)

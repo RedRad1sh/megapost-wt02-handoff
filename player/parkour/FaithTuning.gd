@@ -10,7 +10,7 @@ extends Resource
 @export var jump_velocity: float = 6.3
 ## Горизонтальный импульс вперёд при обычном прыжке (+1.0 м/с).
 @export var jump_forward_boost: float = 1.0
-## Only sustained forward input gets the lighter running landing.
+## A running landing sheds excess speed. Releasing movement adds braking.
 @export var jump_landing_speed_loss := 0.50
 @export var landing_speed_loss_per_meter := 0.18
 @export var landing_brake_time := 0.22
@@ -129,6 +129,7 @@ const SPRINT_TIME := 1.95
 @export var slide_end_speed: float = 2.5
 ## Release Ctrl to stand. A clear jump can interrupt even the entry pose.
 @export var slide_min_duration := 0.18
+@export_range(0.0, 0.3, 0.01) var landing_slide_buffer := 0.16
 @export_range(0.0, 0.3, 0.01) var slide_jump_buffer_time := 0.15
 @export var slide_friction_multiplier := 0.08
 @export var slide_view_steer_rate := 0.90

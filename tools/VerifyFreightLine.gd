@@ -274,13 +274,16 @@ func _approach(dir:Vector3) -> bool:
 	var goal:=0.0 if dir==terminal.x*(-along) else (Plan.BERTH+3.0)*along
 	for tick in 1250:
 		var dist:=absf(goal-_local().x)
-		if dist<0.46: break
-		Input.action_press("move_forward",minf(1.0,dist/1.65))
+		# Walk to the centre using the courier's actual stopping distance.
+		var v:float=actor.parkour.hspeed()
+		var stop:float=0.5*v*v/actor.parkour.tuning.braking_deceleration
+		if dist<=stop+0.02: break
+		Input.action_press("move_forward")
 		await physics_frame
 	Input.action_release("move_forward")
 	for i in 20: await physics_frame
 	print("Approach ",_local()," world ",actor.position)
-	return check(actor.is_on_floor() and absf(_local().x-goal)<1.0,"Blocked access")
+	return check(actor.is_on_floor() and absf(_local().x-goal)<0.18,"Blocked access")
 
 
 func survey() -> void:

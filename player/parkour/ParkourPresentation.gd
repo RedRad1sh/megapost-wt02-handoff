@@ -4,7 +4,7 @@ extends RefCounted
 const S := ParkourMotor.S
 const V := ParkourWalls.VKind
 const LIBRARY_PATH := "res://assets/models/courier/anim/TravelActions.tres"
-const SLIDE_EXIT_TIME := 0.25
+const SLIDE_EXIT_TIME := 0.18
 var phase := -1.0 # normalized sample, -1 = normal playback
 var rate := 1.0
 var _one := ""
@@ -35,7 +35,11 @@ func on_move(event: StringName, info: Dictionary, m: ParkourMotor) -> void:
 			_hold("pov/WallRun_Jump_L" if m.walls.wall_side < 0 else "pov/WallRun_Jump_R", S.AIR, .42)
 		&"wallclimb_kick_180", &"ledge_kick_back": _hold("travel/KickAway", S.AIR, .34)
 		&"landing":
-			if float(info.get("drop_height", 0.0)) > .48: _hold("travel/SoftLand", S.GROUND, .25)
+			var drop := float(info.get("drop_height", 0.0))
+			if drop > .48:
+				# Resume the running gait on the first stride after a light landing.
+				var running := m.hspeed() >= m.tuning.speed_run and drop < m.tuning.roll_min_drop_height
+				_hold("travel/SoftLand", S.GROUND, .13 if running else .25)
 
 func _face_contact(p: CharacterBody3D, normal: Vector3, dt: float) -> void:
 	var yaw := p.global_rotation.y
