@@ -1,8 +1,7 @@
 class_name FaithTuning
 extends Resource
-## FaithTuning — Физические константы паркура из tnrjns/faith-runner (crates/faith_move/src/tuning.rs).
-## Все значения переведены из Unreal Units (uu) Mirror's Edge в метры (м) и секунды (с).
-## Источник: https://github.com/tnrjns/faith-runner
+## Courier movement in metres and seconds. The wall and vault parameters retain
+## their faith-runner origins (https://github.com/tnrjns/faith-runner).
 
 @export_group("Gravity & Base Jump (TdMove_Jump)")
 ## Эффективная гравитация Фейт (1641 uu/s² ≈ 16.4 м/с², удвоенная базовая гравитация UE3 800 uu/s²).
@@ -11,36 +10,31 @@ extends Resource
 @export var jump_velocity: float = 6.3
 ## Горизонтальный импульс вперёд при обычном прыжке (+1.0 м/с).
 @export var jump_forward_boost: float = 1.0
-## Штраф скорости при приземлении после обычного прыжка (TdMove_Landing.SubtractLandingSpeed: 1.0 + 0.65 м/с).
-@export var jump_landing_speed_loss: float = 1.65
-## Дополнительная потеря скорости на приземлении за каждый метр падения (гасит «накат»).
-@export var landing_speed_loss_per_meter: float = 0.22
-## Первые доли секунды после касания земля тормозит сильнее (мгновенное сцепление, а не лёд).
-@export var landing_brake_time: float = 0.42
-## Начальное торможение наката; к концу окна слабеет квадратично, поэтому накат
-## читается как скольжение с затуханием, а не как упор в стену.
-@export var landing_brake_decel: float = 15.0
-## Ускорение контроля в воздухе (в оригинале минимальное — 1.5 м/с², прыжки требуют расчёта).
-@export var air_control_accel: float = 1.5
+## Only sustained forward input gets the lighter running landing.
+@export var jump_landing_speed_loss := 0.50
+@export var landing_speed_loss_per_meter := 0.18
+@export var landing_brake_time := 0.22
+@export var landing_brake_decel := 14.0
+## Forward acceleration is deliberately weaker than lateral correction.
+@export var air_control_accel := 1.5
+@export var air_steer_accel := 7.5
+@export_range(0.0, 0.2, 0.01) var edge_grace := 0.09
+@export_range(0.0, 0.2, 0.01) var landing_jump_buffer := 0.13
 ## Коэффициент нормали для ходьбы по склонам (WALKABLE: normal.y >= 0.7).
 @export var walkable_normal_y: float = 0.7
 
-@export_group("Sprint Speed Curve (TdPawn.SpeedCurve_LightWeapon)")
-## Базовая скорость бега (достигается за 0.4 с).
-@export var speed_jog: float = 4.0
-## Промежуточная скорость 1 (достигается к 1.0 с бега по прямой).
-@export var speed_run: float = 5.2
-## Промежуточная скорость 2 (достигается к 3.5 с бега по прямой).
-@export var speed_fast_run: float = 6.5
-## Полный спринт (достигается к 7.0 с бега по прямой).
-@export var speed_sprint: float = 7.2
-## Базовое трение земли и торможение при отпускании клавиш.
-@export var ground_friction: float = 8.0
-@export var braking_deceleration: float = 14.0
-## Коэффициент потери спринт-энергии при резком развороте камеры (turn damping).
-@export var turn_damping_factor: float = 0.35
-## Скорость слива спринт-энергии при стрейфе или беге назад (м/с²).
-@export var sprint_drain_rate: float = 3.5
+@export_group("Courier sprint")
+@export var speed_jog := 4.0
+@export var speed_run := 5.5
+@export var speed_fast_run := 6.6
+@export var speed_sprint := 7.2
+const RUN_TIME := 0.38
+const FAST_TIME := 0.96
+const SPRINT_TIME := 1.95
+@export var ground_accel := 32.0
+@export var turn_accel := 43.0
+@export var braking_deceleration := 26.0
+@export var ground_friction := 8.0
 
 @export_group("Sideways Dodge (TdMove_DodgeJump)")
 ## Порог бокового инпута для активации доджа (bMoveActionMax > 0.96).
@@ -133,21 +127,14 @@ extends Resource
 @export var slide_min_speed: float = 3.5
 ## Скорость, ниже которой подкат автоматически завершается (2.5 м/с).
 @export var slide_end_speed: float = 2.5
-## Минимальное время в подкате до разрешения встать (0.5 с).
-@export var slide_min_duration: float = 0.5
-# Окно для одиночного тапа прыжка внутри подката или у его выхода.
-# 0.0 — функция выключена, поведение по умолчанию не меняется.
-# Для сцены 03–04 выставляется явно, начальная гипотеза 0.12..0.18 (не измерено).
-@export_range(0.0, 0.3, 0.01) var slide_jump_buffer_time: float = 0.0
-## Множитель трения земли в подкате (ground_friction * 0.1 -> ~1.3 с со спринта).
-@export var slide_friction_multiplier: float = 0.10
-## Скорость подруливания взглядом (0.2 * угол/с) и клавишами A/D (11°/с).
-@export var slide_view_steer_rate: float = 0.20
-@export var slide_key_steer_deg_per_sec: float = 11.0
-## Ограничение поворота головы относительно направления подката (±55°).
-@export var slide_max_look_angle_deg: float = 55.0
-## Множитель скорости при выходе из подката (0.5).
-@export var slide_exit_speed_multiplier: float = 0.50
+## Release Ctrl to stand. A clear jump can interrupt even the entry pose.
+@export var slide_min_duration := 0.18
+@export_range(0.0, 0.3, 0.01) var slide_jump_buffer_time := 0.15
+@export var slide_friction_multiplier := 0.08
+@export var slide_view_steer_rate := 0.90
+@export var slide_key_steer_deg_per_sec := 46.0
+@export var slide_max_look_angle_deg := 55.0
+@export var slide_exit_speed_multiplier := 0.93
 ## Высота коллизии стоя (1.80 м) и в приседе/подкате (TdMove.ShrinkCollision = 1.22 м для проёмов 1.3 м).
 @export var standing_height: float = 1.80
 @export var crouch_slide_height: float = 1.22
@@ -180,31 +167,18 @@ extends Resource
 @export var turn_180_air_duration: float = 0.30
 
 
-## Вычисляет целевую максимальную скорость на кривой спринта (TdPawn.SpeedCurve_LightWeapon)
-## по накопленному времени спринта t (0.0 .. 7.0 с).
+## Matching forward and inverse curves keep speed through parkour transitions.
 func sample_sprint_speed_curve(t: float) -> float:
-	if t <= 0.4:
-		return speed_jog
-	elif t <= 1.0:
-		var alpha := (t - 0.4) / (1.0 - 0.4)
-		return lerpf(speed_jog, speed_run, alpha)
-	elif t <= 3.5:
-		var alpha := (t - 1.0) / (3.5 - 1.0)
-		return lerpf(speed_run, speed_fast_run, alpha)
-	elif t <= 7.0:
-		var alpha := (t - 3.5) / (7.0 - 3.5)
-		return lerpf(speed_fast_run, speed_sprint, alpha)
-	return speed_sprint
+	if t < RUN_TIME:
+		return remap(maxf(t, 0.0), 0.0, RUN_TIME, speed_jog, speed_run)
+	if t < FAST_TIME:
+		return remap(t, RUN_TIME, FAST_TIME, speed_run, speed_fast_run)
+	return remap(minf(t, SPRINT_TIME), FAST_TIME, SPRINT_TIME, speed_fast_run, speed_sprint)
 
 
-## Обратная функция кривой спринта: возвращает эквивалентное время t для текущей скорости.
 func time_from_sprint_speed(spd: float) -> float:
-	if spd <= speed_jog:
-		return 0.4
-	elif spd <= speed_run:
-		return lerpf(0.4, 1.0, (spd - speed_jog) / (speed_run - speed_jog))
-	elif spd <= speed_fast_run:
-		return lerpf(1.0, 3.5, (spd - speed_run) / (speed_fast_run - speed_run))
-	elif spd < speed_sprint:
-		return lerpf(3.5, 7.0, (spd - speed_fast_run) / (speed_sprint - speed_fast_run))
-	return 7.0
+	if spd < speed_run:
+		return remap(maxf(spd, speed_jog), speed_jog, speed_run, 0.0, RUN_TIME)
+	if spd < speed_fast_run:
+		return remap(spd, speed_run, speed_fast_run, RUN_TIME, FAST_TIME)
+	return remap(minf(spd, speed_sprint), speed_fast_run, speed_sprint, FAST_TIME, SPRINT_TIME)

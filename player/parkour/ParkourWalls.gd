@@ -247,7 +247,10 @@ func try_start_wallrun_or_climb(forward_input: float, strafe_input: float) -> bo
 
 	# Вертикальный забег: взгляд в пределах 33° от нормали, игрок ещё поднимается
 	var chest: Vector3 = m.body.global_position + Vector3(0.0, 1.0, 0.0)
-	var front: Dictionary = m.raycast(chest, chest + fwd * 1.15)
+	# A standing jump cannot start a climb a metre out from the wall.
+	# Running approaches keep the full reach to catch the surface at speed.
+	var reach := minf(1.15, 0.45 + maxf(hv.dot(fwd), 0.0) * 0.15)
+	var front: Dictionary = m.raycast(chest, chest + fwd * reach)
 	if not front.is_empty():
 		var n: Vector3 = front["normal"]
 		if absf(n.y) < 0.25:

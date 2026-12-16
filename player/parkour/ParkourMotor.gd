@@ -3,7 +3,7 @@ extends RefCounted
 ## ParkourMotor — ядро паркура из faith-runner (crates/faith_move) для курьера MegaPost.
 ## Механики 1, 2, 7, 8 + дирижёр состояний; стены/вольты/уступы — в ParkourWalls.gd.
 ##
-## 1. Кривая спринта и инерция (TdPawn.SpeedCurve_LightWeapon): 4.0 -> 5.2 -> 6.5 -> 7.2 м/с
+## 1. Кривая спринта и инерция (TdPawn.SpeedCurve_LightWeapon): 4.0 -> 5.5 -> 6.6 -> 7.2 м/с
 ## 2. Боковой рывок (TdMove_DodgeJump): 30% скорости + 6 м/с вбок + 3 м/с вверх, кулдаун 0.3 с
 ## 7. Скоростной подкат и поджатие ног (TdMove_Slide / Jump Coil)
 ## 8. Приземления и кувырок по таймингу (TdMove_Landing / CanSkillRoll)
@@ -36,6 +36,9 @@ var crouch_from_slide: bool = false
 ## Обычный присед на земле: выставляет курьер через _update_crouch (нужен _can_stand).
 var crouch_walk: bool = false
 var _crouch_was_held := false
+var _edge_left := 0.0
+var _jump_left := 0.0
+var _slide_jump_buffer_left := 0.0
 
 var air_peak_y: float = 0.0
 var last_roll_press: float = -10.0
@@ -100,7 +103,7 @@ func reset_after_warp() -> void:
 	turn_180_active = false
 	turn_180_elapsed = 0.0
 	_crouch_was_held = Input.is_action_pressed(CROUCH_KEY)
-	_slide_jump_buffer_left = 0.0
+	_clear_jump_windows()
 	landing_brake_left = 0.0
 	dodge_cooldown = 0.0
 	was_jump_grounded = false
@@ -167,6 +170,8 @@ func setState(next_state: S) -> void:
 	prev_state = state
 	if next_state != S.AIR:
 		is_coiling = false
+	if next_state != S.GROUND or state not in [S.AIR, S.SLIDE]:
+		_clear_jump_windows()
 	state = next_state
 	body.call("on_parkour_state_changed", prev_state, next_state)
 
@@ -189,6 +194,7 @@ func turn_180_running() -> bool:
 ## Только применение позы и капсулы — для ветвей, где движением управляет не мотор
 ## (лестница, граппл): иначе взгляд замирает, пока курьер лезет.
 func apply_only(delta: float) -> void:
+	_clear_jump_windows()
 	_crouch_was_held = Input.is_action_pressed(CROUCH_KEY)
 	var ext_yaw: float = body.global_rotation.y
 	if not turn_180_active and absf(wrapf(ext_yaw - _applied_yaw, -PI, PI)) > 0.002:
@@ -211,10 +217,6 @@ func is_low_profile() -> bool:
 func add_look(d_yaw: float, d_pitch: float) -> void:
 	if state == S.HARD_LANDING or turn_180_active:
 		return
-	# Резкий рывок мыши на спринте гасит накопленную скорость (locomotion.rs turn damping)
-	if state == S.GROUND and sprint_energy > 0.1 and absf(d_yaw) > 0.03:
-		var damped: float = maxf(tuning.speed_jog, hspeed() - absf(d_yaw) * tuning.turn_damping_factor * 4.0)
-		sprint_timer = tuning.time_from_sprint_speed(damped)
 	yaw_rad += d_yaw
 	var lo: float = deg_to_rad(-85.0)
 	# A hanging courier can check a foothold or the landing below. This only
@@ -232,9 +234,17 @@ func camera_mode() -> S:
 
 # ------------------------------------------------------------------ main tick
 
-# Слайд-буфер прыжка: одиночное нажатие в S.SLIDE переносится в первый кадр S.GROUND.
-# Обнуляется во всех прочих состояниях, при расходе и при истечении времени.
-var _slide_jump_buffer_left: float = 0.0
+func _clear_jump_windows() -> void:
+	_edge_left = 0.0
+	_jump_left = 0.0
+	_slide_jump_buffer_left = 0.0
+
+
+func _leave_edge() -> void:
+	air_peak_y = body.global_position.y
+	setState(S.AIR)
+	_edge_left = tuning.edge_grace
+
 
 func tick(delta: float) -> void:
 	clock += delta
@@ -269,34 +279,26 @@ func tick(delta: float) -> void:
 
 	_update_turn_180(delta)
 
-	# --- слайд-буфер прыжка ---------------------------------------------------
-	# Захват: только отдельный тап (is_action_just_pressed уже исключает удержание)
-	# и только пока мы фактически в подкате. На GROUND окно живёт и спокойно тикает.
-	# На любом другом состоянии — жёсткий сброс, старый ввод не должен выстрелить позже.
-	if tuning.slide_jump_buffer_time > 0.0:
-		if state == S.SLIDE and jump_hit:
-			_slide_jump_buffer_left = tuning.slide_jump_buffer_time
-		elif state == S.SLIDE or state == S.GROUND:
-			_slide_jump_buffer_left = maxf(0.0, _slide_jump_buffer_left - delta)
-		else:
-			_slide_jump_buffer_left = 0.0
-	else:
-		_slide_jump_buffer_left = 0.0
-
-	# Расход: один раз, на реальной опоре и только если стоячая капсула проходит
-	# по потолку (под рукавом _can_stand вернёт false — ждём, не выталкиваем тело).
-	if state == S.GROUND and not jump_hit and _slide_jump_buffer_left > 0.0 \
-			and body.is_on_floor() \
-			and body.has_method(&"can_stand") and bool(body.call(&"can_stand")):
-		jump_hit = true
-		_slide_jump_buffer_left = 0.0
-	# --------------------------------------------------------------------------
+	# Only an actual walk-off creates grace. An intentional jump, wall kick,
+	# warp or vault never grants a second takeoff.
+	_edge_left = maxf(0.0, _edge_left - delta)
+	_jump_left = maxf(0.0, _jump_left - delta)
+	_slide_jump_buffer_left = maxf(0.0, _slide_jump_buffer_left - delta)
+	if state == S.AIR and jump_hit and body.velocity.y < 0.0:
+		_jump_left = tuning.landing_jump_buffer
+	if state == S.SLIDE and jump_hit:
+		_slide_jump_buffer_left = tuning.slide_jump_buffer_time
+	if state == S.GROUND and body.is_on_floor():
+		if _jump_left > 0.0 or (_slide_jump_buffer_left > 0.0 and not crouch_walk):
+			jump_hit = true
+		_jump_left = 0.0
+		if jump_hit: _slide_jump_buffer_left = 0.0
 
 	match state:
 		S.GROUND: _tick_ground(delta, f_in, s_in, jump_hit, crouch_hit, crouch_held, turn_hit)
 		S.AIR: _tick_air(delta, f_in, s_in, jump_hit, jump_held, crouch_held, turn_hit)
 		S.DODGE: _tick_dodge(delta)
-		S.SLIDE: _tick_slide(delta, f_in, s_in, crouch_held)
+		S.SLIDE: _tick_slide(delta, f_in, s_in, crouch_held, jump_hit)
 		S.VAULT: walls.tick_vault(delta)
 		S.ROLL: _tick_roll(delta)
 		S.HARD_LANDING: _tick_hard_landing(delta)
@@ -342,46 +344,30 @@ func _tick_ground(delta: float, f_in: float, s_in: float, jump_hit: bool, crouch
 	if wish.length() > 1.0:
 		wish = wish.normalized()
 
-	var hv: Vector3 = hvel()
-	var sprint_held: bool = Input.is_action_pressed(SPRINT_KEY)
-	var walk_limit: float = _speed_limit()
-
-	if sprint_held and not crouch_walk and walk_limit > tuning.speed_jog and f_in > 0.5 and absf(s_in) < 0.7:
-		sprint_timer = minf(7.0, maxf(0.4, sprint_timer) + delta)
-		var target: float = minf(tuning.sample_sprint_speed_curve(sprint_timer), walk_limit)
-		hv = hv.move_toward(wish.normalized() * target, 18.0 * delta)
-	elif wish.length_squared() > 0.01:
-		# Стрейф или бег назад сливают накопленный спринт к базовой скорости
-		var base: float = minf(_base_walk_speed(), walk_limit)
-		var drained: float = base
-		if sprint_timer > 0.0:
-			drained = clampf(maxf(base, hspeed() - tuning.sprint_drain_rate * delta), base, walk_limit)
-			sprint_timer = tuning.time_from_sprint_speed(drained) if drained > tuning.speed_jog else 0.0
-			hv = hv.move_toward(wish.normalized() * drained, 14.0 * delta)
-		else:
-			hv = hv.move_toward(wish.normalized() * drained, 22.0 * delta)
+	var hv := hvel()
+	var limit := _speed_limit()
+	var sprint := Input.is_action_pressed(SPRINT_KEY) and not crouch_walk and limit > tuning.speed_jog and f_in > 0.5
+	if crouch_hit and can_slide():
+		_start_slide(hv.normalized(), hv.length())
+		return
+	if wish.length_squared() > 0.01:
+		var target := minf(_base_walk_speed(), limit)
+		if sprint:
+			sprint_timer = minf(tuning.SPRINT_TIME, sprint_timer + delta)
+			target = minf(tuning.sample_sprint_speed_curve(sprint_timer), limit)
+		# Turning costs actual momentum, independent of mouse polling rate.
+		var turn := 1.0 - clampf(hv.normalized().dot(wish), 0.0, 1.0)
+		var accel := lerpf(tuning.ground_accel, tuning.turn_accel, turn) if hv.length_squared() > 1.0 else tuning.ground_accel
+		hv = hv.move_toward(wish.normalized() * target, accel * delta)
 	else:
 		hv = hv.move_toward(Vector3.ZERO, (tuning.braking_deceleration + braking_extra) * delta)
-		sprint_timer = tuning.time_from_sprint_speed(hspeed()) if hspeed() > tuning.speed_jog else 0.0
-
-	# Накат остаётся и при зажатом вперёд, но гасится: скорость не возвращается
-	# к полной сразу, поэтому приземление читается как приземление.
-	# Пол по базовой скорости — только если игрок действительно бежит дальше;
-	# без ввода накат обязан дойти до нуля, иначе персонаж «едет» сам.
-	if braking_extra > 0.0 and wish.length_squared() > 0.01 and hspeed() > tuning.speed_jog:
-		# Срезаем только лишнюю скорость, сохраняя уже рассчитанные торможение и поворот.
-		var keep: float = maxf(tuning.speed_jog, hspeed() - braking_extra * delta)
-		hv = hv.limit_length(keep)
+	if not sprint:
+		sprint_timer = tuning.time_from_sprint_speed(hv.length())
 
 	body.velocity.x = hv.x
 	body.velocity.z = hv.z
 	body.velocity.y = -0.5
 	sprint_energy = clampf((hspeed() - tuning.speed_jog) / (tuning.speed_sprint - tuning.speed_jog), 0.0, 1.0)
-
-	# Подкат: присед на ходу вдоль взгляда >= 3.5 м/с (TdMove_Slide)
-	if crouch_hit and not crouch_walk and hvel().dot(fwd()) >= tuning.slide_min_speed:
-		_start_slide(fwd(), hspeed())
-		return
 
 	if jump_hit:
 		# Back + jump at a genuine rear lip lowers into a hang; elsewhere it still jumps.
@@ -394,20 +380,7 @@ func _tick_ground(delta: float, f_in: float, s_in: float, jump_hit: bool, crouch
 		# 2. Контекстный вольт/шаг перед собой
 		if f_in > 0.2 and walls.try_vault_or_step(true):
 			return
-		# 3. Обычный прыжок: 6.3 м/с вверх + 1.0 м/с вперёд
-		body.velocity.y = tuning.jump_velocity
-		if f_in > 0.1:
-			var jh: Vector3 = hv + fwd() * tuning.jump_forward_boost
-			var cap_spd: float = maxf(hv.length() + tuning.jump_forward_boost, tuning.speed_sprint)
-			if jh.length() > cap_spd:
-				jh = jh.normalized() * cap_spd
-			body.velocity.x = jh.x
-			body.velocity.z = jh.z
-		was_jump_grounded = true
-		air_peak_y = body.global_position.y
-		ev(&"jump", {"speed": hspeed()})
-		setState(S.AIR)
-		move()
+		_takeoff(wish)
 		return
 
 	if f_in > 0.5 and walls.try_auto_step():
@@ -415,8 +388,23 @@ func _tick_ground(delta: float, f_in: float, s_in: float, jump_hit: bool, crouch
 
 	move()
 	if not body.is_on_floor():
-		air_peak_y = body.global_position.y
-		setState(S.AIR)
+		_leave_edge()
+
+
+func _takeoff(wish: Vector3) -> void:
+	var hv := hvel()
+	if wish.dot(fwd()) > 0.1:
+		# Cap only voluntary boost. A moving support can supply a larger velocity.
+		var limit := maxf(hv.length(), tuning.speed_sprint + tuning.jump_forward_boost)
+		hv = (hv + wish.normalized() * tuning.jump_forward_boost).limit_length(limit)
+	body.velocity = hv + Vector3.UP * tuning.jump_velocity
+	was_jump_grounded = true
+	landing_brake_left = 0.0
+	air_peak_y = body.global_position.y
+	_clear_jump_windows()
+	ev(&"jump", {"speed": hspeed()})
+	setState(S.AIR)
+	move()
 
 
 func _base_walk_speed() -> float:
@@ -476,11 +464,23 @@ func _tick_air(delta: float, f_in: float, s_in: float, jump_hit: bool, jump_held
 	if not crouch_held:
 		crouch_from_slide = false
 
-	var wish: Vector3 = fwd() * f_in + right() * s_in
+	var wish := fwd() * f_in + right() * s_in
+	if jump_hit and _edge_left > 0.0:
+		_takeoff(wish)
+		return
 	if wish.length_squared() > 0.01:
-		wish = wish.normalized()
-		body.velocity.x += wish.x * tuning.air_control_accel * delta
-		body.velocity.z += wish.z * tuning.air_control_accel * delta
+		var hv := hvel()
+		var direction := hv.normalized()
+		var input := wish.normalized()
+		var correction := input * tuning.air_control_accel
+		if was_jump_grounded:
+			# Strong lateral control without turning strafing into extra thrust.
+			var along := maxf(0.0, input.dot(direction))
+			correction += (input - direction * along) * (tuning.air_steer_accel - tuning.air_control_accel)
+		var cap_speed := maxf(hv.length(), tuning.speed_sprint + tuning.jump_forward_boost + tuning.air_control_accel * 2.0 * tuning.jump_velocity / tuning.gravity)
+		hv = (hv + correction * delta).limit_length(cap_speed)
+		body.velocity.x = hv.x
+		body.velocity.z = hv.z
 
 	if f_in > 0.2 or jump_held or jump_hit:
 		if f_in > 0.2 and walls.try_vault_or_step(body.velocity.y > 0.0):
@@ -499,6 +499,10 @@ func _tick_air(delta: float, f_in: float, s_in: float, jump_hit: bool, jump_held
 
 # ------------------------------------------------------------------ 7. SLIDE
 
+func can_slide() -> bool:
+	return not crouch_walk and hvel().dot(fwd()) >= tuning.slide_min_speed
+
+
 func _start_slide(initial_dir: Vector3, start_speed: float) -> void:
 	slide_dir = initial_dir.normalized()
 	slide_elapsed = 0.0
@@ -506,18 +510,22 @@ func _start_slide(initial_dir: Vector3, start_speed: float) -> void:
 	body.velocity = Vector3(slide_dir.x * start_speed, body.velocity.y, slide_dir.z * start_speed)
 	ev(&"slide_start", {"speed": start_speed})
 	setState(S.SLIDE)
+	snap_capsule(tuning.crouch_slide_height, 0.0)
 	# В первый тик подката игрок продолжает ехать, а не пропускает движение.
 	move()
 
 
-func _tick_slide(delta: float, f_in: float, s_in: float, crouch_held: bool) -> void:
+func _tick_slide(delta: float, f_in: float, s_in: float, crouch_held: bool, jump_hit: bool) -> void:
 	slide_elapsed += delta
 	if not body.is_on_floor():
-		air_peak_y = body.global_position.y
-		setState(S.AIR)
+		_leave_edge()
+		_tick_air(delta, f_in, s_in, jump_hit, Input.is_action_pressed(STAND_KEY), crouch_held, false)
+		return
+	if (jump_hit or _slide_jump_buffer_left > 0.0) and body.can_stand():
+		snap_capsule(tuning.standing_height, 0.0)
+		_takeoff(slide_dir if f_in > 0.1 else Vector3.ZERO)
 		return
 
-	# Тело подруливает к взгляду на 0.2 * угол/с, A/D добавляют 11°/с, обзор ±55°
 	var slide_yaw: float = atan2(-slide_dir.x, -slide_dir.z)
 	var max_look: float = deg_to_rad(tuning.slide_max_look_angle_deg)
 	var diff: float = clampf(wrapf(yaw_rad - slide_yaw, -PI, PI), -max_look, max_look)
@@ -530,11 +538,10 @@ func _tick_slide(delta: float, f_in: float, s_in: float, crouch_held: bool) -> v
 	move()
 
 	if not body.is_on_floor():
-		air_peak_y = body.global_position.y
-		setState(S.AIR)
+		_leave_edge()
 		return
 	var release: bool = (not crouch_held) and (slide_elapsed >= tuning.slide_min_duration)
-	if spd < tuning.slide_end_speed or f_in < -0.4 or release:
+	if hspeed() < tuning.slide_end_speed or f_in < -0.4 or release:
 		body.velocity.x *= tuning.slide_exit_speed_multiplier
 		body.velocity.z *= tuning.slide_exit_speed_multiplier
 		set_sprint_from_speed(hspeed())
@@ -566,16 +573,17 @@ func _handle_touchdown(from_normal_jump: bool) -> void:
 		setState(S.HARD_LANDING)
 		return
 
-	# Приземление после обычного прыжка съедает 1.65 м/с (TdMove_Landing)
+	# Carry a clean landing into the next stride, but do not stack the jump bonus.
 	if from_normal_jump:
 		var hv: Vector3 = hvel()
 		var spd: float = hv.length()
 		if spd > 0.01:
 			var ns: float = maxf(0.0, spd - tuning.jump_landing_speed_loss - drop * tuning.landing_speed_loss_per_meter)
+			ns = minf(ns, tuning.speed_sprint)
 			hv = hv.normalized() * ns
 			body.velocity.x = hv.x
 			body.velocity.z = hv.z
-			sprint_timer = tuning.time_from_sprint_speed(ns) if ns > tuning.speed_jog else 0.0
+			set_sprint_from_speed(ns)
 
 	# Сцепление включается на любом приземлении с высоты: иначе после прыжка несёт.
 	if drop > 0.6:

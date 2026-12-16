@@ -25,6 +25,7 @@ const MANTLE_MIN: float = 0.6
 const MANTLE_MAX: float = 1.7
 const MANTLE_REACH: float = 0.9
 const MANTLE_TIME: float = 0.35
+const CITY_FALL_RECOVERY := 60.0
 const LIMP_FALL_MIN: float = 9.0
 const LIMP_TIME: float = 3.0
 const LIMP_SPEED_FACTOR: float = 0.5
@@ -561,6 +562,10 @@ func on_parkour_state_changed(old: int, next: int) -> void:
 		return
 	if next in [ParkourMotor.S.SLIDE, ParkourMotor.S.ROLL]:
 		return
+	# A deliberate slide jump has already checked full clearance. Holding
+	# Ctrl must not shrink the airborne courier or retrigger the slide.
+	if old == ParkourMotor.S.SLIDE and next == ParkourMotor.S.AIR and parkour.was_jump_grounded:
+		return
 	# Мотор пересчитывает высоту в этом же тике. Не дать капсуле начать расти под балкой.
 	if Input.is_action_pressed("crouch") or not _can_stand():
 		_set_crouching(true)
@@ -631,7 +636,7 @@ func _update_crouch() -> void:
 		return
 	# Решение о подкате зависит от скорости вперёд, а не от полного модуля скорости.
 	if want and parkour != null and parkour.crouch_pressed_now() \
-			and parkour.hvel().dot(parkour.fwd()) >= parkour.tuning.slide_min_speed:
+			and parkour.can_slide():
 		return
 	if want or _can_stand():
 		_set_crouching(want)
@@ -775,6 +780,11 @@ func _track_fall(grounded: bool) -> void:
 			last_safe_position = global_position
 	else:
 		_air_peak_y = maxf(_air_peak_y, global_position.y)
+		# Scenario checkpoints handle their own void limit. In the open city
+		# restore the courier on the nearest streamed gallery after a long fall.
+		if _air_peak_y - global_position.y > CITY_FALL_RECOVERY and velocity.y < 0.0 \
+				and not is_instance_valid(_recovery_provider) and get_tree().has_group(&"world_streamer"):
+			recover_from_fall()
 
 
 ## Пол под ногами — статичная структура (не лифт, не ящик): только такая точка годится для возврата.

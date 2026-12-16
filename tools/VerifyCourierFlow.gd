@@ -1,0 +1,147 @@
+extends SceneTree
+## Actual input and PlayerCourier scene, no mocked floor or state changes.
+## godot --headless --fixed-fps 60 --path . -s tools/VerifyCourierFlow.gd
+const S := ParkourMotor.S
+var world := Node3D.new()
+var player:CharacterBody3D
+var motor:ParkourMotor
+var errors := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func ticks(count:int) -> void:
+	for i in count: await physics_frame
+
+func check(ok:bool,message:String) -> void:
+	if not ok:
+		errors += 1
+		push_error(message)
+
+func box(center:Vector3,size:Vector3) -> void:
+	var floor_body := StaticBody3D.new()
+	var hit := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	hit.shape = shape
+	floor_body.add_child(hit)
+	world.add_child(floor_body)
+	floor_body.position = center
+
+func release() -> void:
+	for action in ["move_forward","move_back","move_right","jump","sprint","crouch"]:
+		Input.action_release(action)
+
+func start(at:=Vector3.ZERO, frames:=72) -> void:
+	release()
+	player.global_position = at+Vector3.UP*0.03
+	player.rotation.y = 0.0
+	player._reset_after_warp()
+	await ticks(6)
+	check(player.is_on_floor(),"Test start unsupported")
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await ticks(frames)
+
+func tap(action:String) -> void:
+	Input.action_press(action)
+	await ticks(2)
+	Input.action_release(action)
+
+func run() -> void:
+	root.add_child(world)
+	box(Vector3(0,-0.5,20),Vector3(150,1,100))
+	box(Vector3(40,1.66,-8),Vector3(6,0.68,5))
+	player = load("res://player/PlayerCourier.tscn").instantiate()
+	world.add_child(player)
+	await ticks(6)
+	var gm := root.get_node("GameManager")
+	if gm.is_dialogue_open: gm.close_dialogue()
+	motor = player.parkour
+	await start(Vector3.ZERO,15)
+	var quarter := motor.hspeed()
+	await ticks(45)
+	var second := motor.hspeed()
+	Input.action_press("move_right")
+	await ticks(36)
+	var diagonal := motor.hspeed()
+	release()
+	var pos := player.position
+	await ticks(24)
+	var braking := player.position.distance_to(pos)
+	print("Sprint 250ms=%.2f 1s=%.2f diagonal=%.2f stop=%.2fm"%[quarter,second,diagonal,braking])
+	check(quarter>4.7 and second>6.4 and diagonal>6.5 and diagonal<7.21,"Sprint ramp or diagonal speed")
+	check(braking<1.05 and motor.hspeed()<0.01,"Ground stop")
+
+	await start()
+	await tap("jump")
+	var apex := 0.0
+	for i in 70:
+		apex = maxf(apex,player.position.y)
+		if player.is_on_floor(): break
+		await physics_frame
+	var speed := motor.hspeed()
+	await ticks(6)
+	print("Jump apex=%.2f landing=%.2f 100ms later=%.2f"%[apex,speed,motor.hspeed()])
+	check(apex>1.16 and apex<1.32 and speed>6.5 and motor.hspeed()>6.5,"Running landing lost momentum")
+
+	await start()
+	await tap("jump")
+	Input.action_press("move_right")
+	await ticks(14)
+	print("Air lateral=%.2f"%player.velocity.x)
+	check(player.velocity.x>0.95 and motor.hspeed()<9.5,"Air correction")
+	Input.action_release("move_right")
+	await ticks(26)
+	await tap("jump")
+	await ticks(12)
+	check(player.velocity.y>3 and motor.state==S.AIR,"Early press lost at landing")
+	await ticks(59)
+	check(player.is_on_floor(),"Buffered jump repeated")
+
+	for delay in [3,10]:
+		await start(Vector3(0,0,-27),0)
+		for i in 80:
+			if motor.state==S.AIR: break
+			await physics_frame
+		check(not player.is_on_floor(),"Did not walk off lip")
+		await ticks(delay)
+		await tap("jump")
+		check((player.velocity.y>4)==(delay==3),"Edge grace at "+str(delay))
+
+	await start()
+	Input.action_press("crouch")
+	await ticks(14)
+	var slide := motor.hspeed()
+	Input.action_release("crouch")
+	await ticks(2)
+	print("Slide before release=%.2f exit=%.2f"%[slide,motor.hspeed()])
+	check(motor.state==S.GROUND and motor.hspeed()>slide*0.85,"Slide exit lock or speed loss")
+	await start()
+	Input.action_press("crouch")
+	await ticks(8)
+	await tap("jump")
+	check(motor.state==S.AIR and player.velocity.y>5 and not player.crouching,"Jump out of slide")
+	await ticks(3)
+	await tap("jump")
+	check(player.velocity.y<5.6,"Double jump")
+
+	await start(Vector3(40,0,0),48)
+	Input.action_press("crouch")
+	for i in 80:
+		if player.position.z < -6.5: break
+		await physics_frame
+	await tap("jump")
+	await ticks(12)
+	check(motor.state==S.SLIDE and player.position.y<0.05 and motor.cap_height<1.32,"Jump under low duct")
+	for i in 80:
+		if player.position.z < -10.62: break
+		await physics_frame
+	await tap("jump")
+	await ticks(9)
+	check(motor.state==S.AIR and player.velocity.y>2.0,"Tap near duct exit lost")
+	release()
+	world.queue_free()
+	await ticks(3)
+	print("Courier flow errors=",errors)
+	quit(1 if errors else 0)
