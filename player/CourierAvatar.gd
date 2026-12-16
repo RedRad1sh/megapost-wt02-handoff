@@ -570,8 +570,10 @@ func _reference_eye_pose() -> Transform3D:
 	var head_basis_ortho := head_pose.basis.orthonormalized()
 	var local_eye := head_pose.origin + head_basis_ortho * REFERENCE_EYE_OFFSET
 	var raw_euler := (_bind_head_basis.inverse() * head_basis_ortho).get_euler()
+	# Preserve eye position and lateral sway. A forward lean in the running
+	# clip must not tip the player's aim down at the start of every sprint.
 	var angles := Vector3(
-		-clampf(raw_euler.x, -0.35, 0.35),
+		0.0,
 		clampf(raw_euler.y, -0.35, 0.35),
 		-clampf(raw_euler.z, -0.25, 0.25)
 	) * REFERENCE_HEAD_BOB
@@ -659,7 +661,7 @@ func _update_pov(delta: float, motor) -> void:
 		_view_angles = angular.origin
 		_view_angle_velocity = angular.basis.x
 	var yaw := courier.global_rotation.y
-	var view_basis := Basis.from_euler(Vector3(clampf(pitch + _view_angles.x, deg_to_rad(-89.0), deg_to_rad(85.0)),
+	var view_basis := Basis.from_euler(Vector3(clampf(pitch, deg_to_rad(-89.0), deg_to_rad(85.0)),
 		yaw + _view_angles.y, _view_angles.z))
 	if rolling:
 		view_basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, roll_angle) * Basis(Vector3.UP, -yaw) * view_basis

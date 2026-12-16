@@ -48,6 +48,38 @@ func tap(action:String) -> void:
 	await ticks(2)
 	Input.action_release(action)
 
+# Exercise the actual FPS mount with a known head animation even in the
+# source-only checkout. Compare the rendered direction, not camera.rotation.
+func test_head_pitch() -> void:
+	var view = load("res://player/CourierAvatar.gd").new()
+	view.courier = player
+	view._holder = Node3D.new()
+	player.add_child(view._holder)
+	view._mesh_root = Node3D.new()
+	view._holder.add_child(view._mesh_root)
+	var rig := Skeleton3D.new()
+	view._mesh_root.add_child(rig)
+	view._skeleton = rig
+	view._head_bone = rig.add_bone("Head")
+	rig.set_bone_pose_position(0,Vector3.UP*1.62)
+	var mount := Node3D.new()
+	player.add_child(mount)
+	var cam := Camera3D.new()
+	mount.add_child(cam)
+	view._camera = cam
+	var error := 0.0
+	for tick in 72:
+		var pitch := 0.0 if tick<24 else (0.31 if tick<48 else -0.18)
+		cam.rotation.x = pitch
+		rig.set_bone_pose_rotation(0,Quaternion(Vector3.RIGHT,0.4 if tick<36 else -0.4))
+		view._update_pov(1.0/60.0,motor)
+		error = maxf(error,absf(asin(-cam.global_basis.z.y)-pitch))
+	print("Animated head, max pitch error (deg)=",rad_to_deg(error))
+	check(error<0.0001,"Animated head overrode mouse pitch")
+	view._holder.free()
+	mount.free()
+	view.free()
+
 func run() -> void:
 	root.add_child(world)
 	box(Vector3(0,-0.5,20),Vector3(150,1,100))
@@ -62,6 +94,7 @@ func run() -> void:
 	var quarter := motor.hspeed()
 	await ticks(45)
 	var second := motor.hspeed()
+	test_head_pitch()
 	Input.action_press("move_right")
 	await ticks(36)
 	var diagonal := motor.hspeed()
