@@ -131,8 +131,8 @@ func _movement_labels() -> void:
 		"drain": "Вдоль лотка к уклону   ·   Вернись к разбегу",
 		"grip": "К светлой кромке   ·   Держи [%s] и [%s] до зацепа" % [forward,j],
 		"hang": "[%s]  Подтянись" % forward,
-		"face": "Забеги на стену между огнями  [%s] + [%s]\nНа стене  [%s]  и сразу ещё раз  [%s]" % [forward,j,turn,j],
-		"turn": "[%s]  Разворот     [%s]  Отскок" % [turn,j],
+		"face": "Забеги на стену между огнями  [%s] + [%s]\nДержи [%s] и нажми [%s] на стене" % [forward,j,j,turn],
+		"turn": "[%s] + [%s]  Разворот и отскок" % [turn,j],
 		"push": "[%s]  Оттолкнись" % j,
 		"gap_roof": "[%s]  Разбег     [%s]  На крышу напротив" % [sprint,j],
 		"truss": "[%s]  Разбег     [%s]  Через шов или по крышам во двор" % [sprint,j]
@@ -144,6 +144,7 @@ func _movement_hint(p: Vector3) -> String:
 	if motor.state==ParkourMotor.S.LEDGE_PULLUP: return ""
 	if p.x>108 and p.x<116 and p.z>53 and p.z<65 and p.y < -20.45:
 		if motor.state==ParkourMotor.S.WALLCLIMB:
+			if motor.walls.kick_queued: return ""
 			return moves.push if motor.walls.turn_180_active or motor.walls.has_turned else moves.turn
 		if session.player.is_on_floor(): return moves.face
 	var roof := p.z>20 and p.z<39 and absf(p.y+10.4)<0.2

@@ -24,6 +24,7 @@ var wall_along: Vector3 = Vector3.ZERO
 var wall_side: int = 0
 var chain: int = 0
 var looking_out: bool = false
+var _exit_yaw := 0.0
 var look_out_target_yaw: float = 0.0
 var last_wall_normal: Vector3 = Vector3.ZERO
 
@@ -32,12 +33,18 @@ var turn_180_active: bool = false
 var turn_elapsed: float = 0.0
 var turn_start_yaw: float = 0.0
 var has_turned: bool = false
+var kick_queued := false
+var _turn_until := -1.0
+var _jump_until := -1.0
+var _apex_time := 0.0
+var _turn_arc := 0.0
 
 # Уступ
 var ledge_pos: Vector3 = Vector3.ZERO
 var ledge_lip: Vector3 = Vector3.ZERO
 var ledge_normal: Vector3 = Vector3.ZERO
 var grab_timer: float = 0.0
+var _ledge_jump_queued := false
 var shimmy_active: bool = false
 var shimmy_dir: int = 0
 var shimmy_progress: float = 0.0
@@ -239,28 +246,54 @@ func probe_obstacle_ahead() -> Dictionary:
 
 # ============================================================ 4. WALLRUN
 
+func _climb_normal(forward_input: float, lead_time := 0.0) -> Vector3:
+	if m.body.velocity.y <= -0.2 or forward_input < m.tuning.wallclimb_min_forward_input:
+		return Vector3.ZERO
+	var fwd: Vector3 = m.fwd()
+	var approach := maxf(m.hvel().dot(fwd), 0.0)
+	# Only the input preview extends this ray. Physical entry still uses the
+	# original speed-dependent reach, including for a standing jump.
+	var reach := minf(1.15, 0.45 + approach * 0.15) + approach * lead_time
+	var chest: Vector3 = m.body.global_position + Vector3.UP
+	var front: Dictionary = m.raycast(chest, chest + fwd * reach)
+	if front.is_empty() or absf(front.normal.y) >= 0.25:
+		return Vector3.ZERO
+	var normal := Vector3(front.normal.x, 0.0, front.normal.z).normalized()
+	if (-fwd).dot(normal) < cos(deg_to_rad(m.tuning.wallclimb_max_angle_deg)):
+		return Vector3.ZERO
+	if not check_wall_min_height(front.position, normal, m.tuning.wallclimb_min_wall_height):
+		return Vector3.ZERO
+	return normal
+
+
+func note_climb_jump() -> void:
+	_jump_until = m.clock + m.tuning.wallclimb_input_buffer
+
+
+func buffer_approach_turn(forward_input: float, jump: bool) -> bool:
+	if not m.was_jump_grounded or _climb_normal(forward_input, m.tuning.wallclimb_input_buffer).is_zero_approx():
+		return false
+	_turn_until = m.clock + m.tuning.wallclimb_input_buffer
+	if jump: note_climb_jump()
+	return true
+
+
+func approach_turn_pending() -> bool:
+	return m.clock <= _turn_until
+
+
 func try_start_wallrun_or_climb(forward_input: float, strafe_input: float) -> bool:
+	var normal := _climb_normal(forward_input)
+	if not normal.is_zero_approx():
+		start_wallclimb(normal)
+		return true
+	if approach_turn_pending():
+		return false
 	var hv: Vector3 = m.hvel()
 	var spd: float = hv.length()
 	var fwd: Vector3 = m.fwd()
 	var vel: Vector3 = m.body.velocity
-
-	# Вертикальный забег: взгляд в пределах 33° от нормали, игрок ещё поднимается
-	var chest: Vector3 = m.body.global_position + Vector3(0.0, 1.0, 0.0)
-	# A standing jump cannot start a climb a metre out from the wall.
-	# Running approaches keep the full reach to catch the surface at speed.
-	var reach := minf(1.15, 0.45 + maxf(hv.dot(fwd), 0.0) * 0.15)
-	var front: Dictionary = m.raycast(chest, chest + fwd * reach)
-	if not front.is_empty():
-		var n: Vector3 = front["normal"]
-		if absf(n.y) < 0.25:
-			var hn: Vector3 = Vector3(n.x, 0.0, n.z).normalized()
-			var ang: float = rad_to_deg(acos(clampf((-fwd).dot(hn), -1.0, 1.0)))
-			if ang <= m.tuning.wallclimb_max_angle_deg and vel.y > -0.2 and forward_input >= m.tuning.wallclimb_min_forward_input:
-				if check_wall_min_height(front["position"], hn, m.tuning.wallclimb_min_wall_height):
-					start_wallclimb(hn)
-					return true
-
+	var chest: Vector3 = m.body.global_position + Vector3.UP
 	if spd < m.tuning.wallrun_min_speed:
 		return false
 	if vel.y < 0.0 and is_ground_close(0.55):
@@ -304,6 +337,7 @@ func start_wallrun(normal: Vector3, tangent: Vector3) -> void:
 	wall_along = tangent
 	wall_side = -1 if m.right().dot(-normal) < 0.0 else 1
 	looking_out = false
+	_exit_yaw = 0.0
 	var v := wall_along * _wallrun_along_speed()
 	if chain == 0:
 		var lift: float = m.tuning.wallrun_initial_lift
@@ -321,6 +355,16 @@ func start_wallrun(normal: Vector3, tangent: Vector3) -> void:
 
 func _wallrun_along_speed() -> float:
 	return clampf(m.hvel().dot(wall_along), 0.0, minf(m.tuning.wallrun_max_speed, m.tuning.speed_sprint))
+
+
+# A simultaneous turn and jump leaves the wall on the very first tick.
+# Finish only the unspent part of Q, adding to (never overwriting) mouse yaw.
+func finish_side_turn(delta: float) -> void:
+	if is_zero_approx(_exit_yaw): return
+	var step := 0.5 * PI * delta / maxf(m.tuning.wallrun_look_out_tau, 0.01)
+	var change := clampf(_exit_yaw, -step, step)
+	m.set_yaw(m.yaw() + change)
+	_exit_yaw -= change
 
 
 func tick_wallrun(delta: float, forward_input: float, strafe_input: float, jump_pressed: bool, turn_pressed: bool) -> void:
@@ -348,6 +392,7 @@ func tick_wallrun(delta: float, forward_input: float, strafe_input: float, jump_
 		var along: float = clampf(look.dot(wall_along), 0.0, 1.0)
 		var out: float = clampf(look.dot(wall_normal), 0.0, 1.0)
 		if looking_out:
+			_exit_yaw = wrapf(look_out_target_yaw - m.yaw(), -PI, PI)
 			out = 1.0
 			along = t.wallrun_jump_along_min_ratio
 		var push := minf(lerpf(t.wallrun_jump_out_speed_min, t.wallrun_jump_out_speed_max, out), jump_speed)
@@ -395,6 +440,11 @@ func start_wallclimb(normal: Vector3) -> void:
 	turn_180_active = false
 	turn_elapsed = 0.0
 	has_turned = false
+	kick_queued = false
+	_apex_time = 0.0
+	if approach_turn_pending():
+		_begin_climb_turn()
+	_turn_until = -1.0
 	var boost: float = m.tuning.wallclimb_base_boost_height + m.sprint_energy * m.tuning.wallclimb_sprint_boost_height
 	m.body.velocity = Vector3(-normal.x * 1.5, sqrt(2.0 * m.tuning.wallclimb_gravity * boost), -normal.z * 1.5)
 	m.was_jump_grounded = false
@@ -402,30 +452,38 @@ func start_wallclimb(normal: Vector3) -> void:
 	m.setState(m.S.WALLCLIMB)
 
 
+func _begin_climb_turn() -> void:
+	turn_180_active = true
+	turn_start_yaw = m.yaw()
+	var outward := atan2(-wall_normal.x, -wall_normal.z)
+	# Aim at the normal even on an oblique approach. Always turn to the right.
+	_turn_arc = -fposmod(turn_start_yaw - outward, TAU)
+	kick_queued = m.clock <= _jump_until
+
+
 func tick_wallclimb(delta: float, forward_input: float, strafe_input: float, jump_pressed: bool, turn_pressed: bool) -> void:
 	var t = m.tuning
+	if jump_pressed:
+		note_climb_jump()
+	if not turn_180_active and not has_turned:
+		if turn_pressed:
+			_begin_climb_turn()
+		elif try_grab_ledge():
+			return
 
-	# Достигли кромки — сразу хват за уступ
-	if not turn_180_active and not has_turned and try_grab_ledge():
-		return
-
-	if turn_pressed and not turn_180_active and not has_turned:
-		turn_180_active = true
-		turn_elapsed = 0.0
-		turn_start_yaw = m.yaw()
-
+	if turn_180_active or has_turned:
+		kick_queued = kick_queued or jump_pressed
 	if turn_180_active:
-		turn_elapsed += delta
-		var k: float = clampf(turn_elapsed / t.wallclimb_turn_180_duration, 0.0, 1.0)
-		m.set_yaw(turn_start_yaw - PI * k)
+		turn_elapsed += delta * (2.0 if kick_queued else 1.0)
+		var k := clampf(turn_elapsed / t.wallclimb_turn_180_duration, 0.0, 1.0)
+		m.set_yaw(turn_start_yaw + _turn_arc * smoothstep(0.0, 1.0, k))
 		if k >= 1.0:
 			turn_180_active = false
 			has_turned = true
 
-	# Отскок назад вверх после Q + Space (подброс 2.5 м)
-	if jump_pressed and (turn_180_active or has_turned):
-		m.set_yaw(atan2(-wall_normal.x, -wall_normal.z))
-		turn_180_active = false
+	if kick_queued and has_turned:
+		kick_queued = false
+		_jump_until = -1.0
 		m.body.velocity = Vector3(wall_normal.x * t.wallclimb_kick_back_speed,
 			sqrt(2.0 * t.gravity * t.wallclimb_kick_up_height),
 			wall_normal.z * t.wallclimb_kick_back_speed)
@@ -436,18 +494,28 @@ func tick_wallclimb(delta: float, forward_input: float, strafe_input: float, jum
 		m.move()
 		return
 
-	if jump_pressed and absf(strafe_input) >= t.dodge_input_threshold and m.dodge_cooldown <= 0.0:
+	if jump_pressed and not kick_queued and absf(strafe_input) >= t.dodge_input_threshold and m.dodge_cooldown <= 0.0:
 		m.start_dodge(signf(strafe_input), Vector3.ZERO)
 		return
 
 	var v: Vector3 = m.body.velocity
 	v.y -= t.wallclimb_gravity * delta
+	# Give the last foothold a short downslope. An accepted kick can finish
+	# the turn, but losing the surface below still cancels it.
+	var exhausted := false
+	if v.y <= -0.5:
+		_apex_time += delta
+		exhausted = _apex_time > t.wallclimb_kick_grace and not kick_queued
+		if not exhausted:
+			v.y = -0.5
 	m.body.velocity = v
 	m.move()
 
 	var probe_from: Vector3 = m.body.global_position + Vector3(0.0, 1.1, 0.0)
 	var wall_gone: bool = m.raycast(probe_from, probe_from - wall_normal * 1.2).is_empty()
-	if v.y <= -0.5 or wall_gone or (forward_input < 0.1 and not turn_180_active and not has_turned):
+	if exhausted or wall_gone or (forward_input < 0.1 and not turn_180_active and not has_turned):
+		kick_queued = false
+		_jump_until = -1.0
 		m.air_peak_y = m.body.global_position.y
 		m.setState(m.S.AIR)
 
@@ -482,6 +550,7 @@ func _take_edge(edge: Dictionary) -> bool:
 	_catch_from = at
 	catch_progress = 0.0
 	grab_timer = 0.0
+	_ledge_jump_queued = false
 	_retry_at = 0.0
 	_pull_queued = false
 	shimmy_active = false
@@ -534,6 +603,17 @@ func tick_ledge_hang(delta: float, forward_input: float, strafe_input: float, ju
 		return
 	if turn_pressed and not m.turn_180_running():
 		m.begin_180_turn(t.turn_180_stand_duration)
+	# A chord at the lip used to begin a pull-up before the camera turned.
+	# Keep the catch moving and spend the jump once the turn has finished.
+	if m.turn_180_running():
+		_ledge_jump_queued = _ledge_jump_queued or jump_pressed
+		_pull_queued = false
+		jump_pressed = false
+		forward_input = 0.0
+		strafe_input = 0.0
+	elif _ledge_jump_queued:
+		_ledge_jump_queued = false
+		jump_pressed = true
 	var kick := ledge_jump_direction()
 	var looking_away := not kick.is_zero_approx()
 	if jump_pressed and looking_away:

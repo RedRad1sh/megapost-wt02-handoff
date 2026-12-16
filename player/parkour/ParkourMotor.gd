@@ -296,6 +296,8 @@ func tick(delta: float) -> void:
 		_jump_left = 0.0
 		if jump_hit: _slide_jump_buffer_left = 0.0
 
+	# Holding the approach jump and tapping turn is also a deliberate wall kick.
+	var wall_jump := jump_hit or (turn_hit and jump_held)
 	match state:
 		S.GROUND: _tick_ground(delta, f_in, s_in, jump_hit, crouch_hit, crouch_held, turn_hit)
 		S.AIR: _tick_air(delta, f_in, s_in, jump_hit, jump_held, crouch_held, turn_hit)
@@ -306,8 +308,8 @@ func tick(delta: float) -> void:
 		S.VAULT: walls.tick_vault(delta)
 		S.ROLL: _tick_roll(delta)
 		S.HARD_LANDING: _tick_hard_landing(delta)
-		S.WALLRUN: walls.tick_wallrun(delta, f_in, s_in, jump_hit, turn_hit)
-		S.WALLCLIMB: walls.tick_wallclimb(delta, f_in, s_in, jump_hit, turn_hit)
+		S.WALLRUN: walls.tick_wallrun(delta, f_in, s_in, wall_jump, turn_hit)
+		S.WALLCLIMB: walls.tick_wallclimb(delta, f_in, s_in, wall_jump, turn_hit)
 		S.LEDGE_HANG: walls.tick_ledge_hang(delta, f_in, s_in, jump_hit, crouch_hit, turn_hit)
 		S.LEDGE_PULLUP: walls.tick_ledge_pullup(delta, f_in, crouch_hit)
 		S.LEDGE_DESCEND: walls.tick_ledge_descend(delta, crouch_hit)
@@ -461,8 +463,13 @@ func _tick_air(delta: float, f_in: float, s_in: float, jump_hit: bool, jump_held
 	body.velocity.y -= tuning.gravity * delta
 	air_peak_y = maxf(air_peak_y, body.global_position.y)
 
+	if prev_state == S.WALLRUN and not turn_hit and not turn_180_active:
+		walls.finish_side_turn(delta)
+	if jump_hit and was_jump_grounded and body.velocity.y > 0.0:
+		walls.note_climb_jump()
 	if turn_hit and not turn_180_active and hvel().dot(fwd()) > 0.5:
-		begin_180_turn(tuning.turn_180_air_duration)
+		if not walls.buffer_approach_turn(f_in, jump_hit or jump_held):
+			begin_180_turn(tuning.turn_180_air_duration)
 
 	# Поджатие ног в прыжке: только после прыжка с движением вперёд (Coil)
 	is_coiling = crouch_held and was_jump_grounded and not crouch_from_slide and hvel().dot(fwd()) > 1.0
@@ -492,7 +499,7 @@ func _tick_air(delta: float, f_in: float, s_in: float, jump_hit: bool, jump_held
 			return
 		if walls.try_grab_ledge():
 			return
-		if (jump_hit or jump_held) and f_in > 0.2:
+		if f_in > 0.2 and (jump_hit or jump_held or walls.approach_turn_pending()):
 			if walls.try_start_wallrun_or_climb(f_in, s_in):
 				return
 

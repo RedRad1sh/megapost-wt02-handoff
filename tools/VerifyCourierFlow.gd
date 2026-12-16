@@ -18,7 +18,7 @@ func check(ok:bool,message:String) -> void:
 		errors += 1
 		push_error(message)
 
-func box(center:Vector3,size:Vector3) -> void:
+func box(center:Vector3,size:Vector3) -> StaticBody3D:
 	var floor_body := StaticBody3D.new()
 	var hit := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -27,9 +27,10 @@ func box(center:Vector3,size:Vector3) -> void:
 	floor_body.add_child(hit)
 	world.add_child(floor_body)
 	floor_body.position = center
+	return floor_body
 
 func release() -> void:
-	for action in ["move_forward","move_back","move_right","jump","sprint","crouch"]:
+	for action in ["move_forward","move_back","move_right","jump","sprint","crouch","parkour_turn_180"]:
 		Input.action_release(action)
 
 func start(at:=Vector3.ZERO, frames:=72) -> void:
@@ -199,6 +200,58 @@ func run() -> void:
 	await tap("jump")
 	await ticks(9)
 	check(motor.state==S.AIR and player.velocity.y>2.0,"Tap near duct exit lost")
+	# No second impulse without a wall. An ordinary air turn still works.
+	await start()
+	await tap("jump")
+	await ticks(7)
+	Input.action_press("jump")
+	await tap("parkour_turn_180")
+	Input.action_release("jump")
+	await ticks(18)
+	check(motor.state==S.AIR and player.velocity.y<0 and motor.fwd().z>0.99,"Midair kick without a wall")
+
+	# Losing the supporting face while turning must cancel the queued kick.
+	var panel := box(Vector3(30,5,-10),Vector3(6,10,4))
+	await start(Vector3(30,0,0),48)
+	Input.action_press("jump")
+	for i in 36:
+		if motor.state==S.WALLCLIMB: break
+		await physics_frame
+	await tap("parkour_turn_180")
+	check(motor.walls.kick_queued,"Wall chord was not queued")
+	panel.queue_free()
+	await ticks(12)
+	check(motor.state==S.AIR and not motor.walls.kick_queued and player.velocity.z<1.0,"Kick survived missing support")
+
+	# A chord must finish looking away from the side wall even after takeoff.
+	for side:float in [-1.0,1.0]:
+		var lane := 16.0*side
+		box(Vector3(lane+1.2*side,4,-8),Vector3(1,8,20))
+		await start(Vector3(lane,0,0),48)
+		Input.action_press("jump")
+		await ticks(7)
+		check(motor.state==S.WALLRUN,"Missed side wall")
+		await tap("parkour_turn_180")
+		Input.action_release("jump")
+		await ticks(10)
+		check(motor.state==S.AIR and player.velocity.x*side < -4.0 and motor.fwd().x*side < -0.98,"Side kick facing the wall")
+
+	# Early jump during Q at a hanging ledge must leave the wall, not mantle.
+	box(Vector3(-28,1.66,-10),Vector3(8,3.32,4))
+	await start(Vector3(-28,0,0),48)
+	await tap("jump")
+	for i in 55:
+		if motor.state==S.LEDGE_HANG: break
+		await physics_frame
+	Input.action_release("move_forward")
+	await ticks(18)
+	check(motor.state==S.LEDGE_HANG,"Did not catch test ledge")
+	Input.action_press("parkour_turn_180")
+	await tap("jump")
+	Input.action_release("parkour_turn_180")
+	await ticks(19)
+	print("Ledge turn state=",motor.state," velocity=",player.velocity)
+	check(motor.state==S.AIR and player.velocity.z>4 and player.velocity.y>2,"Q+jump became a pull-up")
 	release()
 	world.queue_free()
 	await ticks(3)

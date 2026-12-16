@@ -40,6 +40,56 @@ func start(point: Vector3, direction: Vector3, sprint := false) -> void:
 	if sprint: Input.action_press("sprint")
 	Input.action_press("move_forward")
 
+# Use the real pump approach with a parcel. Only inputs vary between attempts.
+func pump_kick(mode: String) -> void:
+	await start(Vector3(110.2,-24,61.5),Vector3.RIGHT,true)
+	for i in 45:
+		if pos().x>=112.21: break
+		await ticks(1)
+	Input.action_press("jump")
+	if mode=="approach":
+		await ticks(9)
+		Input.action_press("parkour_turn_180")
+		await ticks(2)
+		Input.action_release("parkour_turn_180")
+		Input.action_release("jump")
+	for i in 25:
+		if actor.parkour.state==ParkourMotor.S.WALLCLIMB: break
+		await ticks(1)
+	check(actor.parkour.state==ParkourMotor.S.WALLCLIMB,"entered climb " + mode)
+	if mode!="hold": Input.action_release("jump")
+	await ticks(2)
+	if mode=="jump_first":
+		Input.action_press("jump")
+		await ticks(2)
+		Input.action_release("jump")
+		await ticks(3)
+	if mode=="apex": await ticks(29)
+	if mode!="approach": Input.action_press("parkour_turn_180")
+	if mode in ["together","apex"]: Input.action_press("jump")
+	await ticks(2)
+	Input.action_release("parkour_turn_180")
+	Input.action_release("jump")
+	if mode=="late":
+		await ticks(30)
+		Input.action_press("jump")
+		await ticks(2)
+		Input.action_release("jump")
+	var launched := false
+	for i in 42:
+		if actor.parkour.state==ParkourMotor.S.AIR and actor.velocity.y>8.0:
+			launched=true
+			break
+		await ticks(1)
+	if mode=="turn_only":
+		check(not launched and pos().x>113,"Q alone cannot kick")
+		return
+	check(launched and actor.parkour.fwd().dot(q.global_basis*Vector3.LEFT)>0.99,"outward kick " + mode)
+	await ticks(55)
+	release()
+	await ticks(50)
+	check(actor.is_on_floor() and absf(pos().y+19.85)<0.1 and pos().x<110.5 and actor.is_holding_something,"truss landing " + mode)
+
 func attempts() -> void:
 	# The former outside line ran past the low barrier at z=70.15.
 	await start(Vector3(19,-42,70.15),Vector3.RIGHT)
@@ -82,6 +132,8 @@ func attempts() -> void:
 	Input.action_press("jump")
 	await ticks(80)
 	check(seen.has(ParkourMotor.S.WALLCLIMB) and pos().x>113 and pos().y < -22,"climb without turn and kick drops back")
+	for mode in ["together","hold","jump_first","approach","late","apex","turn_only"]:
+		await pump_kick(mode)
 	# No invisible deck left in the expansion joint. The two old straight
 	# lines must terminate on solid faces, including on mirrored sites.
 	await start(Vector3(68,-10.4,61.5),Vector3.LEFT)

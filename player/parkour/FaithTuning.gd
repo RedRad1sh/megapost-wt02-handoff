@@ -105,8 +105,11 @@ const SPRINT_TIME := 1.95
 @export var wallclimb_sprint_boost_height: float = 0.6
 ## Гравитация торможения при беге вверх по стене.
 @export var wallclimb_gravity: float = 16.4
-## Длительность разворота на 180° на стене (wallrunvertical180turn = 0.6 с).
-@export var wallclimb_turn_180_duration: float = 0.6
+## Разворот с готовым отскоком завершается вдвое быстрее.
+@export var wallclimb_turn_180_duration := 0.30
+## Запас при раннем нажатии Q или прыжка и время опоры после вершины забега.
+@export_range(0.0, 0.25, 0.01) var wallclimb_input_buffer := 0.14
+@export_range(0.0, 0.3, 0.01) var wallclimb_kick_grace := 0.20
 ## Высота подброса при отскоке от стены после разворота на 180° (2.5 м -> v = sqrt(2*g*h)).
 @export var wallclimb_kick_up_height: float = 2.5
 @export var wallclimb_kick_back_speed: float = 5.4
