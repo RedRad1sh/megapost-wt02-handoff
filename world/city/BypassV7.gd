@@ -48,9 +48,12 @@ static func plan(k: Vector2i, s: Vector2i, t: int) -> Dictionary:
 	var jump := last if flip else first
 	var climb := first if flip else last
 	var mid := length*(0.43+float((seed>>18)%9)*0.01)
-	var gap := Vector2(jump,jump+C.V7_JUMP)
+	# Vary the dimensions without borrowing the next take-off.
+	var gap := Vector2(jump,jump+C.V7_JUMP+0.22*((seed>>8)%6))
 	var step := Vector2(climb,climb+minf(length*0.11,12.5))
-	var run := Vector2(mid-C.V7_WALL*0.5,mid+C.V7_WALL*0.5)
+	var wall := C.V7_WALL+0.16*((seed>>12)%5)
+	var run := Vector2(mid-wall*0.5,mid+wall*0.5)
+	if not flip: gap.y=minf(gap.y,run.x-5.2)
 	var cuts := [step,run,gap] if flip else [gap,run,step]
 	# Обвод на длинном свободном участке, только при достаточном разбеге с обеих сторон.
 	var bend := Vector2.ZERO
@@ -58,7 +61,8 @@ static func plan(k: Vector2i, s: Vector2i, t: int) -> Dictionary:
 		bend=Vector2(gap.y+14.0,run.x-15.0)
 	var gates := Vector2(u-2.58,u+0.6) if sign_u>0 else Vector2(u-0.6,u+2.58)
 	return {"a":k,"b":b,"s":s,"t":t,"u":u,"origin":origin,"dir":axis,"side":lateral*sign_u,
-		"length":length,"gate":gates,"jump":gap,"climb":step,"run":run,"cuts":cuts,"seed":seed,"bend":bend}
+		"length":length,"gate":gates,"jump":gap,"climb":step,"run":run,"cuts":cuts,"seed":seed,"bend":bend,
+		"ledge":C.V7_LEDGE+0.085*((seed>>16)%5)}
 
 ## Локальные координаты: вдоль пролёта, по вертикали, поперёк.
 static func block(q: Dictionary, mesh: Parts, solids: Array, a: float, b: float, y0: float, y1: float, u0: float, u1: float, col: Color, kind: float, hard := false) -> void:
@@ -78,10 +82,10 @@ static func build(q: Dictionary, m: Parts, solids: Array, near: bool) -> void:
 	# Монолитная консоль. Верх стены сильно выше рук, обе стороны разбега гладкие.
 	block(q,m,solids,-0.35,end+0.35,-4.25,-1.82,0.61,3.46,BASALT,Parts.CONCRETE,true)
 	block(q,m,solids,run.x-6.8,run.y+6.8,-1.82,4.85,0.61,3.16,CAST,Parts.CONCRETE,true)
-	block(q,m,solids,high.x,high.y,-1.82,C.V7_LEDGE,-2.27,2.12,BASALT,Parts.METAL,true)
+	block(q,m,solids,high.x,high.y,-1.82,q.ledge,-2.27,2.12,BASALT,Parts.METAL,true)
 	# На части связей карниз огибает закрытый короб. Остаётся наружная полка 1.57 м.
 	if q.seed%3==1:
-		block(q,m,solids,high.x+2.35,high.y-2.35,C.V7_LEDGE,5.48,-0.70,2.38,CAST,Parts.CONCRETE,true)
+		block(q,m,solids,high.x+2.35,high.y-2.35,q.ledge,5.48,-0.70,2.38,CAST,Parts.CONCRETE,true)
 	var bend:Vector2=q.bend
 	if bend!=Vector2.ZERO:
 		# На повороте полоса уходит за распределительный шкаф. Ось смещается на 4 м.
@@ -154,15 +158,15 @@ static func build(q: Dictionary, m: Parts, solids: Array, near: bool) -> void:
 		for a in [high.x,high.y]:
 			var outer := -1.0 if a==high.x else 1.0
 			var x0:float = a+outer*0.009
-			block(q,m,solids,x0-0.009,x0+0.009,0.12,C.V7_LEDGE-0.13,-2.04,1.91,SEAL,Parts.METAL)
+			block(q,m,solids,x0-0.009,x0+0.009,0.12,q.ledge-0.13,-2.04,1.91,SEAL,Parts.METAL)
 			for j in 3:
 				var u:float=-1.96+j*1.28
 				var face:float=x0+0.017*outer
-				block(q,m,solids,face-0.009,face+0.009,0.21,C.V7_LEDGE-0.23,u,u+1.22,BASALT,Parts.METAL)
+				block(q,m,solids,face-0.009,face+0.009,0.21,q.ledge-0.23,u,u+1.22,BASALT,Parts.METAL)
 			var rim:float=x0+0.02*outer
-			block(q,m,solids,rim-0.009,rim+0.009,C.V7_LEDGE-0.13,C.V7_LEDGE-0.04,-2.23,2.08,ZINC,Parts.METAL)
+			block(q,m,solids,rim-0.009,rim+0.009,q.ledge-0.13,q.ledge-0.04,-2.23,2.08,ZINC,Parts.METAL)
 		for a in [high.x,high.y-0.19]:
-			block(q,m,solids,a,a+0.19,C.V7_LEDGE,C.V7_LEDGE+0.012,-2.27,2.12,EDGE,Parts.METAL)
+			block(q,m,solids,a,a+0.19,q.ledge,q.ledge+0.012,-2.27,2.12,EDGE,Parts.METAL)
 		for a in [run.x-6.79,run.y+6.56]:
 			block(q,m,solids,a,a+0.23,0.14,4.81,0.59,0.61,GUNMETAL,Parts.METAL)
 		block(q,m,solids,run.x-5.86,run.y+5.86,3.96,4.02,0.59,0.61,ZINC,Parts.METAL)

@@ -50,8 +50,10 @@ func _streamed(key:Vector2i) -> bool:
 			return false
 	var node := chunk.finish()
 	var uploaded := 0
+	# Exhaust also uses instanced quads in this chunk. Count only the
+	# batches uploaded by the envelope under test.
 	for child in node.get_children():
-		if child is MultiMeshInstance3D and child.multimesh.mesh is QuadMesh:
+		if envelope and child is MultiMeshInstance3D and child.multimesh.mesh == envelope._planes:
 			uploaded += child.multimesh.instance_count
 	node.free()
 	if envelope == null or uploaded == 0 or uploaded != envelope.faces.size(): return false

@@ -100,6 +100,9 @@ static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void
 	for t in P.deck_tiers(key):
 		_gallery_slab(parts, key, t)
 		Bypass.mass(parts,key,t,near)
+		var link:=Links.at(key,t)
+		if not link.is_empty():
+			Links.Span.new(parts,solids,link,near).build()
 		var p := P.platform(key, t)
 		if not p.is_empty():
 			_platform_slab(parts, p, near)
@@ -558,6 +561,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 			(gaps[side] as Array).append_array(service_gaps[side])
 	Vent.walk(key,t,gaps,parts,solids,parent)
 	Exchange.walk(key,t,gaps,parts,solids,parent)
+	Links.walk(key,t,gaps,parent)
 	Street.emit(parts,solids,Street.deck(key,t,d,gaps))
 	for s in P.SIDES:
 		var fixed := P._edge(o, s) - float(s.x + s.y) * PARAPET_T * 0.5

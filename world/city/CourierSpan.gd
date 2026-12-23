@@ -1,6 +1,6 @@
 extends "res://world/city/CivilWorks.gd"
 ## In local metres X follows the load path, Z is across it. The tread, the
-## abutments and their collision shapes share one WALK owner and one datum.
+## abutments and their collision shapes share one owner and one datum.
 enum Cut { JOINT, WALL, SHAFT }
 const HALF := 3.8
 const RUN := 18.0
@@ -14,11 +14,12 @@ static func layout(origin:Vector3, x:Vector3, z:Vector3, length:float, rise:floa
 	# The main ramps stay below 40 degrees in both directions.
 	var lift := 7.6 if cut == Cut.SHAFT else 0.0
 	var y := (rise-lift)*(mid-RUN-END)/(2.0*run)
+	if rise==0 and lift==0: y=4.0+float((roll>>10)%4)
 	var gap:float = [3.05 + 0.22*((roll>>4)%6), 7.55 + 0.18*((roll>>8)%5), 2.4][cut]
 	return {"origin":origin,"x":x,"z":z,"length":length,"rise":rise,"mid":mid,
 		"low":y,"high":y+lift,"gap":gap,"cut":cut,"tone":tone,"roll":roll}
 
-func build(parent:Node3D) -> void:
+func build(parent:Node3D=null) -> void:
 	var old := mesh.collide
 	mesh.collide = false
 	var m:float = q.mid
@@ -43,17 +44,20 @@ func build(parent:Node3D) -> void:
 	if q.get("flank",false):
 		for end:float in [0.0,length-END]:
 			block(end,end+END,-1.54,0,HALF,HALF+6.7,stone,Parts.DECK)
-	var rows:Array=parent.get_meta(&"courier_spans",[])
-	rows.append(q)
-	parent.set_meta(&"courier_spans",rows)
+	if parent: register_span(parent,q)
 	mesh.collide = old
+
+static func register_span(parent:Node3D,link:Dictionary) -> void:
+	var rows:Array=parent.get_meta(&"courier_spans",[])
+	rows.append(link)
+	parent.set_meta(&"courier_spans",rows)
 
 func _deck(a:float,b:float,y:float) -> void:
 	block(a,b,y-1.15,y,-HALF,HALF,stone,Parts.DECK)
 	var inset:=6.3 if q.cut==Cut.SHAFT and is_equal_approx(a,q.mid+q.gap*0.5) else 0.0
 	block(a+inset,b,y-3.86,y-1.15,-2.78,2.44,shadow)
 	for z:float in [-3.42,3.22]:
-		block(a,b,y-1.91,y-1.15,z,z+0.20,STEEL,Parts.METAL,false)
+		block(a+inset+0.09,b-0.09,y-1.91,y-1.15,z,z+0.20,STEEL,Parts.METAL,false)
 
 func _rib(a:float,b:float,ya:float,yb:float) -> void:
 	var p := Vector3(a,ya,0)
@@ -95,7 +99,7 @@ func _return(m:float,y:float,h:float) -> void:
 		slope(p,p+Vector3(0,2.72,2.07-reach),2.03,1.4,cast,false)
 	for j in [-1,1]:
 		var offset:=Vector3(0,0.81,j*2.05-reach)
-		slope(Vector3(m-8.3,y,0)+offset,Vector3(m+8.3,h,0)+offset,0.24,1.12,stone)
+		slope(Vector3(m-8.3,y,0)+offset,Vector3(m+8.3,h,0)+offset,0.24,0.81,stone)
 	slope(Vector3(m-8.3,y,-reach),Vector3(m+8.3,h,-reach),4.36,1.4,cast)
 	# The lamp sits below the parapet cap, out of the vault arc.
 	block(m-0.87,m+0.87,(y+h)*0.5+0.42,(y+h)*0.5+0.54,-reach-1.97,-reach-1.89,COLD,Parts.LAMP,false)
@@ -125,7 +129,8 @@ func _well(a:float,b:float,y:float,h:float) -> void:
 	# Enter through the centre, step sideways between the two vertical webs.
 	# Face +X, kick back and alternate. The +X web ends at a real landing.
 	block(a,b,y-1.15,y,-HALF,7.7,cast,Parts.DECK)
-	block(a-3.2,a,y-3.12,h+3.8,1.56,7.7,cast)
+	block(a-3.2,a,y-3.12,y,HALF,7.7,cast)
+	block(a-3.2,a,y,h+3.8,1.56,7.7,cast)
 	block(b,b+6.3,y-3.1,h-1.15,-HALF,HALF,shadow)
 	block(b,b+6.3,y-3.1,h,HALF,7.7,stone)
 	block(a-3.2,b+6.3,y-4.28,h+3.8,7.7,9.3,shadow)

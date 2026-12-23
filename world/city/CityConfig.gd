@@ -231,6 +231,7 @@ const V6_MATERIALS := true
 
 ## V7. Разрывы в метрах. При изменении скоростей проверьте и обратное направление.
 const V7_ROUTES := true
+const COURIER_LINKS := true # Межъярусные пути для тупиковых галерей
 const V7_UPPER_PERCENT := 38
 const V7_JUMP := 2.85
 const V7_WALL := 7.6

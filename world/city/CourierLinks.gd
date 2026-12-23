@@ -5,6 +5,7 @@ const C := preload("res://world/city/CityConfig.gd")
 const Span := preload("res://world/city/CourierSpan.gd")
 const Vent := preload("res://world/events/VentLink.gd")
 const Express := preload("res://world/events/ExpressPlan.gd")
+const Exchange := preload("res://world/events/ExchangeSite.gd")
 const HALF_GATE := 3.8
 const MARGIN := 10.0
 
@@ -90,3 +91,130 @@ static func dock_route(site:Dictionary) -> Dictionary:
 		gates.append(Vector2(u-3.5,u+3.5))
 	q.merge({"side":side,"gates":gates,"flank":true,"dest":Vector3i(cell.x,site.t,cell.y)})
 	return q
+
+## A gallery without a crossing can borrow an adjacent tower's connected
+## tier. Only the blind end owns geometry. The other chunk plans the same
+## opening from the source coordinates, even when it streams in first.
+static var _plans:Dictionary={}
+
+static func at(key:Vector2i,t:int) -> Dictionary:
+	if not C.COURIER_LINKS or t==0 or key in C.PINNED_LOTS or P.deck(key,t).is_empty():return {}
+	var id:=Vector3i(key.x,t,key.y)
+	if not _plans.has(id):
+		if _plans.size()>=4096:_plans.clear()
+		_plans[id]=_choose(key,t)
+	return _plans[id]
+
+static func _choose(k:Vector2i,t:int) -> Dictionary:
+	if P.lot(k).get("colossus",false) or not P.bridges_at(k,t).is_empty():return {}
+	for s:Vector2i in P.SIDES:
+		var positive:=s.x+s.y>0
+		var a:=k if positive else k+s
+		var axis:=s if positive else -s
+		if not Vent.Bypass.plan(a,axis,t).is_empty() or not Vent.plan(a,axis,t).is_empty():return {}
+	var roll:=P.h5(k.x,k.y,t,24072)
+	# Descend toward the main network first. For lots with a blocked
+	# diagonal a shorter lateral gallery can still reach a bridge.
+	for tier:int in [t-signi(t),t]:
+		for i in 4:
+			var s:Vector2i=P.SIDES[(roll+i)%4]
+			var b:=k+s
+			if b in C.PINNED_LOTS or P.deck(b,tier).is_empty() or P.bridges_at(b,tier).is_empty():continue
+			var link:=_fit(k,s,t,tier,roll)
+			if link.is_empty():continue
+			# One arrival per face. Conflicts resolve outward to the tier
+			# limit, never back toward the querying deck.
+			if tier==0 and t<0 and at(k,1).get("side")==s:continue
+			if tier==t and at(k,t+signi(t)).get("dest")==link.dest:continue
+			return link
+	return {}
+
+static func _fit(k:Vector2i,s:Vector2i,t:int,tier:int,roll:int) -> Dictionary:
+	var b:=k+s
+	var axis:=absi(s.x)
+	var sign_x:=s.x+s.y
+	var first:=k if sign_x>0 else b
+	var dir:=s.abs()
+	var lo:=mini(t,tier)
+	var start:=P.deck(k,t)
+	var end:=P.deck(b,tier)
+	var length:=(_edge(end,-s)-_edge(start,s))*sign_x
+	if length<(92 if t==tier else 121) or length>235 or P.lot(b).get("colossus",false):return {}
+	var ra:Rect2=start.wall
+	var rb:Rect2=end.wall
+	var window:=Vector2(maxf(ra.position[axis],rb.position[axis])+10.0,minf(ra.end[axis],rb.end[axis])-10.0)
+	if window.y<=window.x:return {}
+	var banned:Array[Vector2]=[]
+	for pair in [[k,s,t],[b,-s,tier]]:
+		var key:Vector2i=pair[0]
+		var side:Vector2i=pair[1]
+		if P._drum_blocks(key,side,P.tier_y(lo)-8):return {}
+		_exclude(key,pair[2],side,banned)
+	# A same-storey bridge may own a viaduct or a lateral dispatch dock.
+	# Reserve both flanks as well as exposed pipes and diagonal supports.
+	for i in ([lo] if tier==t else [lo,lo+1]):
+		var bridge:=P.bridge(first,dir,i)
+		if not bridge.is_empty():
+			# The landing is narrow at bridge height. The wide return
+			# sits halfway between tiers. Keep the free flank usable.
+			var roof:=Express.Viaduct.plan(bridge)
+			var dock:=Express.Dispatch.plan(bridge,roof,{})
+			var flank:=dock if roof.is_empty() else roof
+			var gap:float=bridge.width*0.5+MARGIN
+			var band:=Vector2(bridge.lateral-gap,bridge.lateral+gap)
+			if not flank.is_empty():
+				var reach:float=14.0 if roof.is_empty() else roof.width+1
+				if flank.side.x+flank.side.y>0:band.y+=reach
+				else:band.x-=reach
+			banned.append(band)
+		var bypass:=Vent.Bypass.plan(first,dir,i)
+		if not bypass.is_empty():
+			var reach:=17 if Exchange.plan(first,dir,i).is_empty() else 42
+			banned.append(Vector2(bypass.u-reach,bypass.u+reach))
+		var vent:=Vent.plan(first,dir,i)
+		if not vent.is_empty():banned.append(vent.gate+Vector2(-18,18))
+		for key:Vector2i in [first,first+dir]:
+			var p:=P.platform(key,i)
+			if p.get("side")== (dir if key==first else -dir):
+				banned.append(Vector2(p.rect.position[axis]-17,p.rect.end[axis]+17))
+	for i in [lo-1,lo]:
+		var brace:=P.strut(first,dir,i)
+		if not brace.is_empty() and (i==lo or brace.rise!=0):
+			var w:float=brace.width*0.5+18
+			banned.append(Vector2(brace.lateral-w,brace.lateral+w))
+	var tr:={} if t==tier else P.trunk(first,dir,lo)
+	if not tr.is_empty():banned.append(Vector2(tr.lateral-18,tr.lateral+tr.count*tr.radius*2.6+18))
+	if t!=tier and P._cable_on(first,dir,lo):
+		var y:=P.tier_y(lo)+40
+		var r0:=P.rect_at(P.lot(first),y)
+		var r1:=P.rect_at(P.lot(first+dir),y)
+		var lat:=lerpf(maxf(r0.position[axis],r1.position[axis])+2,minf(r0.end[axis],r1.end[axis])-2,P.r(first.x,first.y,lo,61))
+		banned.append(Vector2(lat-17,lat+22))
+	var space:=P.subtract_bands(window,banned)
+	if space.is_empty():return {}
+	var band:=space[(roll>>3)%space.size()]
+	var u:=lerpf(band.x,band.y,0.28+float((roll>>11)%45)*0.01)
+	var along:=_axis(s)
+	var cross_axis:=_axis(Vector2i(dir.y,dir.x))
+	var pos:=along.abs()*_edge(start,s)+cross_axis*u+Vector3.UP*float(start.y)
+	var cut:=(roll>>7)%3
+	# The two-wall shortcut must climb in the uphill direction.
+	var reversed:=tier<t
+	if reversed:pos+=along*length-Vector3.UP*C.TIER_STEP
+	var q:=Span.layout(pos,-along if reversed else along,cross_axis,length,absf(end.y-start.y),roll,cut,Vent.lot_tone(k,b))
+	if not _train_clear(q,k) or (Express.sector(k)!=Express.sector(b) and not _train_clear(q,b)):return {}
+	q.merge({"side":s,"gate":_gate(u),"dest":Vector3i(b.x,tier,b.y),"source":Vector3i(k.x,t,k.y),"reversed":reversed})
+	return q
+
+static func walk(k:Vector2i,t:int,gaps:Dictionary,parent:Node3D=null) -> void:
+	if not C.COURIER_LINKS:return
+	var owned:=at(k,t)
+	if not owned.is_empty():
+		gaps[owned.side].append(owned.gate)
+		if parent:Span.register_span(parent,owned)
+	if P.bridges_at(k,t).is_empty():return
+	for s:Vector2i in P.SIDES:
+		for far_t in ([-1,1] if t==0 else [t+signi(t),t]):
+			var link:=at(k+s,far_t)
+			if not link.is_empty() and link.dest==Vector3i(k.x,t,k.y):
+				gaps[s].append(link.gate)
