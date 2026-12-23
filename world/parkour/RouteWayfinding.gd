@@ -23,16 +23,17 @@ static func place_legend(parent: Node3D, route: Dictionary, origin: Vector3) -> 
 
 # Query only on L. Prefer entrances on the player's gallery. Keep a small
 # margin at lot boundaries for players approaching from a bridge.
-static func nearest(at:Vector3,chunks:Array) -> Dictionary:
+static func nearest(at:Vector3,chunks:Array,facade_only:=false) -> Dictionary:
 	var best:={}
 	var near:=INF
 	for data:Dictionary in chunks:
 		var holder:Node3D=data.node
 		var options:=[]
 		for key:StringName in [&"climb_bays",&"parkour_routes",&"facade_grip_routes",&"pipe_landings",&"bypass_entries"]:
+			if facade_only and key!=&"climb_bays":continue
 			for r:Dictionary in holder.get_meta(key,[]):
 				options.append({"entry":r.entry,"kind":key,"rise":r.get("rise",0),"tall":r.get("tall",false)})
-		for route:Dictionary in holder.get_meta(&"courier_spans",[]):
+		for route:Dictionary in ([] if facade_only else holder.get_meta(&"courier_spans",[])):
 			for sign_x:int in [1,-1]:
 				var p:Vector3=route.origin+route.x*2.0
 				if sign_x<0:p=route.origin+route.x*(route.length-2)+Vector3.UP*route.rise
@@ -41,9 +42,12 @@ static func nearest(at:Vector3,chunks:Array) -> Dictionary:
 		for opt:Dictionary in options:
 			var p:Vector3=opt.entry
 			var distance:=p.distance_to(at)
-			if distance>=near or absf(at.y-p.y)>8:continue
+			if absf(at.y-p.y)>8:continue
+			var cost:=distance
+			if facade_only and not opt.tall:cost+=City.C.LOT
+			if cost>=near:continue
 			if distance>28 and City.lot_of(p)!=City.lot_of(at):continue
-			near=distance
+			near=cost
 			best=opt
 			best.owner=holder
 			best.distance=distance
@@ -64,20 +68,23 @@ static func legend(opt:Dictionary) -> String:
 		&"facade_grip_routes":return "ФАСАДНЫЕ ЗАЦЕПЫ\nПРОБЕЛ / W — ВЫШЕ"
 	return "КУРЬЕРСКИЙ ХОД\n▬  ХВАТ   »  ОТСКОК   ↕  ТРУБА"
 
-static func toggle(streamer: Node3D) -> void:
+static func toggle(streamer: Node3D,facade_only:=false) -> void:
 	var existing := streamer.get_node_or_null("CourierRouteBeacon")
 	if existing != null:
+		var same:bool=existing.get_meta(&"facade_only",false)==facade_only
+		streamer.remove_child(existing)
 		existing.queue_free()
-		return
+		if same:return
 	var player := streamer.get("player") as Node3D
 	if not is_instance_valid(player): return
-	var best:=nearest(player.global_position,streamer.get("walk").current.values())
+	var best:=nearest(player.global_position,streamer.get("walk").current.values(),facade_only)
 	var gm := streamer.get_node_or_null("/root/GameManager")
 	if best.is_empty():
 		if gm: gm.emit_signal(&"status_message","На этой галерее поблизости нет размеченных ходов")
 		return
 	var label := Label3D.new()
 	label.name="CourierRouteBeacon"
+	label.set_meta(&"facade_only",facade_only)
 	label.text=legend(best)
 	label.modulate=KIT.GRAB
 	label.outline_size=8
@@ -93,7 +100,9 @@ static func toggle(streamer: Node3D) -> void:
 	if gm:
 		var hint:String=label.text.replace("\n","   ·   ")
 		var settings:=streamer.get_node_or_null("/root/GameSettings")
-		if settings and best.kind==&"courier_spans" and best.cut==Span.Cut.SHAFT and best.forward:
+		if best.kind==&"climb_bays":
+			hint="Вверх — W. Вдоль карниза и за угол — A / D. Боковой прыжок — A / D + пробел."
+		elif settings and best.kind==&"courier_spans" and best.cut==Span.Cut.SHAFT and best.forward:
 			hint="Шахта   ·   %s + %s, затем %s у каждой стены   ·   Сбоку обход" % [
 				settings.binding_label("parkour_turn_180"),settings.binding_label("jump"),settings.binding_label("jump")]
 		elif best.kind==&"facade_grip_routes":

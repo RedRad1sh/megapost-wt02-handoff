@@ -118,7 +118,8 @@ static func face(parts: Parts,k: Vector2i,vi: int,v: Dictionary,s: Vector2i,near
 		var depth := minf(depth_limit,lerpf(3.2,9.8,A.draw(k,salt,7604)))
 		var bands: Array[Vector2] = []
 		for q:Dictionary in Ascent.routes(k):
-			if q.side==s and absf(q.u-u)<w*0.5+5.45:
+			var mask:=Ascent.reserved(q)
+			if q.side==s and mask.x<u+w*0.5 and mask.y>u-w*0.5:
 				bands.append(Vector2(q.base.y-1.0,q.base.y+q.h+3.0))
 		for b: Rect2 in m.block[s]:
 			if b.position.x < u+w*0.5+0.3 and b.end.x > u-w*0.5-0.3:

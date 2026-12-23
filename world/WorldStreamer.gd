@@ -547,7 +547,7 @@ func apply_graphics_options(options: Dictionary) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
 		if stream_ready and walk != null and not GameManager.is_modal_open():
-			preload("res://world/parkour/RouteWayfinding.gd").toggle(self)
+			preload("res://world/parkour/RouteWayfinding.gd").toggle(self,event.shift_pressed)
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("toggle_gpu_quality"):

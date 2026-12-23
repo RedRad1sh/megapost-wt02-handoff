@@ -541,8 +541,15 @@ func try_grab_ledge() -> bool:
 	for h: float in [1.17, 1.40, 1.63, 1.86, 2.09]:
 		var at := base + Vector3.UP * h
 		var rail: Dictionary = m.raycast(at, at + fwd * 0.95)
-		if Ledge.mark(rail) > 0 and _take_edge(Ledge.edge_from_hit(m, rail, base.y + 1.32, base.y + 2.32)):
+		var kind:=Ledge.mark(rail)
+		if kind > 0 and _take_edge(Ledge.edge_from_hit(m, rail, base.y + 1.32, base.y + 2.32)):
 			return true
+		# Thin unmarked canopies can be above the chest probe. Only
+		# accept an actual walkable shelf, never a pipe or a trim strip.
+		if h>=1.63 and kind==0 and not rail.is_empty() and hit.is_empty():
+			var edge:=Ledge.edge_from_hit(m,rail,base.y+1.55,base.y+2.32)
+			if not edge.is_empty() and Ledge.landing(m,edge).is_finite() and _take_edge(edge):
+				return true
 	return false
 
 func _take_edge(edge: Dictionary) -> bool:
@@ -644,9 +651,19 @@ func tick_ledge_hang(delta: float, forward_input: float, strafe_input: float, ju
 			return
 		jump_pressed = false
 	if shimmy_active:
-		shimmy_progress = minf(1.0, shimmy_progress + delta / t.ledge_shimmy_step_duration)
+		var turn:=_next_edge.has("pivot")
+		var duration:float=t.ledge_shimmy_step_duration
+		if _held_edge.kind==Ledge.CORNICE:duration=0.65 if turn else 0.29
+		var old:=smoothstep(0.0,1.0,shimmy_progress)
+		shimmy_progress = minf(1.0, shimmy_progress + delta / duration)
+		var f:=smoothstep(0.0,1.0,shimmy_progress)
 		var target: Vector3 = _next_edge.hang
-		if not Ledge.still_there(m, _next_edge) or not Ledge.move_to(body, shimmy_start.lerp(target, smoothstep(0.0, 1.0, shimmy_progress))):
+		var at:=shimmy_start.lerp(target,f)
+		if turn:
+			var pivot:Vector3=_next_edge.pivot
+			at=shimmy_start.lerp(pivot,f*2) if f<0.5 else pivot.lerp(target,2*f-1)
+			m.yaw_rad+=ledge_normal.signed_angle_to(_next_edge.normal,Vector3.UP)*(f-old)
+		if not Ledge.still_there(m, _next_edge) or not Ledge.move_to(body, at):
 			release_ledge()
 		elif shimmy_progress >= 1.0:
 			_set_edge(_next_edge)
@@ -670,7 +687,9 @@ func tick_ledge_hang(delta: float, forward_input: float, strafe_input: float, ju
 		var look := ledge_lip + offset - Vector3.UP * 0.14
 		var wall: Dictionary = m.raycast(look + ledge_normal * 0.53, look - ledge_normal * 0.12)
 		var next := Ledge.edge_from_hit(m, wall, ledge_lip.y - 0.055, ledge_lip.y + 0.055)
-		if not next.is_empty() and (next.normal as Vector3).dot(ledge_normal) > 0.97 and Ledge.clear(body, body.global_position, next.hang):
+		if next.is_empty() and _held_edge.kind==Ledge.CORNICE:
+			next=Ledge.corner(m,_held_edge,offset.normalized())
+		if next.has("pivot") or (not next.is_empty() and (next.normal as Vector3).dot(ledge_normal) > 0.97 and Ledge.clear(body, body.global_position, next.hang)):
 			_next_edge = next
 			shimmy_active = true
 			shimmy_dir = dir
@@ -705,7 +724,9 @@ func _tick_transfer(delta: float) -> void:
 	if not Ledge.still_there(m, _next_edge):
 		release_ledge()
 		return
-	transfer_progress = minf(1.0, transfer_progress + delta / m.tuning.ledge_transfer_duration)
+	var duration:float=m.tuning.ledge_transfer_duration
+	if _held_edge.kind==Ledge.CORNICE:duration=minf(0.46,duration)
+	transfer_progress = minf(1.0, transfer_progress + delta / duration)
 	var f := transfer_progress
 	var at := _transfer_from.lerp(_transfer_out, smoothstep(0.0, 0.14, f))
 	at = at.lerp(_transfer_over, smoothstep(0.12, 0.90, f))
@@ -715,7 +736,7 @@ func _tick_transfer(delta: float) -> void:
 	elif f >= 1.0:
 		_set_edge(_next_edge)
 		transfer_active = false
-		_retry_at = m.clock + 0.16
+		_retry_at = m.clock + (0.04 if _held_edge.kind==Ledge.CORNICE else 0.16)
 
 func try_descend_from_deck() -> bool:
 	var body: CharacterBody3D = m.body

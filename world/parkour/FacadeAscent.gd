@@ -43,7 +43,12 @@ static func routes(k:Vector2i) -> Array:
 				var n:=Vector3(side.x,0,side.y)
 				var a:=Vector3.BACK if side.x else Vector3.RIGHT
 				var base:Vector3=n.abs()*P._edge(d.wall,side)+a*u+Vector3.UP*d.y
-				result.append({"base":base,"side":side,"a":a,"n":n,"u":u,"h":h,"t":t,
+				# Keep the longer free return for a service roof across a
+				# lateral jump. Leave room for the capsule on both sides.
+				var sign_u:=1 if band.y-u>u-band.x else -1
+				var room:=maxf(band.y-u,u-band.x)
+				var wing:=minf(room,6.0+float((salt>>9)%7)) if room>=3.1 else 0.0
+				result.append({"wing":wing,"dir":sign_u,"base":base,"side":side,"a":a,"n":n,"u":u,"h":h,"t":t,
 					"top":top if tall else t,"tall":tall,"salt":salt,"entry":base+n*(FRONT+1.9)-a*1.91})
 				count+=1
 				if tall or count>=2:break
@@ -63,7 +68,7 @@ static func _space(k:Vector2i,m:Dictionary,prior:Array,s:Vector2i,t:int,top:int,
 	for prev:Dictionary in prior:
 		if prev.side!=s:continue
 		if prev.t==t:return Vector2.ZERO
-		if prev.top==t:blocked.append(Vector2(prev.u-6,prev.u+6))
+		if prev.top==t:blocked.append(reserved(prev))
 	if s==-P.lot(k).lift_side:
 		var mid:float=(extent.x+extent.y)*0.5
 		blocked.append(Vector2(mid-3,mid+3))
@@ -97,11 +102,15 @@ static func floors(k:Vector2i,t:int) -> Array[Rect2]:
 		slabs=cut
 	return slabs
 
+static func reserved(q:Dictionary) -> Vector2:
+	var room:float=q.wing if q.dir>0 else -q.wing
+	return Vector2(q.u-5.5+minf(0,room),q.u+5.5+maxf(0,room))
+
 static func occupied(k:Vector2i,s:Vector2i,t:int) -> Array[Vector2]:
 	var result:Array[Vector2]=[]
 	for q:Dictionary in routes(k):
 		if q.side==s and (q.t==t or q.top==t):
-			result.append(Vector2(q.u-5.5,q.u+5.5))
+			result.append(reserved(q))
 	return result
 
 static func mount(parent:Node3D,k:Vector2i,t:int) -> void:
@@ -141,7 +150,7 @@ func piece(x:float,y:float,z:float,w:float,h:float,d:float,col:Color,mat:float,g
 
 func build(tint:Color) -> void:
 	var height:float=site.h
-	var rows:=ceili((height-2.42)/1.48)
+	var rows:=ceili((height-2.42)/1.37)
 	var rhythm:int=3+(site.salt>>6)%4
 	var stone:=tint.lightened(0.12)
 	# Twin load-bearing pilasters recessed behind the gripping edges.
@@ -149,7 +158,7 @@ func build(tint:Color) -> void:
 		piece(2.25*sign_x,height-0.42,2.70,3.32,height-0.42,2.70,tint,Parts.CONCRETE,-1)
 		piece(0.41*sign_x,height-0.42,2.35,0.23,height-0.42,2.35,IRON,Parts.METAL,-1)
 	for i in rows:
-		var y:=lerpf(2.42,height,float(i)/rows)
+		var y:=level(i,rows)
 		var belt:=i%rhythm==0
 		if belt:
 			piece(0,y,FRONT,2*HALF,0.37,2.36,stone,Parts.CONCRETE,CORNICE)
@@ -162,6 +171,12 @@ func build(tint:Color) -> void:
 				var x:=hand*(2.15+0.24*((i+int(site.salt))%4))
 				piece(x,y-0.01,FRONT+0.04,1.82 if belt else 1.31,0.109,0.04,RIM,Parts.ROUTE_PAINT)
 				if belt:piece(hand*3.94,y-0.17,FRONT+0.06,0.32,0.09,0.06,LIGHT,Parts.LAMP)
+	if site.wing>0:
+		var first:=mini(5,rows-2)
+		var every:int=9+int((site.salt>>8)%4)
+		for i in range(first,rows-1,every):
+			var width:float=site.wing*(1.0 if i==first else 0.76)
+			house(level(i,rows)+0.16,width,i==first,stone)
 	# The last shelf replaces the inner strip of the gallery. The opening in
 	# front of it leaves room for head, hands and capsule during the pull-up.
 	piece(0,height,FRONT,2*HALF,0.42,FRONT,stone,Parts.DECK,2)
@@ -170,3 +185,32 @@ func build(tint:Color) -> void:
 		piece(0,height+0.93,OPEN+0.34,2*HALF,0.07,0.37,IRON,Parts.METAL)
 	if close:
 		piece(0,height-0.08,FRONT+0.04,6.84,0.1,0.04,LIGHT,Parts.LAMP)
+
+# Compress groups near structural joints while keeping the next hold in reach.
+func level(i:int,rows:int) -> float:
+	var f:=float(i)/rows
+	return lerpf(2.42,site.h,f)+sin(f*TAU*floorf(rows/5.0))*0.13
+
+func house(y:float,w:float,first:bool,col:Color) -> void:
+	var x:float=site.dir*(5.55+w*0.5)
+	var h:=y if first else minf(5.1,y-2.95)
+	piece(x,y,FRONT,w,0.48,FRONT,col,Parts.DECK,2)
+	piece(x,y-0.48,2.28,w-0.28,h-0.48,2.28,IRON,Parts.PANEL,-1)
+	for side:float in [-1,1]:
+		piece(x+side*(w*0.5-0.42),y-0.48,2.94,0.54,h-0.48,0.66,col,Parts.CONCRETE,-1)
+	# The first enclosure can also be entered from the street. Above it
+	# the belts only connect sideways, with a standing surface to rest on.
+	if first:
+		var count:=ceili((y-2.42)/1.40)
+		for j in count:
+			var v:=lerpf(2.42,y,float(j)/count)
+			var width:=minf(3.6,w-0.41)
+			var center:float=x+site.dir*(width-w)*0.46
+			piece(center,v,FRONT,width,0.29,1.03,IRON,Parts.METAL,CORNICE)
+			if close:piece(center,v-0.03,FRONT+0.04,width*0.57,0.08,0.04,RIM,Parts.ROUTE_PAINT)
+	if not close:return
+	piece(x,y-0.13,FRONT+0.055,w-0.4,0.11,0.055,RIM,Parts.ROUTE_PAINT)
+	var vent:=w-1.66
+	for i in 7:
+		piece(x,y-0.92-i*0.38,2.49,vent,0.21,0.21,col.darkened(0.24),Parts.METAL)
+	piece(x,y-0.58,2.46,vent*0.71,0.10,0.18,LIGHT,Parts.LAMP)

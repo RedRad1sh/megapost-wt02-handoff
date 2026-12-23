@@ -151,3 +151,20 @@ static func side_grips(m, edge: Dictionary, side: float) -> Array[Dictionary]:
 			if not found.any(func(existing: Dictionary) -> bool: return (existing.lip as Vector3).distance_to(other.lip) < 0.20): found.append(other)
 			if found.size() == 5: return found
 	return found
+
+## Probe the return of the very same projecting sill. Never pivot through a
+## seam to another object or around the edge of a wall without a handhold.
+static func corner(m,edge:Dictionary,along:Vector3) -> Dictionary:
+	if edge.kind!=CORNICE:return {}
+	var n:Vector3=edge.normal
+	var probe:Vector3=edge.lip-n*0.68-Vector3.UP*0.14
+	var hit:Dictionary=m.raycast(probe+along*1.05,probe)
+	if hit.is_empty() or hit.rid!=edge.rid or hit.shape!=edge.shape:return {}
+	var next:=edge_from_hit(m,hit,edge.lip.y-0.05,edge.lip.y+0.05)
+	if next.is_empty() or along.dot(next.normal)<0.98:return {}
+	var distance:float=(next.lip-edge.lip).dot(along)
+	if distance<0.22 or distance>m.tuning.ledge_shimmy_step_distance+0.26:return {}
+	var pivot:Vector3=edge.hang+along*(distance+STANDOFF)
+	if not clear(m.body,edge.hang,pivot) or not clear(m.body,pivot,next.hang):return {}
+	next.pivot=pivot
+	return next
