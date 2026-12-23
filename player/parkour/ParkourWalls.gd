@@ -283,7 +283,7 @@ func approach_turn_pending() -> bool:
 
 
 func try_start_wallrun_or_climb(forward_input: float, strafe_input: float) -> bool:
-	var normal := _climb_normal(forward_input)
+	var normal := Vector3.ZERO if m.wall_jumps.active else _climb_normal(forward_input)
 	if not normal.is_zero_approx():
 		start_wallclimb(normal)
 		return true
@@ -316,6 +316,8 @@ func try_start_wallrun_or_climb(forward_input: float, strafe_input: float) -> bo
 		if last_wall_normal != Vector3.ZERO and hn.dot(last_wall_normal) > 0.85:
 			continue
 		var into_wall: float = -hv.dot(hn)
+		if not m.wall_jumps.allows_run(m.clock, into_wall):
+			continue
 		var input_world: Vector3 = fwd * forward_input + m.right() * strafe_input
 		var pushing: bool = -input_world.dot(hn) > 0.15
 		if into_wall < -0.2 and not pushing:
@@ -403,6 +405,7 @@ func tick_wallrun(delta: float, forward_input: float, strafe_input: float, jump_
 		m.body.velocity = launch
 		chain += 1
 		m.air_peak_y = m.body.global_position.y
+		m.wall_jumps.launch(wall_normal)
 		m.ev(&"wallrun_jump", {"out": out})
 		m.setState(m.S.AIR)
 		m.move()
@@ -489,6 +492,7 @@ func tick_wallclimb(delta: float, forward_input: float, strafe_input: float, jum
 			wall_normal.z * t.wallclimb_kick_back_speed)
 		last_wall_normal = wall_normal
 		m.air_peak_y = m.body.global_position.y
+		m.wall_jumps.launch(wall_normal)
 		m.ev(&"wallclimb_kick_180", {})
 		m.setState(m.S.AIR)
 		m.move()
@@ -619,6 +623,7 @@ func tick_ledge_hang(delta: float, forward_input: float, strafe_input: float, ju
 	if jump_pressed and looking_away:
 		release_ledge()
 		body.velocity = kick * t.wallclimb_kick_back_speed + Vector3.UP * 5.2
+		m.wall_jumps.launch(ledge_normal)
 		m.ev(&"ledge_kick_back", {"direction": kick})
 		m.move()
 		return

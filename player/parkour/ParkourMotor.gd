@@ -15,6 +15,7 @@ enum S { GROUND, AIR, DODGE, SLIDE, WALLRUN, WALLCLIMB, LEDGE_HANG, LEDGE_PULLUP
 var body: CharacterBody3D
 var tuning: FaithTuning
 var walls: ParkourWalls
+var wall_jumps := preload("res://player/parkour/WallJumpChain.gd").new()
 var coach_ride := preload("res://player/parkour/CoachRide.gd").new()
 
 var state: S = S.GROUND
@@ -100,6 +101,7 @@ func start() -> void:
 
 func reset_after_warp() -> void:
 	coach_ride.reset()
+	wall_jumps.reset()
 	# Только следующий move_and_slide может подтвердить опору в новой точке.
 	turn_180_active = false
 	turn_180_elapsed = 0.0
@@ -171,6 +173,7 @@ func setState(next_state: S) -> void:
 	prev_state = state
 	_slide_rise = state == S.SLIDE and next_state in [S.GROUND, S.AIR]
 	if next_state != S.AIR:
+		wall_jumps.reset()
 		is_coiling = false
 	if next_state != S.GROUND or state not in [S.AIR, S.SLIDE]:
 		_clear_jump_windows()
@@ -196,6 +199,7 @@ func turn_180_running() -> bool:
 ## Только применение позы и капсулы — для ветвей, где движением управляет не мотор
 ## (лестница, граппл): иначе взгляд замирает, пока курьер лезет.
 func apply_only(delta: float) -> void:
+	wall_jumps.reset()
 	_clear_jump_windows()
 	_crouch_was_held = Input.is_action_pressed(CROUCH_KEY)
 	var ext_yaw: float = body.global_rotation.y
@@ -463,6 +467,10 @@ func _tick_air(delta: float, f_in: float, s_in: float, jump_hit: bool, jump_held
 	body.velocity.y -= tuning.gravity * delta
 	air_peak_y = maxf(air_peak_y, body.global_position.y)
 
+	if wall_jumps.active and (jump_hit or (turn_hit and jump_held)):
+		wall_jumps.request(clock, tuning.wall_jump_buffer)
+	if wall_jumps.pending(clock):
+		turn_hit = false
 	if prev_state == S.WALLRUN and not turn_hit and not turn_180_active:
 		walls.finish_side_turn(delta)
 	if jump_hit and was_jump_grounded and body.velocity.y > 0.0:
@@ -503,10 +511,13 @@ func _tick_air(delta: float, f_in: float, s_in: float, jump_hit: bool, jump_held
 			if walls.try_start_wallrun_or_climb(f_in, s_in):
 				return
 
+	var incoming := hvel()
 	move()
 	if body.is_on_floor():
 		is_coiling = false
 		_handle_touchdown(was_jump_grounded)
+	elif wall_jumps.after_move(self, incoming):
+		_clear_jump_windows()
 
 
 # ------------------------------------------------------------------ 7. SLIDE

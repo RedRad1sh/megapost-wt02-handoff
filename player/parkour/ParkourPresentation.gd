@@ -5,11 +5,13 @@ const S := ParkourMotor.S
 const V := ParkourWalls.VKind
 const LIBRARY_PATH := "res://assets/models/courier/anim/TravelActions.tres"
 const SLIDE_EXIT_TIME := 0.18
+const REBOUND_TIME := 0.25
 var phase := -1.0 # normalized sample, -1 = normal playback
 var rate := 1.0
 var _one := ""
 var _owner := -1
 var _remaining := 0.0
+var _rebound := false
 var _was_pipe := false
 var _pipe_age := 0.0
 var _previous_state := -1
@@ -28,9 +30,18 @@ func reset() -> void:
 
 func _hold(clip: String, state: int, duration: float) -> void:
 	_one = clip; _owner = state; _remaining = duration
+	_rebound = false
 
 func on_move(event: StringName, info: Dictionary, m: ParkourMotor) -> void:
 	match event:
+		&"wall_rebound":
+			var normal: Vector3 = info.normal
+			var side := normal.dot(m.right())
+			var clip := "travel/KickAway"
+			if absf(side) > 0.6:
+				clip = "pov/WallRun_Jump_L" if side > 0.0 else "pov/WallRun_Jump_R"
+			_hold(clip, S.AIR, REBOUND_TIME)
+			_rebound = true
 		&"wallrun_jump":
 			_hold("pov/WallRun_Jump_L" if m.walls.wall_side < 0 else "pov/WallRun_Jump_R", S.AIR, .42)
 		&"wallclimb_kick_180", &"ledge_kick_back": _hold("travel/KickAway", S.AIR, .34)
@@ -114,7 +125,10 @@ func choose(p, m: ParkourMotor, dt: float, body_offset_y := 0.0) -> String:
 		_one = ""; phase = fposmod(p._ladder.to_local(p.global_position + Vector3.UP * body_offset_y).y / .60, 1.0); return "travel/Ladder"
 	if _one != "":
 		if _owner == st and _remaining > 0.0:
-			if _one == "pov/Slide_Exit":
+			if _rebound:
+				# Restart even if the previous kick used the same clip.
+				phase = 1.0 - _remaining / REBOUND_TIME
+			elif _one == "pov/Slide_Exit":
 				if p.crouching:
 					_one = ""
 					return ""

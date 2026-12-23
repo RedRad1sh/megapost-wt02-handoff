@@ -114,6 +114,12 @@ const SPRINT_TIME := 1.95
 @export var wallclimb_kick_up_height: float = 2.5
 @export var wallclimb_kick_back_speed: float = 5.4
 
+@export_group("Wall jump chain")
+## Повторный толчок требует отдельного ввода и касания другой стены.
+@export var wall_jump_up_speed := 6.8
+@export_range(0.0, 0.3, 0.01) var wall_jump_buffer := 0.16
+@export_range(0.0, 0.3, 0.01) var wall_jump_grace := 0.18
+
 @export_group("Ledge Hang & Shimmy (TdMove_Grab)")
 ## Задержка после хвата перед тем, как можно двигаться вбок по уступу (0.6 с).
 @export var ledge_shimmy_delay: float = 0.6
