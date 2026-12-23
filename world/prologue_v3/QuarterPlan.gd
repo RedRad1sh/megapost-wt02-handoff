@@ -118,4 +118,5 @@ static func _supports(site: Dictionary) -> Dictionary:
 			if span[0].intersects(pair[0]): cap = minf(cap,span[1])
 		if cap>pair[1]+24:
 			site.crowns.append([pair[0],pair[1],cap])
+	site.courier_route = preload("res://world/city/CourierLinks.gd").dock_route(site)
 	return site

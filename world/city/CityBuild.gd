@@ -10,6 +10,7 @@ const Dispatch := preload("res://world/events/DispatchDock.gd")
 const Line := preload("res://world/events/FreightLine.gd")
 const Vent := preload("res://world/events/VentLink.gd")
 const Exchange := preload("res://world/events/ExchangeSite.gd")
+const Links := preload("res://world/city/CourierLinks.gd")
 const Viaduct := preload("res://world/city/Viaduct.gd")
 const Works := preload("res://world/city/CivilWorks.gd")
 const C := preload("res://world/city/CityConfig.gd")
@@ -545,6 +546,9 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 	J.prof["w_warren"] = float(J.prof.get("w_warren", 0.0)) + float(t3 - t2) / 1000.0
 
 	var gaps := P.gallery_gaps(key, t)
+	var next:Dictionary=dock.get("courier_route",{})
+	if next.has("gate") and next.dest==Vector3i(key.x,t,key.y):
+		gaps[-next.side].append(next.gate)
 	Bypass.walk(key,t,solids,gaps)
 	# Extend a local copy only. Each opening already has a solid return landing.
 	var service_gaps := TransferPipe.parapet_gaps(key,t)
@@ -611,6 +615,9 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 			var routes:Array=parent.get_meta(&"dispatch_routes",[])
 			routes.append(dispatch)
 			parent.set_meta(&"dispatch_routes",routes)
+		if not next.is_empty() and dock.a==key and dock.t==t and dock.axis==b.axis:
+			flank=next
+			Links.Span.new(parts,solids,next,true).build(parent)
 		var line:=Line.plan(b,flank,dock)
 		if not line.is_empty():
 			flank=line

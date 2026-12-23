@@ -37,6 +37,7 @@ var parcel_display: Node3D
 var parcel_hit: CollisionShape3D
 var started := false
 var on_city_network := false
+var next_point := Vector3.INF
 var last_pos: Vector3
 var last_view: Vector3
 var player: CharacterBody3D
@@ -177,6 +178,10 @@ func _physics_process(dt: float) -> void:
 		return
 	var p := q.to_local(player.global_position)
 	order.tick(dt)
+	# Resolve on the first live tick after acceptance (including restored
+	# saves). The next address is a place, not a second copy of the parcel.
+	if order.state == "done" and next_point == Vector3.INF:
+		next_point = $WorldStreamer.ensure_destination(site.courier_route.dest)
 	if order.state == "intake" and q.shutter.visible:
 		q.open_exit(order.elapsed)
 	if not last_pos.is_equal_approx(player.position) or not last_view.is_equal_approx(player.camera.global_basis.z):

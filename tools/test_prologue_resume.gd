@@ -83,6 +83,8 @@ func run() -> void:
 	check(scene.player.is_on_floor() and scene.recovery.current_checkpoint_id()==&"Receiver" and not scene.q.shutter.visible,"receiver and open exit")
 	for i in 265: await physics_frame
 	check(scene.order.state=="done" and not visual.get_node("Box").visible and not scene.order.take(),"completion after restart")
+	var stream=scene.get_node("WorldStreamer")
+	check(stream.get_delivery_cell()==scene.site.courier_route.dest and scene.next_point.is_finite(),"next address after restart")
 	check(not game.is_modal_open() and game.active_parcel==null and before==book.visited_cells.size() and deliveries==book.deliveries_total,"main journal, order and dialogue remain separate")
 	await unload()
 	DirAccess.remove_absolute(slot)
