@@ -552,7 +552,7 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 	var next:Dictionary=dock.get("courier_route",{})
 	if next.has("gate") and next.dest==Vector3i(key.x,t,key.y):
 		gaps[-next.side].append(next.gate)
-	Bypass.walk(key,t,solids,gaps)
+	Bypass.walk(key,t,solids,gaps,parent)
 	# Extend a local copy only. Each opening already has a solid return landing.
 	var service_gaps := TransferPipe.parapet_gaps(key,t)
 	if not service_gaps.is_empty():

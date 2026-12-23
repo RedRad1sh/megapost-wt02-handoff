@@ -1,5 +1,6 @@
 extends "res://tools/VerifyCourierSpans.gd"
 ## godot --headless --fixed-fps 60 --path . -s tools/VerifyCourierNetwork.gd
+const Guide=preload("res://world/parkour/RouteWayfinding.gd")
 const P=Links.P
 const C=Links.C
 
@@ -39,7 +40,7 @@ func survey() -> Array:
 					cuts[route.cut]=true
 	print("Network 11x11 links=",total," level=",flat," central 5x5 +1/-1 linked=",sampled.size(),"/",open," cuts=",cuts.keys())
 	if C.SEED==418273 and C.LAYOUT_VERSION==4 and C.COURIER_LINKS:
-		check(sampled.size()>=6 and cuts.size()==3 and flat>0,"Central connectivity")
+		check(sampled.size()>=8 and cuts.size()==3 and flat>0,"Central connectivity")
 	return sampled
 
 func load_pair(link:Dictionary) -> void:
@@ -64,6 +65,14 @@ func load_pair(link:Dictionary) -> void:
 	terrain.add_child(Build.solids_body(solids,Vector3.ZERO))
 	world.add_child(terrain)
 	await ticks(3)
+	for step:int in [1,-1]:
+		var p:Vector3=q.origin+q.x*2.0 if step>0 else q.origin+q.x*(q.length-2)+Vector3.UP*q.rise
+		var choice:=Guide.nearest(p,[{"node":terrain}])
+		check(choice.get("kind")==&"courier_spans" and choice.rise==q.rise*step and not Guide.legend(choice).is_empty(),"Wrong gallery marker")
+		var other:=Node3D.new()
+		other.set_meta(&"parkour_routes",[{"entry":p+Vector3.UP*C.TIER_STEP}])
+		check(Guide.nearest(p,[{"node":other}]).is_empty(),"Marker through ceiling")
+		other.free()
 
 func run() -> void:
 	root.add_child(world)

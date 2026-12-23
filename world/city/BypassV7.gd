@@ -180,10 +180,14 @@ static func mass(parts: Parts, k: Vector2i, t: int, near: bool) -> void:
 		var q := plan(k,s,t)
 		if not q.is_empty(): build(q,parts,[],near)
 
-static func walk(k: Vector2i, t: int, solids: Array, gaps: Dictionary) -> void:
+static func walk(k: Vector2i, t: int, solids: Array, gaps: Dictionary, parent: Node3D=null) -> void:
 	for side: Vector2i in P.SIDES:
 		var owner := side.x+side.y>0
 		var q := plan(k if owner else k+side,side if owner else -side,t)
 		if q.is_empty(): continue
 		gaps[side].append(q.gate)
 		if owner: build(q,null,solids,true)
+		if parent:
+			var entries:Array=parent.get_meta(&"bypass_entries",[])
+			entries.append({"entry":q.origin+q.dir*(0.0 if owner else q.length)-q.side})
+			parent.set_meta(&"bypass_entries",entries)

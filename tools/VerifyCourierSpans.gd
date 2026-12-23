@@ -46,7 +46,8 @@ func bypass(reverse:bool) -> void:
 	var m:float=q.mid
 	var z:float=-10.5-float((int(q.roll)>>5)%4)
 	var end:float=q.length
-	var sx:=end-2 if reverse else 2.0
+	var inset:=2.0 if q.has("flank") else -2.0
+	var sx:=end-inset if reverse else inset
 	var dx:float=-1 if reverse else 1
 	await reset_route(sx,q.rise if reverse else 0.0,0)
 	for pt in [Vector2(m-11*dx,0),Vector2(m-11*dx,z),Vector2(m+11*dx,z),Vector2(m+11*dx,0),Vector2(end-sx,0)]:
@@ -72,7 +73,11 @@ func direct() -> void:
 
 func shaft() -> void:
 	var m:float=q.mid
-	await reset_route(m-10,q.low,0)
+	if q.has("flank"):
+		await reset_route(m-10,q.low,0)
+	else:
+		await reset_route(-2,0,0)
+		if not await reach(m-10,0):return
 	if not await reach(m,0,false):return
 	if not await reach(m,4.8,false):return
 	release()
@@ -105,6 +110,12 @@ func shaft() -> void:
 	release()
 	print("CLIMB ",local_pos()," high=",q.high," state=",motor.state)
 	check(player.is_on_floor() and absf(local_pos().y-q.high)<0.10,"Missed shaft lip")
+	if not q.has("flank"):
+		if not await reach(m+5,0,false):return
+		if not await reach(q.length+2,0):return
+		release()
+		await ticks(12)
+		check(player.is_on_floor() and absf(local_pos().y-q.rise)<0.12,"Shaft exit gate")
 
 func install(site:Dictionary) -> void:
 	if terrain: terrain.free()

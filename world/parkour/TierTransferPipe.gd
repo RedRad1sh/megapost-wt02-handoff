@@ -26,6 +26,9 @@ static func parapet_gaps(key:Vector2i,tier:int) -> Dictionary:
 static func _landing(parts:Parts,solids:Array,parent:Node3D,s:Dictionary,upper:bool) -> void:
 	var k:=Kit.new(); k.parts=parts; k.solids=solids; k.base=s.high_lip if upper else s.low_lip
 	k.along=s.along; k.normal=s.normal
+	var entries:Array=parent.get_meta(&"pipe_landings",[])
+	entries.append({"entry":k._p(2.5,0,0),"rise":(s.low_lip.y-s.high_lip.y)*(1 if upper else -1)})
+	parent.set_meta(&"pipe_landings",entries)
 	var depth:float=s.v if upper else float(s.v)-float(s.stagger)
 	var left:=0.62 if upper else Plan.LOWER_GATE.x
 	var right:=Plan.UPPER_GATE.y

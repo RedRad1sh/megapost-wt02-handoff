@@ -26,8 +26,9 @@ static func _exclude(key:Vector2i, t:int, side:Vector2i, blocked:Array[Vector2])
 		blocked.append(gap+Vector2(-MARGIN,MARGIN))
 	for gap:Vector2 in Vent.Transfer.parapet_gaps(key,t).get(side,[]):
 		blocked.append(gap+Vector2(-8,8))
-	for hole:Rect2 in P.lift_holes(key,t):
-		blocked.append(Vector2(hole.position[axis]-6,hole.end[axis]+6))
+	if P.lot(key).lift_side==side:
+		for hole:Rect2 in P.lift_holes(key,t):
+			blocked.append(Vector2(hole.position[axis]-6,hole.end[axis]+6))
 	var f:=Vent.Routes.at(key,t)
 	var g:=Vent.Grips.at(key,t,d)
 	for row in [[f,"footprint"],[g,"bounds"]]:
@@ -142,7 +143,7 @@ static func _fit(k:Vector2i,s:Vector2i,t:int,tier:int,roll:int) -> Dictionary:
 	if length<(92 if t==tier else 121) or length>235 or P.lot(b).get("colossus",false):return {}
 	var ra:Rect2=start.wall
 	var rb:Rect2=end.wall
-	var window:=Vector2(maxf(ra.position[axis],rb.position[axis])+10.0,minf(ra.end[axis],rb.end[axis])-10.0)
+	var window:=Vector2(maxf(ra.position[axis],rb.position[axis])+7.0,minf(ra.end[axis],rb.end[axis])-7.0)
 	if window.y<=window.x:return {}
 	var banned:Array[Vector2]=[]
 	for pair in [[k,s,t],[b,-s,tier]]:
@@ -180,6 +181,7 @@ static func _fit(k:Vector2i,s:Vector2i,t:int,tier:int,roll:int) -> Dictionary:
 	for i in [lo-1,lo]:
 		var brace:=P.strut(first,dir,i)
 		if not brace.is_empty() and (i==lo or brace.rise!=0):
+			if t==tier and brace.rise==0 and brace.y-0.5*brace.thick>start.y+18.0:continue
 			var w:float=brace.width*0.5+18
 			banned.append(Vector2(brace.lateral-w,brace.lateral+w))
 	var tr:={} if t==tier else P.trunk(first,dir,lo)

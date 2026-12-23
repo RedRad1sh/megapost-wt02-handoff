@@ -1,5 +1,7 @@
 extends RefCounted
 ## Указатель только по запросу, без непрерывного обхода сцены и без постоянного HUD.
+const City := preload("res://world/city/CityPlan.gd")
+const Span := preload("res://world/city/CourierSpan.gd")
 const KIT := preload("res://world/parkour/FacadeRouteKit.gd")
 
 static func place_legend(parent: Node3D, route: Dictionary, origin: Vector3) -> void:
@@ -19,33 +21,82 @@ static func place_legend(parent: Node3D, route: Dictionary, origin: Vector3) -> 
 	label.transform = Transform3D(basis,(route.legend_at as Vector3)-origin)
 	parent.add_child(label)
 
+# Query only on L. Prefer entrances on the player's gallery. Keep a small
+# margin at lot boundaries for players approaching from a bridge.
+static func nearest(at:Vector3,chunks:Array) -> Dictionary:
+	var best:={}
+	var near:=INF
+	for data:Dictionary in chunks:
+		var holder:Node3D=data.node
+		var options:=[]
+		for key:StringName in [&"parkour_routes",&"facade_grip_routes",&"pipe_landings",&"bypass_entries"]:
+			for r:Dictionary in holder.get_meta(key,[]):
+				options.append({"entry":r.entry,"kind":key,"rise":r.get("rise",0)})
+		for route:Dictionary in holder.get_meta(&"courier_spans",[]):
+			for sign_x:int in [1,-1]:
+				var p:Vector3=route.origin+route.x*2.0
+				if sign_x<0:p=route.origin+route.x*(route.length-2)+Vector3.UP*route.rise
+				if route.has("flank"):p+=route.z*8.0
+				options.append({"entry":p,"kind":&"courier_spans","rise":route.rise*sign_x,"cut":route.cut,"forward":sign_x>0})
+		for opt:Dictionary in options:
+			var p:Vector3=opt.entry
+			var distance:=p.distance_to(at)
+			if distance>=near or absf(at.y-p.y)>8:continue
+			if distance>28 and City.lot_of(p)!=City.lot_of(at):continue
+			near=distance
+			best=opt
+			best.owner=holder
+			best.distance=distance
+	return best
+
+static func legend(opt:Dictionary) -> String:
+	var climb:=int(opt.rise)
+	var end:="   %+d м" % climb if climb!=0 else ""
+	match opt.kind:
+		&"pipe_landings":return "СТОЯК"+end+"\nE   ·   W / S"
+		&"bypass_entries":return "КАБЕЛЬНАЯ ТРАССА\nПРЫЖОК   ·   СТЕНА   ·   ХВАТ"
+		&"courier_spans":
+			var move:="ПРЫЖОК"
+			if opt.cut==Span.Cut.WALL:move="БЕГ ПО СТЕНЕ"
+			if opt.cut==Span.Cut.SHAFT:move="СЕРИЯ ОТСКОКОВ" if opt.forward else "СПУСК"
+			return "ГАЛЕРЕЯ"+end+"\n"+move+"   /   ОБХОД"
+		&"facade_grip_routes":return "ФАСАДНЫЕ ЗАЦЕПЫ\nПРОБЕЛ / W — ВЫШЕ"
+	return "КУРЬЕРСКИЙ ХОД\n▬  ХВАТ   »  ОТСКОК   ↕  ТРУБА"
+
 static func toggle(streamer: Node3D) -> void:
 	var existing := streamer.get_node_or_null("CourierRouteBeacon")
 	if existing != null:
-		existing.queue_free(); return
+		existing.queue_free()
+		return
 	var player := streamer.get("player") as Node3D
 	if not is_instance_valid(player): return
-	var best: Dictionary = {}; var near := INF
-	var owner_chunk: Node3D
-	var grips := false
-	for data: Dictionary in streamer.get("walk").current.values():
-		var holder: Node3D = data.node
-		for key: StringName in [&"parkour_routes", &"facade_grip_routes"]:
-			for r: Dictionary in holder.get_meta(key, []):
-				var dist := player.global_position.distance_squared_to(r.entry)
-				if dist < near:
-					near=dist; best=r; owner_chunk=holder; grips=key==&"facade_grip_routes"
+	var best:=nearest(player.global_position,streamer.get("walk").current.values())
 	var gm := streamer.get_node_or_null("/root/GameManager")
 	if best.is_empty():
-		if gm: gm.emit_signal(&"status_message","Размеченных ходов на загруженных галереях поблизости нет")
+		if gm: gm.emit_signal(&"status_message","На этой галерее поблизости нет размеченных ходов")
 		return
-	var label := Label3D.new(); label.name="CourierRouteBeacon"
-	label.text="ФАСАДНЫЕ ЗАЦЕПЫ\nПРОБЕЛ / W — ВЫШЕ" if grips else "КУРЬЕРСКИЙ ХОД\n▬  ХВАТ   »  ОТСКОК   ↕  ТРУБА"
-	label.modulate=KIT.GRAB; label.outline_size=8; label.font_size=32; label.pixel_size=0.0011
-	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED; label.fixed_size=true; label.no_depth_test=true; label.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	streamer.add_child(label); label.global_position=(best.entry as Vector3)+Vector3.UP*1.8
-	# Removing the owning Walk chunk also clears the marker; never point at unloaded routes.
-	owner_chunk.tree_exiting.connect(label.queue_free,CONNECT_ONE_SHOT)
+	var label := Label3D.new()
+	label.name="CourierRouteBeacon"
+	label.text=legend(best)
+	label.modulate=KIT.GRAB
+	label.outline_size=8
+	label.font_size=32
+	label.pixel_size=0.0011
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.fixed_size=true
+	label.no_depth_test=true
+	label.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	streamer.add_child(label)
+	label.global_position=(best.entry as Vector3)+Vector3.UP*1.8
+	best.owner.tree_exiting.connect(label.queue_free,CONNECT_ONE_SHOT)
 	if gm:
-		var hint := "Фасадные зацепы: %d м. Прыгни к нижней кромке. W или пробел — выше, Ctrl — отпустить." if grips else "Курьерский ход: %d м. Жёлтая кромка — хват, бирюзовые шевроны — отскок. Синяя труба: держать E, W — вверх, S — вниз."
-		gm.emit_signal(&"status_message", hint % roundi(sqrt(near)))
+		var hint:String=label.text.replace("\n","   ·   ")
+		var settings:=streamer.get_node_or_null("/root/GameSettings")
+		if settings and best.kind==&"courier_spans" and best.cut==Span.Cut.SHAFT and best.forward:
+			hint="Шахта   ·   %s + %s, затем %s у каждой стены   ·   Сбоку обход" % [
+				settings.binding_label("parkour_turn_180"),settings.binding_label("jump"),settings.binding_label("jump")]
+		elif best.kind==&"facade_grip_routes":
+			hint="Прыгни к нижней кромке. W или пробел — выше, Ctrl — отпустить."
+		elif best.kind==&"parkour_routes":
+			hint="Жёлтая кромка — хват, бирюзовые шевроны — отскок. Синяя труба — держать E, W — вверх, S — вниз."
+		gm.emit_signal(&"status_message","%d м   ·   %s" % [roundi(best.distance),hint])
