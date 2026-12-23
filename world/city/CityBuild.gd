@@ -32,6 +32,7 @@ const Freight := preload("res://world/freight/FreightSites.gd")
 const Wardens := preload("res://world/warden/WardenSites.gd")
 const CourierRoutes := preload("res://world/parkour/FacadeRoutes.gd")
 const TransferPipe := preload("res://world/parkour/TierTransferPipe.gd")
+const Ascent := preload("res://world/parkour/FacadeAscent.gd")
 const FacadeGrips := preload("res://world/parkour/FacadeGrips.gd")
 
 const Street := preload("res://world/city/StreetPlan.gd")
@@ -94,6 +95,7 @@ static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void
 			for nest in Res.nests(key, t):
 				ResBuild.build(parts, solids, nest)
 		parts.collide = true
+	Ascent.mass(key,parts,solids,near)
 	_high_links(parts, key, tint, near)
 	_beacons(parts, key, l)
 	# Рельеф граней строится отдельными шагами (faces()), чтобы не было пиков кадра.
@@ -358,7 +360,7 @@ static func _span_rect(b: Dictionary) -> Rect2:
 static func _gallery_slab(parts: Parts, key: Vector2i, t: int) -> void:
 	var d := P.deck(key, t)
 	var y := float(d.y)
-	for rect in P.gallery_rects(key, t):
+	for rect in Ascent.floors(key, t):
 		parts.box(Vector3(rect.get_center().x, y - SLAB * 0.5, rect.get_center().y), Vector3(rect.size.x, SLAB, rect.size.y), DECK_TINT, Parts.DECK)
 
 
@@ -519,12 +521,13 @@ static func walk(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, t: 
 	if d.is_empty():
 		return
 	var y := float(d.y)
-	for rect in P.gallery_rects(key, t):
+	for rect in Ascent.floors(key, t):
 		solids.append([Vector3(rect.size.x, SLAB, rect.size.y), Transform3D(Basis.IDENTITY, Vector3(rect.get_center().x, y - SLAB * 0.5, rect.get_center().y))])
 	# Парапет по внешнему краю галереи с разрывами под мосты и площадку.
 	var o: Rect2 = (d.wall as Rect2).grow(float(d.depth))
 	CourierRoutes.build_for_tier(parts,solids,parent,key,t)
 	TransferPipe.build_for_tier(parts,solids,parent,key,t)
+	Ascent.mount(parent,key,t)
 	FacadeGrips.build_for_tier(parts,solids,parent,key,t,d)
 	if Facade.enabled(key):
 		Facade.gallery(parts,key,t,d)

@@ -4,6 +4,7 @@ const STANDOFF := 0.44
 const HANG_HEIGHT := 1.75
 const NO_GRIP := -1
 const GRIP_ONLY := 1
+const CORNICE := 3
 const CLEARANCE := 0.12
 
 static func mark(hit: Dictionary) -> int:
@@ -50,7 +51,7 @@ static func still_there(m, edge: Dictionary) -> bool:
 	return not hit.is_empty() and hit.rid == edge.rid and hit.shape == edge.shape and (hit.normal as Vector3).dot(n) > 0.92
 
 static func landing(m, edge: Dictionary) -> Vector3:
-	if int(edge.kind) == GRIP_ONLY: return Vector3.INF
+	if int(edge.kind) in [GRIP_ONLY,CORNICE]: return Vector3.INF
 	var lip: Vector3 = edge.lip
 	var n: Vector3 = edge.normal
 	var center := lip - n * 0.53

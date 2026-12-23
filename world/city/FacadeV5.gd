@@ -2,6 +2,7 @@ extends RefCounted
 ## Стены, внешние залы и входы. Крупные тела и их проёмы одинаковы для обоих LOD.
 const P := preload("res://world/city/CityPlan.gd")
 const C := preload("res://world/city/CityConfig.gd")
+const Ascent := preload("res://world/parkour/FacadeAscent.gd")
 const Street := preload("res://world/city/StreetV6.gd")
 const A := preload("res://world/city/FacadePlanV5.gd")
 const Parts := preload("res://world/city/CityParts.gd")
@@ -116,6 +117,9 @@ static func face(parts: Parts,k: Vector2i,vi: int,v: Dictionary,s: Vector2i,near
 			code = role
 		var depth := minf(depth_limit,lerpf(3.2,9.8,A.draw(k,salt,7604)))
 		var bands: Array[Vector2] = []
+		for q:Dictionary in Ascent.routes(k):
+			if q.side==s and absf(q.u-u)<w*0.5+5.45:
+				bands.append(Vector2(q.base.y-1.0,q.base.y+q.h+3.0))
 		for b: Rect2 in m.block[s]:
 			if b.position.x < u+w*0.5+0.3 and b.end.x > u-w*0.5-0.3:
 				bands.append(Vector2(b.position.y,b.end.y))
@@ -554,7 +558,7 @@ static func gallery(p: Parts,k: Vector2i,tier: int,deck: Dictionary) -> void:
 		var a := axis.x
 		var b := axis.y
 		var frame := Wall.new(p,s,P._edge(wall,s),true,IRON)
-		var holes: Array[Vector2] = []
+		var holes:=Ascent.occupied(k,s,tier)
 		var placed:=false
 		for group: Array in [m.doors[s],m.lift[s]]:
 			for mask: Rect2 in group:

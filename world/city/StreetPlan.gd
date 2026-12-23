@@ -72,6 +72,7 @@ static func deck(k:Vector2i,t:int,d:Dictionary,gaps:Dictionary) -> Array:
 		if s==P.lot(k).lift_side or P._drum_blocks(k,s,y): continue
 		if not Sites.has_clear_band(k,s,y+0.07,y+3.0): continue
 		var banned:Array[Vector2]=[]
+		for mask in F.Ascent.occupied(k,s,t): banned.append(mask+Vector2(-1,1))
 		for gap:Vector2 in gaps[s]:
 			banned.append(gap+Vector2(-4.3,4.3))
 		for area:Rect2 in m.doors[s]:

@@ -29,9 +29,9 @@ static func nearest(at:Vector3,chunks:Array) -> Dictionary:
 	for data:Dictionary in chunks:
 		var holder:Node3D=data.node
 		var options:=[]
-		for key:StringName in [&"parkour_routes",&"facade_grip_routes",&"pipe_landings",&"bypass_entries"]:
+		for key:StringName in [&"climb_bays",&"parkour_routes",&"facade_grip_routes",&"pipe_landings",&"bypass_entries"]:
 			for r:Dictionary in holder.get_meta(key,[]):
-				options.append({"entry":r.entry,"kind":key,"rise":r.get("rise",0)})
+				options.append({"entry":r.entry,"kind":key,"rise":r.get("rise",0),"tall":r.get("tall",false)})
 		for route:Dictionary in holder.get_meta(&"courier_spans",[]):
 			for sign_x:int in [1,-1]:
 				var p:Vector3=route.origin+route.x*2.0
@@ -50,9 +50,10 @@ static func nearest(at:Vector3,chunks:Array) -> Dictionary:
 	return best
 
 static func legend(opt:Dictionary) -> String:
-	var climb:=int(opt.rise)
+	var climb:=roundi(opt.rise)
 	var end:="   %+d м" % climb if climb!=0 else ""
 	match opt.kind:
+		&"climb_bays":return ("ВЕРХНЯЯ ГАЛЕРЕЯ" if opt.tall else "КРЫША КОНСОЛИ")+end+"\nПРЫЖОК   ·   W ВВЕРХ   ·   A / D ВБОК"
 		&"pipe_landings":return "СТОЯК"+end+"\nE   ·   W / S"
 		&"bypass_entries":return "КАБЕЛЬНАЯ ТРАССА\nПРЫЖОК   ·   СТЕНА   ·   ХВАТ"
 		&"courier_spans":
