@@ -5,8 +5,6 @@ enum Cut { JOINT, WALL, SHAFT }
 const HALF := 3.8
 const RUN := 18.0
 const END := 7.0
-const LIP := Color("#ded8b0")
-const GLAZE := Color("#72b6bd")
 
 static func layout(origin:Vector3, x:Vector3, z:Vector3, length:float, rise:float, roll:int, cut:int, tone:Color) -> Dictionary:
 	var run := length * 0.5 - RUN - END
@@ -111,11 +109,6 @@ func _joint(a:float,b:float,y:float) -> void:
 	block(a-8.48,b+8.37,y+5.6,y+6.58,face-0.32,HALF+2.7,stone)
 	for x:float in [a-6.9,b+5.55]:
 		block(x,x+1.35,y-5.31,y+5.46,HALF+2.3,HALF+3.13,shadow)
-	for x:float in [a-0.47,b+0.28]:
-		block(x,x+0.19,y+0.008,y+0.022,-2.4,face-0.19,LIP,Parts.METAL,false)
-	for i in 5:
-		var x:=lerpf(a-3,b+3,i*0.25)
-		block(x-0.6,x+0.6,y+1.42,y+1.56,face-0.04,face,GLAZE if run else STEEL,Parts.METAL,false)
 	# Recessed tie between abutments leaves a clear break in the deck.
 	block(a-0.25,b+0.25,y-5.16,y-4.3,-2.6,face-0.07,STEEL,Parts.METAL)
 	# Two staggered bearing shoes let a missed jump climb back onto the deck.
@@ -136,7 +129,4 @@ func _well(a:float,b:float,y:float,h:float) -> void:
 	block(a-3.2,b+6.3,y-4.28,h+3.8,7.7,9.3,shadow)
 	for x:float in [a+0.04,b-0.08]:
 		block(x,x+0.04,y+0.14,h-0.48,7.62,7.7,COLD,Parts.LAMP,false)
-	for i in 4:
-		var z:=2.19+i*1.27
-		block(b+0.11,b+0.37,h+0.01,h+0.024,z,z+0.76,LIP,Parts.METAL,false)
 	block(a-3.2,a,y-3.2,y+2.36,-HALF-0.61,-HALF,shadow)

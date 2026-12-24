@@ -229,7 +229,7 @@ func _residential() -> void:
 			slab("linen" if i%2 else "cloth",(a+b)*0.5-Vector3.UP*h*0.5,Vector3(0.57,h,0.039),Vector3(0,0.046*i,0))
 	# Walkway to the back street. One dispatch inscription at human height.
 	_mass(Vector3(5,3.758,11.641),Vector3(3.66,0.624,0.16),"reveal","Wayfinding")
-	q.sign_at("6-Б   ↑",Vector3(5,3.761,11.545),PI,0.0058)
+	q.sign_at("6-Б",Vector3(5,3.761,11.545),PI,0.0058)
 	for i in 7:
 		slab("reveal",Vector3(-15.24+i*4.165,0.008,5.94),Vector3(0.027,0.012,11.88))
 	for z in [2.28,5.69,9.61]:

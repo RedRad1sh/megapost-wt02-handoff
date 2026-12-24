@@ -141,7 +141,7 @@ func _build_hud() -> void:
 	var text := VBoxContainer.new()
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(text)
-	_hud = Style.mono("",23,Layout.GOLD)
+	_hud = Style.mono("",23,Color("#b5c5ca"))
 	_hint = Style.label("",23,Style.TEXT)
 	text.add_child(_hud)
 	text.add_child(_hint)
@@ -158,8 +158,8 @@ func _refresh_hud() -> void:
 	var detail := ""
 	match sector:
 		0: detail = "Вольты, разрыв, низкая балка — подкат"
-		1: detail = "Вверх на жёлтый уступ → по бирюзовой стене → отскок"
-		2: detail = "К синей трубе по меткам. %s — держать" % GameSettings.binding_label("interact")
+		1: detail = "Подъём, бег по стене и отскок"
+		2: detail = "У стояка удерживай %s" % GameSettings.binding_label("interact")
 		3: detail = "%s + %s/%s — прыжок вбок\n%s — к нижней кромке" % [jump,GameSettings.binding_label("move_left"),GameSettings.binding_label("move_right"),back]
 		4: detail = "Лицом к стене у края: %s + %s\n%s — ниже · %s — отпустить" % [back,jump,back,GameSettings.binding_label("crouch")]
 		5: detail = "Два разрыва с разбега. Внизу — кувырок"

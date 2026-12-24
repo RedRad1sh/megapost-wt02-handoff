@@ -212,8 +212,6 @@ static func _furnish(ip: Parts, solids: Array, w: Dictionary, u0: float, u1: flo
 	WB._decal(ip, w, "wall_schematic_1", Vector2(smid, v1 - 0.42), hh * 0.45, Vector2(0, -1), minf(9.0, off1 - off0 - 1.0), minf(9.0, off1 - off0 - 1.0) * 0.42)
 	WB._decal(ip, w, "sign_station", Vector2(off0 + (off1 - off0) * 0.62, v1 - 0.42), hh * 0.8, Vector2(0, -1), 2.4, 0.6)
 	WB._decal(ip, w, "sign_hub", Vector2(cu_ + sg * 2.2, v1 - 0.42), hh * 0.62, Vector2(0, -1), 3.2, 0.55)
-	WB._decal(ip, w, "sign_hub_arrow", Vector2(qu, cv - 3.0), hh - 2.2, Vector2(0, -1), 2.6, 0.5)
-	WB._decal(ip, w, "floor_arrow", Vector2(qu - sg * 0.2, v0 + 1.6), 0.02, Vector2(0, 0), 1.2, 0.6)
 
 
 ## Модель кита хаба (PropLib, ид hub_*): p — (u, v), m — «лицо» в (u, v), h — высота основания.

@@ -2,7 +2,7 @@ extends RefCounted
 ## Указатель только по запросу, без непрерывного обхода сцены и без постоянного HUD.
 const City := preload("res://world/city/CityPlan.gd")
 const Span := preload("res://world/city/CourierSpan.gd")
-const KIT := preload("res://world/parkour/FacadeRouteKit.gd")
+const BEACON_COLOR := Color("#b5c5ca")
 
 # Query only on L. Prefer entrances on the player's gallery. Keep a small
 # margin at lot boundaries for players approaching from a bridge.
@@ -49,7 +49,7 @@ static func legend(opt:Dictionary) -> String:
 			if opt.cut==Span.Cut.SHAFT:move="СЕРИЯ ОТСКОКОВ" if opt.forward else "СПУСК"
 			return "ГАЛЕРЕЯ"+end+"\n"+move+"   /   ОБХОД"
 		&"facade_grip_routes":return "ФАСАДНЫЕ ЗАЦЕПЫ\nПРОБЕЛ / W — ВЫШЕ"
-	return "КУРЬЕРСКИЙ ХОД\n▬  ХВАТ   »  ОТСКОК   ↕  ТРУБА"
+	return "ВЕНТИЛЯЦИОННЫЙ БЛОК"
 
 static func toggle(streamer: Node3D,facade_only:=false) -> void:
 	var existing := streamer.get_node_or_null("CourierRouteBeacon")
@@ -63,15 +63,15 @@ static func toggle(streamer: Node3D,facade_only:=false) -> void:
 	var best:=nearest(player.global_position,streamer.get("walk").current.values(),facade_only)
 	var gm := streamer.get_node_or_null("/root/GameManager")
 	if best.is_empty():
-		if gm: gm.emit_signal(&"status_message","На этой галерее поблизости нет размеченных ходов")
+		if gm: gm.emit_signal(&"status_message","На этой галерее поблизости нет доступных переходов")
 		return
 	var label := Label3D.new()
 	label.name="CourierRouteBeacon"
 	label.set_meta(&"facade_only",facade_only)
-	label.text=legend(best)
-	label.modulate=KIT.GRAB
-	label.outline_size=8
-	label.font_size=32
+	label.text=legend(best).get_slice("\n",0)
+	label.modulate=BEACON_COLOR
+	label.outline_size=4
+	label.font_size=22
 	label.pixel_size=0.0011
 	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	label.fixed_size=true
@@ -80,8 +80,12 @@ static func toggle(streamer: Node3D,facade_only:=false) -> void:
 	streamer.add_child(label)
 	label.global_position=(best.entry as Vector3)+Vector3.UP*1.8
 	best.owner.tree_exiting.connect(label.queue_free,CONNECT_ONE_SHOT)
+	var fade:=label.create_tween()
+	fade.tween_interval(4.0)
+	fade.tween_property(label,"modulate:a",0.0,0.5)
+	fade.tween_callback(label.queue_free)
 	if gm:
-		var hint:String=label.text.replace("\n","   ·   ")
+		var hint:String=legend(best).replace("\n","   ·   ")
 		var settings:=streamer.get_node_or_null("/root/GameSettings")
 		if best.kind==&"climb_bays":
 			hint="W — вверх. По перемычке — A или D. У разрыва — направление и пробел."

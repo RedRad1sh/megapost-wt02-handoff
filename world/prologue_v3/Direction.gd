@@ -123,13 +123,13 @@ func _movement_labels() -> void:
 	moves = {
 		"low": "[%s]  Пригнись или проскользни под лентой" % duck,
 		"vault": "[%s]  Перемахни через борт" % j,
-		"gap": "[%s]  Разбег     [%s]  Прыгни с белой полосы на кожух" % [sprint,j],
+		"gap": "[%s]  Разбег     [%s]  Прыгни с края на кожух" % [sprint,j],
 		"under": "[%s]  Под трубу" % duck,
-		"lift": "Лицом к светлой кромке   ·   [%s] + [%s]  Вверх" % [forward,j],
-		"wall": "Разбег вдоль %s стены  [%s]   ·   У края зажми [%s]\nУ двух полос поверни %s и снова нажми [%s]" % [wall,sprint,j,out,j],
-		"run": "У двух полос поверни %s к огням   ·   [%s]  Оттолкнись" % [out,j],
+		"lift": "Лицом к уступу   ·   [%s] + [%s]  Вверх" % [forward,j],
+		"wall": "Разбег вдоль %s стены  [%s]   ·   У края зажми [%s]\nНа стене поверни %s и снова нажми [%s]" % [wall,sprint,j,out,j],
+		"run": "На стене поверни %s к огням   ·   [%s]  Оттолкнись" % [out,j],
 		"drain": "Вдоль лотка к уклону   ·   Вернись к разбегу",
-		"grip": "К светлой кромке   ·   Держи [%s] и [%s] до зацепа" % [forward,j],
+		"grip": "К краю перекрытия   ·   Держи [%s] и [%s] до зацепа" % [forward,j],
 		"hang": "[%s]  Подтянись" % forward,
 		"face": "Забеги на стену между огнями  [%s] + [%s]\nДержи [%s] и нажми [%s] на стене" % [forward,j,j,turn],
 		"turn": "[%s] + [%s]  Разворот и отскок" % [turn,j],
@@ -270,7 +270,7 @@ func _lift(p: Vector3) -> void:
 			lift_sound.queue_free()
 	lift_level.text = ""
 	if lift_running and absf(p.x+10)<3 and absf(p.z-43)<3:
-		lift_level.text = "%s    %02d м" % ["↑" if q.lift.at_bottom else "↓",roundi(absf(q.lift.cabin.position.y))]
+		lift_level.text = "%02d м" % roundi(absf(q.lift.cabin.position.y))
 	if clock >= next_drop:
 		next_drop = clock+3.8+sin(clock)*1.2
 		if p.distance_to(Vector3(-10,0,40))<13:
@@ -286,7 +286,7 @@ func _city_hint() -> String:
 	var dz:float = offset.y-qlink.low
 	if absf(x-mid)<17 and absf(z)<8 and absf(dz)<9:
 		if qlink.cut==0: return moves.gap_roof
-		if qlink.cut==1: return "Вдоль бирюзовых меток — бег по стене   ·   Сбоку — обход"
+		if qlink.cut==1: return "Бег по стене   ·   Сбоку есть обход"
 		if dz<6.8:
 			return "Между рёбрами   ·   %s + %s, затем %s у каждой стены" % [
 				GameSettings.binding_label("parkour_turn_180"), GameSettings.binding_label("jump"), GameSettings.binding_label("jump")]
@@ -302,13 +302,7 @@ func advance(p: Vector3,dt: float) -> void:
 	var prompt: String = session.player.get_interaction_prompt()
 	if order.state=="done" and session.next_point!=Vector3.INF:
 		var delta:Vector3=session.next_point-session.player.global_position
-		var target:Vector3=delta.slide(Vector3.UP)
-		var axis:Basis=session.player.global_basis
-		var arrow:="↑"
-		if absf(target.dot(axis.x))>absf(target.dot(axis.z)):
-			arrow="→" if target.dot(axis.x)>0 else "←"
-		elif target.dot(axis.z)>0: arrow="↓"
-		title.text="Зона 9   ·   На месте" if delta.length()<5 else "Зона 9   %s   %d м" % [arrow,roundi(delta.length())]
+		title.text="Зона 9   ·   На месте" if delta.length()<5 else "Зона 9   ·   %d м" % roundi(delta.length())
 		if prompt.is_empty() and session.on_city_network and not session.player._recovering:
 			prompt=_city_hint()
 	if prompt.is_empty() and order.state=="ready" and not session.player._recovering:

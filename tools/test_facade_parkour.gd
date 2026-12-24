@@ -1,5 +1,6 @@
 extends SceneTree
 ## Drive the actual PlayerCourier by game actions. No repositioning between obstacles.
+## Run with -- course early pipe (or late) to test the Sector 884 layout.
 const Routes := preload("res://world/parkour/FacadeRoutes.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const Builder := preload("res://world/city/CityBuild.gd")
@@ -41,14 +42,16 @@ func _run() -> void:
 	probe_real=args.has("live")
 	var p:=Parts.new(); var solids:=[]
 	root.add_child(world); current_scene=world
-	if not probe_real:
+	if args.has("course"):
+		var layout:=preload("res://world/parkour/course/CourseGeometry.gd").new()
+		layout.build(world)
+		p=layout.batch
+		route=layout.facade
+	elif not probe_real:
 		if v==2: t=Vector3.FORWARD; n=Vector3.LEFT
 		var site:={"base":o,"normal":n,"tangent":t,"variant":v,"id":Vector3i.ZERO}
 		# Include the real downpipe trigger even when testing a single bay.
 		route=Routes.install(p,solids,world,site)
-		for batch:Array in [p.boxes,p.tubes]:
-			for shape:Array in batch:
-				_need(shape[2].r!=Parts.ROUTE_PAINT,"training paint on city plant")
 		solids.append([Vector3(60,1,60),Transform3D(Basis.IDENTITY,o-Vector3.UP*.5)])
 		world.add_child(Builder.solids_body(solids,Vector3.ZERO))
 	else:
@@ -68,6 +71,11 @@ func _run() -> void:
 		o=route.base; n=route.normal; t=route.tangent; v=int(route.variant)
 	player=(load("res://player/PlayerCourier.tscn") as PackedScene).instantiate()
 	player.position=_at(-8.6,.06,4.45); world.add_child(player); m=player.get("parkour"); _face(-n)
+	if not probe_real:
+		for batch:Array in [p.boxes,p.tubes]:
+			for shape:Array in batch:
+				_need(shape[2].r!=Parts.ROUTE_PAINT,"unexpected route paint")
+		_need(world.find_children("*","Label3D",true,false).is_empty(),"floating route sign")
 	await _ticks(8); root.get_node("GameManager").call("close_dialogue"); await _ticks(10)
 	print("MEGAPOST_PROBE START_POSE state=",m.state," floor=",player.is_on_floor()," physics=",player.is_physics_processing()," modal=",root.get_node("GameManager").call("is_modal_open")," yaw=",m.yaw_rad," fwd=",m.fwd())
 	await _chain()

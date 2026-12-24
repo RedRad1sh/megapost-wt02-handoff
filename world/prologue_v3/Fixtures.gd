@@ -22,7 +22,7 @@ func install(quarter: Node3D) -> void:
 	_homes()
 	_archive()
 	_service()
-	_run_marks()
+	_service_fittings()
 	_skyline()
 	_walkback()
 	_flush()
@@ -348,7 +348,7 @@ func _homes() -> void:
 	slab("iron",Vector3(-10,3.23,39.64),Vector3(2.03,0.62,0.12))
 	for x in [-10.79,-9.21]:
 		bar("dark",Vector3(x,3.54,39.64),Vector3(x,4.22,39.64),0.031)
-	q.sign_at("↓   6-Б",Vector3(-10,3.23,39.55),PI,0.006)
+	q.sign_at("6-Б",Vector3(-10,3.23,39.55),PI,0.006)
 	_at("LiftShaft")
 	for i in 6:
 		var y := -4.0-i*6
@@ -414,7 +414,7 @@ func _archive() -> void:
 	slab("iron",Vector3(22.06,-38.77,68.4),Vector3(0.12,0.62,2.03))
 	for z in [67.61,69.19]:
 		bar("dark",Vector3(22.06,-38.46,z),Vector3(22.06,-36.97,z),0.031)
-	q.sign_at("6-Б   ↑",Vector3(21.97,-38.77,68.4),-PI/2,0.006)
+	q.sign_at("6-Б",Vector3(21.97,-38.77,68.4),-PI/2,0.006)
 
 func _service() -> void:
 	_at("ReturnBranch")
@@ -454,14 +454,9 @@ func _service() -> void:
 			var pos := a+Vector3(0,0,s*2.87)
 			bar("iron",pos-Vector3(2.05,-0.57,0),pos+Vector3(2.05,-0.57,0),0.27)
 
-# Chipped enamel edges mark takeoff. Paired running lights mark a landing
-# or a push-off. All poses stay in the same basis as their solids.
-func _run_marks() -> void:
+func _service_fittings() -> void:
 	_at("ServiceLine")
 	for z in [66.84,68.5,70.16]:
-		slab("pale",Vector3(23.075,-41.205,z),Vector3(0.28,0.024,1.13))
-		slab("pale",Vector3(27.74,-41.986,z),Vector3(0.25,0.022,1.13))
-		slab("pale",Vector3(32.45,-41.537,z),Vector3(0.21,0.021,1.13))
 		slab("dark",Vector3(32.252,-42.1,z),Vector3(0.078,0.82,1.37))
 		for i in 4:
 			slab("iron",Vector3(32.204,-42.43+i*0.112,z),Vector3(0.042,0.065,1.27))
@@ -470,36 +465,25 @@ func _run_marks() -> void:
 		bar("iron",Vector3(36.75,-39.38,z),Vector3(36.75,-37,z),0.055)
 	q.lamp(Vector3(31.15,-40.4,68.5),Color("c4dfe5"),0.82,5.1)
 	_at("ExpansionJoint")
-	# The path narrows to the strip next to the flat, uninterrupted wall.
-	for i in 5:
-		slab("pale",Vector3(51.3+i*1.71,-41.986,67.73-i*0.24),Vector3(1.33,0.019,0.084),Vector3(0,0.14,0))
-	for x in [58.85,59.16]:
-		slab("pale",Vector3(x,-41.986,66.78),Vector3(0.14,0.023,1.19))
 	for x in [60,65.12,65.50]:
 		slab("dark",Vector3(x,-40.21,66.026),Vector3(0.25,3.56,0.048))
 		slab("cold",Vector3(x,-40.21,66.06),Vector3(0.066,2.68,0.023))
 	for z in [69,72.64]:
 		slab("iron",Vector3(69.42,-41.08,z),Vector3(0.15,0.45,0.73))
 		slab("cold",Vector3(69.324,-41.02,z),Vector3(0.042,0.105,0.58))
-		slab("pale",Vector3(69.76,-40.785,z),Vector3(0.36,0.023,0.74))
 		bar("dark",Vector3(69.87,-41.72,z),Vector3(75.42,-41.72,z),0.14)
 	q.lamp(Vector3(65.2,-39.2,66.53),Color("b4dce7"),1.31,6.8)
 	for z in [83.18,84.82]:
 		slab("iron",Vector3(75.544,-32.1,z),Vector3(0.081,0.27,0.94))
 		slab("cold",Vector3(75.601,-32.056,z),Vector3(0.036,0.056,0.82))
-	slab("pale",Vector3(75.509,-31.794,84),Vector3(0.016,0.086,2.94))
 	q.lamp(Vector3(76.69,-32.16,84),Color("d0e6e5"),0.95,4.2)
 	_at("TrussBelts")
 	# Return jump in the pump hall. The landing overhang is visible on entry.
 	for z in [59.54,63.46]:
 		slab("iron",Vector3(114.946,-21.25,z),Vector3(0.085,5.36,0.21))
 		slab("cold",Vector3(114.874,-21.25,z),Vector3(0.051,3.86,0.061))
-		slab("pale",Vector3(110.12,-19.92,z),Vector3(0.027,0.094,1.34))
 		slab("cold",Vector3(110.12,-20.13,z),Vector3(0.029,0.083,0.89))
 		slab("dark",Vector3(106.38,-20.46,z),Vector3(7.15,0.31,0.33))
-	for z in [60.12,61.5,62.88]:
-		slab("pale",Vector3(112.15,-23.985,z),Vector3(0.29,0.024,0.94))
-		slab("pale",Vector3(64.42,-10.385,z),Vector3(0.21,0.024,0.94))
 	q.lamp(Vector3(113.45,-20.7,61.5),Color("bfdee5"),1.38,7.4)
 	q.lamp(Vector3(64.39,-8.18,61.5),Color("c2d9df"),0.85,6.0)
 

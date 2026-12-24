@@ -118,8 +118,6 @@ static func build(q: Dictionary, m: Parts, solids: Array, near: bool) -> void:
 				block(q,m,solids,bend.x-6.7,bend.y+6.7,-0.64,-0.15,-5.21,-5.12,GUNMETAL,Parts.METAL)
 			else:
 				block(q,m,solids,cursor,stop,-0.64,-0.15,edge-0.09,edge,GUNMETAL,Parts.METAL)
-			for a in [cursor+0.13,stop-0.23]:
-				block(q,m,solids,a,a+0.10,0.002,0.012,edge+0.04,0.48,ZINC,Parts.METAL)
 		if i<3: cursor=q.cuts[i].y
 	if m==null: return
 	block(q,m,solids,run.x-6.9,run.y+6.9,4.85,5.15,0.56,3.29,GUNMETAL,Parts.METAL)
@@ -165,8 +163,6 @@ static func build(q: Dictionary, m: Parts, solids: Array, near: bool) -> void:
 				block(q,m,solids,face-0.009,face+0.009,0.21,q.ledge-0.23,u,u+1.22,BASALT,Parts.METAL)
 			var rim:float=x0+0.02*outer
 			block(q,m,solids,rim-0.009,rim+0.009,q.ledge-0.13,q.ledge-0.04,-2.23,2.08,ZINC,Parts.METAL)
-		for a in [high.x,high.y-0.19]:
-			block(q,m,solids,a,a+0.19,q.ledge,q.ledge+0.012,-2.27,2.12,EDGE,Parts.METAL)
 		for a in [run.x-6.79,run.y+6.56]:
 			block(q,m,solids,a,a+0.23,0.14,4.81,0.59,0.61,GUNMETAL,Parts.METAL)
 		block(q,m,solids,run.x-5.86,run.y+5.86,3.96,4.02,0.59,0.61,ZINC,Parts.METAL)
