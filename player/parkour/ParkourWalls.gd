@@ -678,6 +678,9 @@ func tick_ledge_hang(delta: float, forward_input: float, strafe_input: float, ju
 		_pull_queued = false
 		_retry_at = m.clock + 0.18
 		if _begin_pullup() or _begin_transfer(): return
+		# On a lintel there may be no grip above until we move across.
+		# A held W must not consume the sideways probe on every retry.
+		if _held_edge.kind==Ledge.CORNICE and absf(strafe_input)>0.5:_retry_at=m.clock
 	# A/D follows screen-left/right while facing the facade. Keep shimmy_dir
 	# relative to the existing normal.cross(UP) convention used by the rig.
 	if grab_timer >= t.ledge_shimmy_delay and not looking_away and absf(strafe_input) > 0.5 and m.clock >= _retry_at:

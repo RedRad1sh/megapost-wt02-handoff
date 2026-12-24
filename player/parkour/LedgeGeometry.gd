@@ -5,6 +5,7 @@ const HANG_HEIGHT := 1.75
 const NO_GRIP := -1
 const GRIP_ONLY := 1
 const CORNICE := 3
+const CORNICE_STANDOFF := 0.61 # Leave space for panel setbacks and the previous lip.
 const CLEARANCE := 0.12
 
 static func mark(hit: Dictionary) -> int:
@@ -40,7 +41,7 @@ static func edge_from_hit(m, wall: Dictionary, lo: float, hi: float) -> Dictiona
 			var face: Dictionary = m.raycast(palm + n * 0.13, palm - n * 0.06)
 			if face.is_empty() or face.rid != wall.rid or face.shape != wall.shape: return {}
 	var hang_drop := HANG_HEIGHT if kind == 0 else 1.69
-	return {"lip":lip, "normal":n, "hang":lip + n * STANDOFF - Vector3.UP * hang_drop,
+	return {"lip":lip, "normal":n, "hang":lip + n * (CORNICE_STANDOFF if kind == CORNICE else STANDOFF) - Vector3.UP * hang_drop,
 		"rid":wall.rid, "shape":wall.shape, "kind":kind}
 
 static func still_there(m, edge: Dictionary) -> bool:
@@ -164,7 +165,7 @@ static func corner(m,edge:Dictionary,along:Vector3) -> Dictionary:
 	if next.is_empty() or along.dot(next.normal)<0.98:return {}
 	var distance:float=(next.lip-edge.lip).dot(along)
 	if distance<0.22 or distance>m.tuning.ledge_shimmy_step_distance+0.26:return {}
-	var pivot:Vector3=edge.hang+along*(distance+STANDOFF)
+	var pivot:Vector3=edge.hang+along*(distance+CORNICE_STANDOFF)
 	if not clear(m.body,edge.hang,pivot) or not clear(m.body,pivot,next.hang):return {}
 	next.pivot=pivot
 	return next

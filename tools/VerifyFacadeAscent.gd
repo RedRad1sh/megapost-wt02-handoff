@@ -18,61 +18,86 @@ func install_city(k:Vector2i) -> void:
 		terrain.add_child(job.finish())
 	await ticks(5)
 
-func ascent(site:Dictionary,lane:float) -> void:
+func begin(site:Dictionary,offset:=0.0) -> void:
 	q={"origin":site.base,"x":site.a,"z":site.n,"rise":site.h}
-	await reset_route(lane,0,A.FRONT+1.9)
+	await reset_route(site.runs[0].x+offset,0,A.FRONT+1.9)
 	face(-site.n)
 	Input.action_press("move_forward")
-	Input.action_press("jump")
-	await ticks(3)
-	Input.action_release("jump")
-	var high:=0.0
-	var grips:={}
-	var advanced:=0
-	for i in 2800:
-		await ticks(1)
-		var at:=local_pos()
-		if at.y>high:
-			advanced=i
-			high=at.y
-		if i-advanced>150:break
-		if motor.state==S.LEDGE_HANG:grips[snappedf(motor.walls.ledge_lip.y,0.01)]=true
-		if player.is_on_floor() and i>40:break
+	await tap("jump")
 
+func strafe(dx:float) -> String:
+	return "move_right" if motor.right().dot(q.x)*dx>0 else "move_left"
+
+func across(x:float) -> bool:
+	var side:=strafe(x-local_pos().x)
+	Input.action_press(side)
+	for frame in 470:
+		if motor.state!=S.LEDGE_HANG:break
+		if not motor.walls.shimmy_active and absf(local_pos().x-x)<0.32:
+			release()
+			return true
+		await ticks(1)
 	release()
-	print("climb ",site.entry," lane=",lane," height=",site.h," reached=",local_pos()," top=",high," holds=",grips.size()," state=",motor.state)
-	check(grips.size()>3 and absf(local_pos().y-site.h)<0.1 and player.is_on_floor(),"Did not mount crown")
+	check(false,"Stuck travelling to "+str(x)+" at "+str(local_pos()))
+	return false
+
+func leap(dx:float) -> bool:
+	Input.action_press(strafe(dx))
+	await tap("jump")
+	var airborne:bool=motor.state==S.LEDGE_LEAP
+	release()
+	await ticks(59)
+	var ok:bool=airborne and motor.state==S.LEDGE_HANG
+	check(ok,"Missed leap "+str(local_pos()))
+	return ok
+
+func climb_to(y:float) -> bool:
+	Input.action_press("move_forward")
+	for i in 485:
+		await ticks(1)
+		if motor.state==S.LEDGE_HANG and absf(motor.walls.ledge_lip.y-q.origin.y-y)<0.06:
+			release()
+			return true
+	release()
+	check(false,"Missed lip "+str(y)+" at "+str(local_pos()))
+	return false
+
+func ascent(site:Dictionary,offset:float) -> void:
+	await begin(site,offset)
+	var distance:=0.0
+	var leaps:=0
+	for run:Dictionary in site.runs:
+		if not await climb_to(run.edges.back().x):return
+		if run.to==run.x:break
+		distance+=absf(run.x-run.to)
+		if run.gap:
+			if not await across(signf(run.x)*1.76):return
+			if not await leap(run.to-run.x):return
+			leaps+=1
+		if not await across(run.to):return
+	Input.action_press("move_forward")
+	for frame in 160:
+		await ticks(1)
+		if player.is_on_floor():break
+	release()
+	print("climb ",site.entry," height=",site.h," lateral=",distance," gaps=",leaps," reached=",local_pos())
+	check(distance>2.8 and absf(local_pos().y-site.h)<0.1 and player.is_on_floor(),"Did not mount crown")
 	if site.tall and player.is_on_floor() and local_pos().y>3:
-		await reach(signf(lane)*5.4,2.54,false)
-		await reach(signf(lane)*5.4,6.7,false)
+		check(leaps>0,"Missing split lintel")
+		var side:=signf(local_pos().x)
+		await reach(side*5.4,2.54,false)
+		await reach(side*5.4,6.7,false)
 		release()
 		await ticks(8)
 		check(player.is_on_floor() and absf(local_pos().y-site.h)<0.1,"Could not reach original gallery")
 
 func branch(site:Dictionary) -> void:
-	q={"origin":site.base,"x":site.a,"z":site.n,"rise":site.h}
-	var bay:=A.new()
-	bay.site=site
-	var rows:=ceili((site.h-2.42)/1.37)
-	var goal:=bay.level(mini(5,rows-2),rows)
-	await reset_route(site.dir*3.32,0,A.FRONT+1.9)
-	face(-site.n)
-	Input.action_press("move_forward")
-	Input.action_press("jump")
-	await ticks(3)
-	Input.action_release("jump")
-	for i in 390:
-		if motor.state==S.LEDGE_HANG and motor.walls.ledge_lip.y-site.base.y>goal-0.1:break
-		await ticks(1)
-	release()
-	await ticks(2)
-	var side:= "move_right" if motor.right().dot(site.a)*site.dir>0 else "move_left"
-	Input.action_press(side)
-	await tap("jump")
-	check(motor.state==S.LEDGE_LEAP,"Missed branch takeoff "+str(local_pos()))
-	release()
-	await ticks(59)
-	check(motor.state==S.LEDGE_HANG and absf(local_pos().x)>5.55,"Missed side catch "+str(local_pos()))
+	var goal:float=site.runs[0].edges.back().x
+	await begin(site)
+	if not await climb_to(goal):return
+	if not await across(site.dir*3.32):return
+	if not await leap(site.dir):return
+	check(absf(local_pos().x)>5.55,"Missed service block")
 	Input.action_press("move_forward")
 	for i in 85:
 		if player.is_on_floor():break
@@ -83,7 +108,8 @@ func branch(site:Dictionary) -> void:
 
 func around(site:Dictionary) -> void:
 	q={"origin":site.base,"x":site.a,"z":site.n,"rise":site.h}
-	await reset_route(3.45,0,A.FRONT+1.9)
+	var direction:Vector3=-site.dir*site.a
+	await reset_route(-site.dir*3.42,0,A.FRONT+1.9)
 	face(-site.n)
 	Input.action_press("move_forward")
 	Input.action_press("jump")
@@ -94,13 +120,13 @@ func around(site:Dictionary) -> void:
 	await ticks(35)
 	check(motor.state==S.LEDGE_HANG,"Held jump missed")
 	if motor.state!=S.LEDGE_HANG:return
-	var right:bool=motor.right().dot(site.a)>0
+	var right:bool=motor.right().dot(direction)>0
 	Input.action_press("move_right" if right else "move_left")
 	for i in 125:
 		await ticks(1)
-		if motor.walls.ledge_normal.dot(site.a)>0.97:break
+		if motor.walls.ledge_normal.dot(direction)>0.97:break
 	release()
-	check(motor.walls.ledge_normal.dot(site.a)>0.97 and motor.fwd().dot(site.a)<-0.95,"Corner "+str(local_pos()))
+	check(motor.walls.ledge_normal.dot(direction)>0.97 and motor.fwd().dot(direction)<-0.95,"Corner "+str(local_pos()))
 	var h:=local_pos().y
 	Input.action_press("move_forward")
 	await ticks(55)
@@ -169,8 +195,8 @@ func run() -> void:
 				check(guide.get("kind")==&"climb_bays" and guide.tall and absf(guide.rise-site.h)<0.1,"Wrong ascent guide")
 				await around(site)
 			if site.wing>0:await branch(site)
-			await ascent(site,-1.91)
-			if site.tall:await ascent(site,1.91)
+			await ascent(site,0.0)
+			if site.tall:await ascent(site,site.dir*0.39)
 	release()
 	world.queue_free()
 	await ticks(3)

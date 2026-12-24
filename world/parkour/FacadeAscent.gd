@@ -48,8 +48,11 @@ static func routes(k:Vector2i) -> Array:
 				var sign_u:=1 if band.y-u>u-band.x else -1
 				var room:=maxf(band.y-u,u-band.x)
 				var wing:=minf(room,6.0+float((salt>>9)%7)) if room>=3.1 else 0.0
-				result.append({"wing":wing,"dir":sign_u,"base":base,"side":side,"a":a,"n":n,"u":u,"h":h,"t":t,
-					"top":top if tall else t,"tall":tall,"salt":salt,"entry":base+n*(FRONT+1.9)-a*1.91})
+				var q:={"wing":wing,"dir":sign_u,"base":base,"side":side,"a":a,"n":n,"u":u,"h":h,"t":t,
+					"top":top if tall else t,"tall":tall,"salt":salt}
+				q.runs=profile(q)
+				q.entry=base+n*(FRONT+1.9)+a*q.runs[0].x
+				result.append(q)
 				count+=1
 				if tall or count>=2:break
 			if count>=2:break
@@ -117,8 +120,7 @@ static func mount(parent:Node3D,k:Vector2i,t:int) -> void:
 	for q:Dictionary in routes(k):
 		if q.t!=t:continue
 		var entries:Array=parent.get_meta(&"climb_bays",[])
-		for lane in [-1,1]:
-			entries.append({"entry":q.base+q.n*(FRONT+1.9)+q.a*1.91*lane,"rise":q.h,"tall":q.tall})
+		entries.append({"entry":q.entry,"rise":q.h,"tall":q.tall})
 		parent.set_meta(&"climb_bays",entries)
 
 const IRON:=Color("#475457")
@@ -148,68 +150,161 @@ func piece(x:float,y:float,z:float,w:float,h:float,d:float,col:Color,mat:float,g
 	parts.box(p,size,col,mat)
 	if close and grip!=0:solids.append([size,Transform3D(Basis.IDENTITY,p),false,grip])
 
+# Each run is a piece of the building. Its last edge carries the courier
+# across to the next piece. A drained expansion joint breaks some crossings.
+enum { JOINTS, WINDOWS, INTAKE }
+static func profile(q:Dictionary) -> Array[Dictionary]:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=q.salt
+	var runs:Array[Dictionary]=[]
+	var rows:=ceili((q.h-2.42)/1.36)
+	var first:=0
+	var lane:float=-q.dir*2.74
+	var style:=rng.randi_range(0,2)
+	var jump:=rng.randi_range(1,2)
+	var depth:=FRONT
+	while first<rows:
+		var end:=first+(rng.randi_range(3,6) if first==0 else rng.randi_range(4,8))
+		if first==0:end=mini(end,rows-3)
+		elif rows-end<3:end=rows
+		var idx:=runs.size()
+		var gap:=end<rows and idx==jump
+		if gap:jump+=rng.randi_range(3,5)
+		var target:float=q.dir*rng.randf_range(2.1,2.76)
+		if idx>0:
+			target=-signf(lane)*rng.randf_range(1.7,2.74)
+			# Cross above the lower plant room into a projecting upper bay.
+			if idx==2 and q.wing>0 and rows-end>=11:
+				target=q.dir*(2.5+minf(4.7,q.wing*0.74))
+		if end==rows:target=lane
+		var dest:=FRONT
+		if first>0 and rows-end>=4:
+			dest=clampf(FRONT+rng.randf_range(-0.57,0.32),depth-0.14*(end-first),depth+0.14*(end-first))
+		var ledges:Array[Vector2]=[]
+		for i in range(first,end):
+			var y:=lerpf(2.42,q.h,float(i)/rows)
+			if i>0:y+=rng.randf_range(-0.085,0.085)
+			ledges.append(Vector2(y,lerpf(depth,dest,float(i-first+1)/(end-first))))
+		runs.append({"x":lane,"to":target,"gap":gap,"style":style,"edges":ledges,
+			"width":rng.randf_range(2.22,3.02),"salt":rng.randi()})
+		first=end
+		lane=target
+		depth=dest
+		style=(style+rng.randi_range(1,2))%3
+	return runs
+
 func build(tint:Color) -> void:
 	var height:float=site.h
-	var rows:=ceili((height-2.42)/1.37)
-	var rhythm:int=3+(site.salt>>6)%4
-	var stone:=tint.lightened(0.12)
-	# Twin load-bearing pilasters recessed behind the gripping edges.
-	for sign_x:float in [-1,1]:
-		piece(2.25*sign_x,height-0.42,2.70,3.32,height-0.42,2.70,tint,Parts.CONCRETE,-1)
-		piece(0.41*sign_x,height-0.42,2.35,0.23,height-0.42,2.35,IRON,Parts.METAL,-1)
-	for i in rows:
-		var y:=level(i,rows)
-		var belt:=i%rhythm==0
-		if belt:
-			piece(0,y,FRONT,2*HALF,0.37,2.36,stone,Parts.CONCRETE,CORNICE)
-		else:
-			for hand:float in [-1,1]:
-				var w:=2.96+0.16*float((int(site.salt)+i*3+int(hand))%6)
-				piece(hand*(HALF-w*0.5),y,FRONT,w,0.31,2.36,IRON if i%3 else stone,Parts.METAL,CORNICE)
+	var stone:=tint.lightened(0.07)
+	var bottom:=0.0
+	for idx in site.runs.size():
+		var run:Dictionary=site.runs[idx]
+		var last:bool=idx==site.runs.size()-1
+		var span:Vector2=run.edges.back()
+		var ceiling:=height-0.42 if last else span.x-0.44
+		var first:bool=idx==0
+		var side:=signf(run.x)
+		var width:float=run.width
+		# A recessed wall, a single load-bearing pier and a shadow reveal.
+		# Stop the wall short of the exposed return at the bottom corner.
+		var outer:=maxf(HALF,absf(run.x)+width*0.5+0.15)
+		var back:=outer-0.52
+		var inner:float=0.9 if first else absf(run.x)-width*0.5-0.39
+		var height_here:=ceiling-bottom
+		var depth:float=minf(run.edges[0].y,span.y)-0.59
+		var reach_back:=1.24 if first else depth
+		piece(side*(back-HALF)*0.5,ceiling,reach_back,back+HALF-0.36,height_here,reach_back,tint,Parts.CONCRETE,-1)
+		var pier:=0.78+0.19*(int(run.salt)%5)
+		piece(-side*(HALF-pier*0.5-0.12),ceiling,depth+0.26,pier,height_here,depth+0.26-reach_back,stone,Parts.CONCRETE,-1)
+		if first:
+			piece(side*2.42,ceiling,depth,2.94,height_here,depth-reach_back,tint,Parts.CONCRETE,-1)
 		if close:
-			for hand:float in [-1,1]:
-				var x:=hand*(2.15+0.24*((i+int(site.salt))%4))
-				piece(x,y-0.01,FRONT+0.04,1.82 if belt else 1.31,0.109,0.04,RIM,Parts.ROUTE_PAINT)
-				if belt:piece(hand*3.94,y-0.17,FRONT+0.06,0.32,0.09,0.06,LIGHT,Parts.LAMP)
-	if site.wing>0:
-		var first:=mini(5,rows-2)
-		var every:int=9+int((site.salt>>8)%4)
-		for i in range(first,rows-1,every):
-			var width:float=site.wing*(1.0 if i==first else 0.76)
-			house(level(i,rows)+0.16,width,i==first,stone)
-	# The last shelf replaces the inner strip of the gallery. The opening in
-	# front of it leaves room for head, hands and capsule during the pull-up.
+			var slot:=minf(1.45,inner+HALF-pier-0.6)
+			var u:float=side*(inner-slot*0.5-0.12)
+			piece(u,ceiling,reach_back+0.09,slot,height_here,0.09,IRON,Parts.DARK)
+			for i in 2:
+				piece(u+slot*(i-0.5)*0.48,ceiling,reach_back+0.23,0.095,height_here,0.14,IRON,Parts.METAL)
+		for j in run.edges.size():
+			var edge:Vector2=run.edges[j]
+			if not last and j==run.edges.size()-1:
+				crossing(run,edge,first,stone)
+			else:
+				sill(run,j,edge,bottom,first,tint,depth)
+			bottom=edge.x
+		if first and site.wing>0:house(span.x+0.16,site.wing,stone)
+	# The final header replaces the inner strip of the gallery.
 	piece(0,height,FRONT,2*HALF,0.42,FRONT,stone,Parts.DECK,2)
 	if site.tall:
 		piece(0,height+0.86,OPEN+0.31,2*HALF,0.86,0.31,tint,Parts.CONCRETE,-1)
 		piece(0,height+0.93,OPEN+0.34,2*HALF,0.07,0.37,IRON,Parts.METAL)
-	if close:
-		piece(0,height-0.08,FRONT+0.04,6.84,0.1,0.04,LIGHT,Parts.LAMP)
+	if close:piece(site.runs.back().x,height-0.1,FRONT+0.045,1.23,0.068,0.045,LIGHT,Parts.LAMP)
 
-# Compress groups near structural joints while keeping the next hold in reach.
-func level(i:int,rows:int) -> float:
-	var f:=float(i)/rows
-	return lerpf(2.42,site.h,f)+sin(f*TAU*floorf(rows/5.0))*0.13
-
-func house(y:float,w:float,first:bool,col:Color) -> void:
-	var x:float=site.dir*(5.55+w*0.5)
-	var h:=y if first else minf(5.1,y-2.95)
-	piece(x,y,FRONT,w,0.48,FRONT,col,Parts.DECK,2)
-	piece(x,y-0.48,2.28,w-0.28,h-0.48,2.28,IRON,Parts.PANEL,-1)
-	for side:float in [-1,1]:
-		piece(x+side*(w*0.5-0.42),y-0.48,2.94,0.54,h-0.48,0.66,col,Parts.CONCRETE,-1)
-	# The first enclosure can also be entered from the street. Above it
-	# the belts only connect sideways, with a standing surface to rest on.
+func sill(run:Dictionary,j:int,edge:Vector2,below:float,first:bool,tint:Color,back:float) -> void:
+	var y:=edge.x
+	var z:=edge.y
+	var side:=signf(run.x)
+	var pitch:=y-below
+	var w:float=run.width
+	var x:float=run.x
+	var h:=0.26
+	var finish:=Parts.CONCRETE
+	var col:=tint
+	var start:=back
+	# Recessed panel joints, window heads, or collars around an intake.
+	match int(run.style):
+		JOINTS:
+			w+=0.12 if j%2 else -0.15
+			h=0.41
+		WINDOWS:
+			w+=0.38 if j==0 else 0.03
+			col=tint.lightened(0.09)
+			h=0.32
+		INTAKE:
+			w-=0.32 if j%3 else 0.0
+			col=IRON
+			finish=Parts.METAL
 	if first:
-		var count:=ceili((y-2.42)/1.40)
-		for j in count:
-			var v:=lerpf(2.42,y,float(j)/count)
-			var width:=minf(3.6,w-0.41)
-			var center:float=x+site.dir*(width-w)*0.46
-			piece(center,v,FRONT,width,0.29,1.03,IRON,Parts.METAL,CORNICE)
-			if close:piece(center,v-0.03,FRONT+0.04,width*0.57,0.08,0.04,RIM,Parts.ROUTE_PAINT)
+		w=maxf(w,2.46) # Both palms fit even on an off-centre approach.
+		x=side*(HALF-w*0.5)
+		start=0.93
+	var inset:=z-0.23
+	if run.style==JOINTS:
+		piece(x,y-h,inset,w-0.09,pitch-h-0.13,inset-back,tint,Parts.PANEL,-1)
+	elif close:
+		var face:=z-0.34
+		piece(x,y-h,face,w-0.31,pitch-h,face-back,IRON,Parts.DARK)
+		var count:=3 if run.style==INTAKE else 1
+		for i in count:
+			var u:=x+(i-(count-1)*0.5)*0.47
+			piece(u,y-h,face+0.13,0.18 if count>1 else 0.068,pitch-h,0.13,IRON,Parts.METAL)
+	piece(x,y,z,w,h,z-start,col,finish,CORNICE)
+	if close and first and j==0:
+		piece(x,y-0.05,z+0.045,0.84,0.065,0.045,RIM,Parts.ROUTE_PAINT)
+
+func crossing(run:Dictionary,edge:Vector2,first:bool,stone:Color) -> void:
+	var lo:float=minf(run.x,run.to)-1.05
+	var hi:float=maxf(run.x,run.to)+1.05
+	if first:
+		lo=-HALF
+		hi=HALF
+	var ranges:=[Vector2(lo,hi)]
+	if run.gap:ranges=[Vector2(lo,-0.81),Vector2(0.81,hi)]
+	for span:Vector2 in ranges:
+		var mid:=(span.x+span.y)*0.5
+		var width:=span.y-span.x
+		piece(mid,edge.x,edge.y,width,0.44,edge.y,stone,Parts.CONCRETE,CORNICE)
+		if close:
+			piece(mid,edge.x-0.32,edge.y+0.052,width-0.18,0.08,0.052,IRON,Parts.METAL)
+			var tip:=clampf(run.to,span.x+0.39,span.y-0.39)
+			piece(tip,edge.x-0.09,edge.y+0.035,0.56,0.064,0.035,RIM,Parts.ROUTE_PAINT)
+
+func house(y:float,w:float,col:Color) -> void:
+	var x:float=site.dir*(5.55+w*0.5)
+	piece(x,y,FRONT,w,0.48,FRONT,col,Parts.DECK,2)
+	piece(x,y-0.48,2.28,w-0.28,y-0.48,2.28,IRON,Parts.PANEL,-1)
+	for side:float in [-1,1]:
+		piece(x+side*(w*0.5-0.42),y-0.48,2.94,0.54,y-0.48,0.66,col,Parts.CONCRETE,-1)
 	if not close:return
-	piece(x,y-0.13,FRONT+0.055,w-0.4,0.11,0.055,RIM,Parts.ROUTE_PAINT)
 	var vent:=w-1.66
 	for i in 7:
 		piece(x,y-0.92-i*0.38,2.49,vent,0.21,0.21,col.darkened(0.24),Parts.METAL)
