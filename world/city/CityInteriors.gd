@@ -7,13 +7,14 @@ extends RefCounted
 const C := preload("res://world/city/CityConfig.gd")
 const P := preload("res://world/city/CityPlan.gd")
 
+## Resolve room builders with the city, before the first streamed doorway.
 ## id -> [Works.gd, соль RNG, |x| входа, z входа, X, Ylo, Yhi, Zlo, Zhi]  (габариты из README)
 const KINDS := {
-	"slit": ["res://world/districts/return_spurs/Works.gd", "ReturnSlit", 2.48, 30.6, 8.0, -38.0, 41.0, -51.0, 45.0],
-	"balance": ["res://world/districts/return_spurs/Works.gd", "Balance", 11.35, 30.8, 25.0, -36.0, 40.0, -48.0, 48.0],
-	"ribwell": ["res://world/districts/arched_works/Works.gd", "Ribwell", 11.5, 18.0, 18.0, -56.0, 37.0, -29.0, 29.0],
-	"relay": ["res://world/districts/relay_core/Works.gd", "RelayCore", 18.8, 29.6, 33.0, -32.0, 43.0, -52.0, 52.0],
-	"transfer": ["res://world/districts/arched_works/Works.gd", "Transfer", 24.3, 39.0, 38.0, -43.0, 57.0, -57.0, 57.0],
+	"slit": [preload("res://world/districts/return_spurs/Works.gd"), "ReturnSlit", 2.48, 30.6, 8.0, -38.0, 41.0, -51.0, 45.0],
+	"balance": [preload("res://world/districts/return_spurs/Works.gd"), "Balance", 11.35, 30.8, 25.0, -36.0, 40.0, -48.0, 48.0],
+	"ribwell": [preload("res://world/districts/arched_works/Works.gd"), "Ribwell", 11.5, 18.0, 18.0, -56.0, 37.0, -29.0, 29.0],
+	"relay": [preload("res://world/districts/relay_core/Works.gd"), "RelayCore", 18.8, 29.6, 33.0, -32.0, 43.0, -52.0, 52.0],
+	"transfer": [preload("res://world/districts/arched_works/Works.gd"), "Transfer", 24.3, 39.0, 38.0, -43.0, 57.0, -57.0, 57.0],
 }
 const ORDER := ["slit", "balance", "ribwell", "relay", "transfer"]
 const SKIN := 3.0        # бетон фасада между полостью и улицей
@@ -105,12 +106,12 @@ static func _try(key: Vector2i, l: Dictionary, id: String, t: int, s: Vector2i, 
 		"door": AABB(lo, hi - lo), "wall_pt": wall_pt, "entry_w": entry_w, "y": y, "ex": ex}
 
 
-const KITS := ["res://world/districts/relay_core/kit/Parts.gd", "res://world/districts/return_spurs/kit/Parts.gd",
-	"res://world/districts/arched_works/kit/Parts.gd"]
+const KITS := [preload("res://world/districts/relay_core/kit/Parts.gd"), preload("res://world/districts/return_spurs/kit/Parts.gd"),
+	preload("res://world/districts/arched_works/kit/Parts.gd")]
 
 
 static func generate(info: Dictionary) -> Node3D:
 	for k in KITS:
-		load(k).open_entry = true
-	var works = load(KINDS[info.id][0])
+		k.open_entry = true
+	var works = KINDS[info.id][0]
 	return works.generate(info.id, int(info.seed))

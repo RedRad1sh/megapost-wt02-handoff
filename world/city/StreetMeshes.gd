@@ -143,16 +143,25 @@ func _point(row: Array, a: float, shape: String) -> Vector3:
 func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:="", tint:=Color.WHITE) -> void:
 	var start := verts.size()
 	var stride := steps+1
+	# Sample the profile once. Tangents reuse neighbours on the closed
+	# ring. The final UV vertex shares its position and normal with i=0.
+	var points := PackedVector3Array()
+	points.resize(steps * rows.size())
+	for j in rows.size():
+		var row: Array = rows[j]
+		for i in steps:
+			points[j*steps+i] = _point(row,TAU*i/steps,shape)
 	for j in rows.size():
 		var row: Array = rows[j]
 		var color: Color = row[3] if row.size()>3 else tint
+		var base := j*steps
 		for i in stride:
-			var a := TAU*float(i%steps)/steps
-			var pt := _point(row,a,shape)
-			var x := _point(row,a+TAU/steps,shape)-_point(row,a-TAU/steps,shape)
+			var idx := base+i%steps
+			var pt := points[idx]
+			var x := points[base+(i+1)%steps]-points[base+(i+steps-1)%steps]
 			var up := Vector3.ZERO
-			if j>0: up += (pt-_point(rows[j-1],a,shape)).normalized()
-			if j+1<rows.size(): up += (_point(rows[j+1],a,shape)-pt).normalized()
+			if j>0: up += (pt-points[idx-steps]).normalized()
+			if j+1<rows.size(): up += (points[idx+steps]-pt).normalized()
 			var n := x.cross(up)
 			_vertex(pt+offset,n,color,Vector2(float(i)/steps,pt.y),finish,row[2] if row.size()>2 else 0.0)
 	for cap in 2:
@@ -165,8 +174,9 @@ func _turn(rows: Array, steps: int, finish: int, offset:=Vector3.ZERO, shape:=""
 			centre += Vector3(0.065*t*t,0,-0.035*t)
 		var cap_uv := Vector2(0,row[0])
 		_vertex(centre,n,color,cap_uv,finish)
+		var rim := 0 if cap==0 else points.size()-steps
 		for i in steps:
-			_vertex(offset+_point(row,TAU*i/steps,shape),n,color,cap_uv,finish)
+			_vertex(offset+points[rim+i],n,color,cap_uv,finish)
 	for skip: int in [1,2 if steps<16 else 4]:
 		var indices := near if skip==1 else far
 		for i in range(0,steps,skip):
