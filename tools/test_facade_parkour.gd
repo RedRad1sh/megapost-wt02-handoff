@@ -1,6 +1,6 @@
 extends SceneTree
 ## Drive the actual PlayerCourier by game actions. No repositioning between obstacles.
-const Kit := preload("res://world/parkour/FacadeRouteKit.gd")
+const Routes := preload("res://world/parkour/FacadeRoutes.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 const Builder := preload("res://world/city/CityBuild.gd")
 var world := Node3D.new()
@@ -44,7 +44,11 @@ func _run() -> void:
 	if not probe_real:
 		if v==2: t=Vector3.FORWARD; n=Vector3.LEFT
 		var site:={"base":o,"normal":n,"tangent":t,"variant":v,"id":Vector3i.ZERO}
-		route=Kit.emit(p,solids,site)
+		# Include the real downpipe trigger even when testing a single bay.
+		route=Routes.install(p,solids,world,site)
+		for batch:Array in [p.boxes,p.tubes]:
+			for shape:Array in batch:
+				_need(shape[2].r!=Parts.ROUTE_PAINT,"training paint on city plant")
 		solids.append([Vector3(60,1,60),Transform3D(Basis.IDENTITY,o-Vector3.UP*.5)])
 		world.add_child(Builder.solids_body(solids,Vector3.ZERO))
 	else:
@@ -96,13 +100,13 @@ func _chain() -> void:
 	for i in 45:
 		await _ticks(1)
 		if m.state==m.S.WALLRUN: break
-	if not _need(m.state==m.S.WALLRUN,"green side not runnable"): return
+	if not _need(m.state==m.S.WALLRUN,"intake wall not runnable"): return
 	Input.action_release("jump")
 	var kick_at := -2.7 if OS.get_cmdline_user_args().has("early") else -.75
 	for i in 75:
 		if _xyz().x >= kick_at or m.state!=m.S.WALLRUN: break
 		await _ticks(1)
-	if not _need(m.state==m.S.WALLRUN,"green panel did not span gap"): return
+	if not _need(m.state==m.S.WALLRUN,"intake wall did not span gap"): return
 	step_name="kick"; var takeoff:=_xyz()
 	Input.action_press("jump"); await _ticks(3); Input.action_release("jump")
 	if not _need(m.state==m.S.AIR and player.velocity.dot(n)>1.0,"wall kick not airborne"): return

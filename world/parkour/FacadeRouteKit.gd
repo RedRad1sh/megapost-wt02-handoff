@@ -2,6 +2,7 @@ extends RefCounted
 ## Линия обслуживания фасада. Локальные оси: X — ход курьера, Y — вверх, Z — от здания.
 ## Визуал идёт в существующие MultiMesh Walk; его твёрдые опоры — в те же solids, что и пол галереи.
 const Parts := preload("res://world/city/CityParts.gd")
+const Front := preload("res://world/city/ProcessFront.gd")
 const GRAB := Color("#ffc447")
 const RUN := Color("#18c7b4")
 const PIPE := Color("#5589ff")
@@ -12,6 +13,7 @@ const STEEL := Color("#68716f")
 const TREAD := Color("#77796d")
 const RECESS := Color("#343c3c")
 const PIPE_RADIUS := 0.135
+const CASE := Color("#777e7e")
 
 var parts: Parts
 var solids: Array
@@ -74,7 +76,7 @@ func _stripe(a: Vector3, b: Vector3, width: float, color: Color) -> void:
 func _shelf(x0: float, x1: float, z0: float, z1: float, height: float, paint_back := false, paint_end := false) -> void:
 	# 0.82 м фартука: грудной луч цепляет переднюю грань, а луч сверху попадает на настоящий настил.
 	var x := (x0+x1)*0.5; var z := (z0+z1)*0.5; var w := x1-x0
-	_box(Vector3(x,height-0.41,z),Vector3(w,0.82,z1-z0),TREAD,Parts.DECK,true)
+	_box(Vector3(x,height-0.41,z),Vector3(w,0.82,z1-z0),TREAD if training else CASE,Parts.DECK if training else Parts.CONCRETE,true)
 	if training:
 		var front := z0-0.018 if paint_back else z1+0.018
 		var rim := z0-0.012 if paint_back else z1+0.012
@@ -95,12 +97,40 @@ func _shelf(x0: float, x1: float, z0: float, z1: float, height: float, paint_bac
 	if not training and not paint_back:
 		# The wall-side slabs cap the intake and a suspended valve housing.
 		# Keep the central landing open for the lower gallery.
-		var bottom:=0.075 if height<3 else height-3.45
+		var bottom:=-0.06 if height<3 else height-3.45
 		var h:=height-0.85-bottom
 		var d:=z1-0.58
-		_box(Vector3(x,bottom+h*0.5,(d-back)*0.5),Vector3(w-1.66,h,d+back),RECESS,Parts.DARK,true)
+		_box(Vector3(x,bottom+h*0.5,d*0.5),Vector3(w-1.66,h,d),RECESS,Parts.DARK,true)
 		for i in 7:
 			_box(Vector3(x,bottom+h*(i+0.5)/7,d+0.07),Vector3(w-1.8,h*0.057,0.14),GIRDER,Parts.METAL)
+
+# The clear span under the air return belongs to the gallery. The fan
+# housing and the pressure main share one continuous load-bearing wall.
+func _intake(first:float,centre:float,bay:float,upper:float) -> void:
+	var shell:=Front.new(parts,base,along.abs(),normal,CASE,true)
+	shell.bodies=solids
+	shell.structural=true
+	var side:=along.dot(along.abs())
+	var d:=back-0.072
+	_box(Vector3(0,3.42,-d*0.5),Vector3(23.62,7.0,d),CASE,Parts.CONCRETE,true)
+	shell.block(0,8.31,-0.31,23.62,1.39,d-0.31,CASE,Parts.CONCRETE,-1)
+	shell.grille(0,8.31,-0.19,23.62,1.39,true)
+	shell.block(0,8.86,0.19,23.62,0.55,d+0.19,CASE,Parts.CONCRETE,-1)
+	# Pressure wall and battered haunch at the blind end.
+	shell.block(-side*11.17,6.92,0.82,1.28,6.92-first,0.82,CASE,Parts.CONCRETE,-1)
+	shell.rake(-side*11.21,first-0.1,6.95,1.49,0.46,1.15,0.54,CASE)
+	for u:float in [-11.0,-3.08]:
+		shell.block(u*side,first-0.82,1.55,0.71,first-0.78,1.55,CASE,Parts.CONCRETE,-1)
+	# Leave an open space behind the projecting return. Its steel casing
+	# has a deep undercut and one concrete foot on the discharge side.
+	var w:=6.95-bay
+	var x:float=side*(bay+w*0.5)
+	shell.block(x,centre-0.82,4.03,w-0.25,0.63,1.62,GIRDER,Parts.METAL,-1)
+	shell.grille(x,centre-0.87,4.15,w-0.36,0.50,false)
+	shell.block(6.49*side,centre-1.45,3.85,0.61,centre-1.39,1.32,CASE,Parts.CONCRETE,-1)
+	shell.block(11.15*side,upper-0.82,2.88,0.73,upper-0.74,2.88,CASE,Parts.CONCRETE,-1)
+	shell.rake(11.12*side,0.28,upper-0.85,3.1,2.46,0.64,0.57,CASE)
+	shell.block(9.11*side,upper-3.45,2.98,3.35,0.38,2.98,CASE,Parts.CONCRETE,-1)
 
 func _build(variant: int) -> Dictionary:
 	var v := posmod(variant,3)
@@ -118,10 +148,12 @@ func _build(variant: int) -> Dictionary:
 		_ink(-8.60, first_y-0.68, 1.929, 5.40, 0.65, 0.040, INK_BACK)
 	_shelf(catch_x,6.95,catch_z,4.35,catch_y,true,true)
 	_shelf(7.15,11.55,0.04,3.43,exit_y,false,true)
-	var top := 8.42
-	var depth := maxf(0.62,back)
-	_box(Vector3(-0.95,(top+1.34)*0.5,-depth*0.5),Vector3(11.5,top-1.34,depth),RECESS,Parts.PANEL,true)
-	if training:
+	if not training:
+		_intake(first_y,catch_y,catch_x,exit_y)
+	else:
+		var top := 8.42
+		var depth := maxf(0.62,back)
+		_box(Vector3(-0.95,(top+1.34)*0.5,-depth*0.5),Vector3(11.5,top-1.34,depth),RECESS,Parts.PANEL,true)
 		# Защитная планка ровная и не добавляет рёбер коллизии на побеге ладони.
 		_ink(-0.98,first_y+1.42,0.022,10.94,0.23,0.043,RUN)
 		for x: float in [-5.70,-3.42,-1.14,1.14,3.42]:
@@ -144,7 +176,7 @@ func _build(variant: int) -> Dictionary:
 		_stripe(up_mark,_p(sign_x+.23,sign_y+.06,sign_z+.048),.10,CHALK)
 	# Узкий борт ВДОЛЬ трубы, не поперёк линии спуска: с верхней полки на неё можно
 	# выйти сбоку без прыжка вслепую и без протаскивания капсулы сквозь цилиндр.
-	_box(Vector3(px-1.24,exit_y-0.18,3.94),Vector3(1.34,0.36,1.03),TREAD,Parts.DECK,true)
+	_box(Vector3(px-1.24,exit_y-0.18,3.9425),Vector3(1.34,0.36,1.025),TREAD,Parts.DECK,true)
 	if training:
 		_ink(px-0.69,exit_y+0.013,4.16,0.21,0.026,0.49,PIPE)
 		_ink(px-1.27,exit_y+0.013,3.87,0.56,0.026,0.11,PIPE)

@@ -67,7 +67,7 @@ static func _choose(key:Vector2i,tier:int,lot:Dictionary,deck:Dictionary,wall:Re
 		var tangent:=Vector3.BACK if along_z else Vector3.RIGHT
 		var seed_u:=P.r(key.x,key.y,tier*4+si,1523)
 		if starter and side==start_face:
-			# Default camera looks along -Z. Both the handhold and the blue exit are ahead, not directly under spawn.
+			# Default camera looks along -Z. Both the intake and the downpipe are ahead, not directly under spawn.
 			tangent=Vector3.FORWARD; seed_u=clampf((wall.get_center().y+6.0-25.0-lo)/maxf(hi-lo,.01),0,1)
 		elif P.h(key.x,key.y,tier*4+si,1524)%2!=0: tangent=-tangent
 		for f:float in [seed_u,0.15,0.85,0.50,0.0,1.0]:
