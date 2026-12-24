@@ -15,7 +15,7 @@ const HEADROOM := 7.65
 const HALF_WIDTH := 2.25
 const FRONT := 3.08
 const LIP_DEPTH := 1.24
-const PAINT := Color("#e6aa54")
+const PAINT := Color("#c0aa73")
 static var _cached: Dictionary = {}
 
 static func at(key: Vector2i, tier: int, deck: Dictionary) -> Dictionary:
@@ -89,9 +89,11 @@ static func emit(parts: Parts, solids: Array, site: Dictionary) -> void:
 	var sway: float = [0.35,-0.43,0.55][site.variant]
 	# Flush fronts keep a clear line for the capsule; the short rises let the
 	# lead hand touch the next lip before the trail hand has to let go.
-	_piece(parts,solids,site,0.0,2.40+d*0.04,LIP_DEPTH,1.92+d*.11,0.26,1)
-	_piece(parts,solids,site,sway,3.15+d*0.05,LIP_DEPTH,1.68+d*.15,0.26,1)
-	_piece(parts,solids,site,sway*.55,3.90+d*0.06,LIP_DEPTH,2.82+d*.18,0.35,2)
+	var first:=2.40+d*0.04
+	var middle:=3.15+d*0.05
+	_piece(parts,solids,site,0.0,first,LIP_DEPTH,1.92+d*.11,0.26,1,0)
+	_piece(parts,solids,site,sway,middle,LIP_DEPTH,1.68+d*.15,0.26,1,first)
+	_piece(parts,solids,site,sway*.55,3.90+d*0.06,LIP_DEPTH,2.82+d*.18,0.35,2,middle)
 
 static func build_for_tier(parts: Parts, solids: Array, parent: Node3D, key: Vector2i, tier: int, deck: Dictionary) -> void:
 	var site := at(key,tier,deck)
@@ -104,28 +106,32 @@ static func build_for_tier(parts: Parts, solids: Array, parent: Node3D, key: Vec
 static func _point(s: Dictionary, x: float,y: float,z: float) -> Vector3:
 	return s.base+s.along*x+Vector3.UP*y+s.normal*z
 
-static func _piece(parts: Parts, solids: Array, s: Dictionary,x: float,y: float,depth: float,width: float,h: float,kind: int) -> void:
+static func _piece(parts: Parts, solids: Array, s: Dictionary,x: float,y: float,depth: float,width: float,h: float,kind: int, below:float) -> void:
 	var axis: Vector3 = s.along
 	var face: Vector3 = (s.normal as Vector3).abs()
 	# Sink the back into the facade; only the outside box is a grip shape.
 	var sz := axis*width + Vector3.UP*h + face*(depth+0.06)
 	var at := _point(s,x,y-h*0.5,(depth-0.06)*0.5)
-	parts.box(at,sz,Color("#625d4f") if kind == 1 else Kit.TREAD, Parts.METAL if kind == 1 else Parts.DECK)
+	parts.box(at,sz,Color("#596366") if kind == 1 else Kit.TREAD, Parts.METAL if kind == 1 else Parts.DECK)
 	solids.append([sz,Transform3D(Basis.IDENTITY,at),false,kind])
-	# Recessed backing gives the boots a real vertical face below each lip.
-	# Its top ends inside the lip and is not a separate handhold.
-	var sole_depth := depth - 0.15
-	var sole_drop := 1.26
-	var brace_size := axis * (width - 0.30) + Vector3.UP * (sole_drop - h + 0.04) + face * (sole_depth + 0.06)
-	var brace_at := _point(s,x,y-(sole_drop+h-0.04)*0.5,(sole_depth-0.06)*0.5)
-	parts.box(brace_at,brace_size,Color("#4d5355"),Parts.METAL)
+	# Build down to the previous cap. The old fixed-height braces overlapped
+	# on the same plane and stopped in midair under the first hold.
+	var recess:=depth-0.20
+	var height:=y-h-below
+	var brace_size:=axis*(width-0.30)+Vector3.UP*height+face*recess
+	var brace_at:=_point(s,x,below+height*0.5,recess*0.5)
+	# Seat the first footing through the decorative drainage strip.
+	# The physics stops at floor height to keep the deck continuous.
+	var seat:=0.12 if below==0 else 0.0
+	var embed:Vector3=(Vector3.UP+s.normal)*seat
+	parts.box(brace_at-embed*0.5,brace_size+(Vector3.UP+face)*seat,Color("#697275"),Parts.CONCRETE)
 	solids.append([brace_size,Transform3D(Basis.IDENTITY,brace_at),false,Edge.NO_GRIP])
-	parts.box(_point(s,x,y-0.069,depth+0.009),axis*(width-0.07)+Vector3.UP*0.113+face*0.023,PAINT,Parts.ROUTE_PAINT)
-	# Registered profile, asymmetric double pale marks and a dark underside,
-	# so the holding edge reads even without yellow. The decals are not colliders.
-	for tap: float in [-0.29,0.24]:
-		parts.box(_point(s,x+tap,y-0.048,depth+0.023),axis*0.105+Vector3.UP*0.065+face*0.02,Kit.CHALK,Parts.ROUTE_PAINT)
-	parts.box(_point(s,x,y+0.009,depth-0.074),axis*(width-0.13)+Vector3.UP*0.018+face*0.15,PAINT,Parts.ROUTE_PAINT)
+	if below==0:
+		parts.box(_point(s,x,height*0.55,recess+0.025),axis*0.98+Vector3.UP*1.32+face*0.05,Color("#314048"),Parts.PANEL)
+		for i in 4:
+			parts.box(_point(s,x,height*0.55+0.41-i*0.16,recess+0.098),axis*0.76+Vector3.UP*0.064+face*0.096,Color("#465256"),Parts.METAL)
+	if kind==1:
+		parts.box(_point(s,x,y-0.065,depth+0.018),axis*0.49+Vector3.UP*0.07+face*0.036,PAINT,Parts.ROUTE_PAINT)
 
 static func _xz(box: AABB) -> Rect2:
 	return Rect2(box.position.x,box.position.z,box.size.x,box.size.z)

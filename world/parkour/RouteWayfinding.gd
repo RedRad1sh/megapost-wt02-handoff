@@ -57,7 +57,7 @@ static func legend(opt:Dictionary) -> String:
 	var climb:=roundi(opt.rise)
 	var end:="   %+d м" % climb if climb!=0 else ""
 	match opt.kind:
-		&"climb_bays":return ("ВЕРХНЯЯ ГАЛЕРЕЯ" if opt.tall else "КРЫША КОНСОЛИ")+end+"\nПРЫЖОК   ·   W ВВЕРХ   ·   A / D ВБОК"
+		&"climb_bays":return ("ВЕРХНЯЯ ГАЛЕРЕЯ" if opt.tall else "КРЫША КОНСОЛИ")+end+"\nW ВВЕРХ   ·   A / D ВБОК   ·   + ПРОБЕЛ ЧЕРЕЗ РАЗРЫВ"
 		&"pipe_landings":return "СТОЯК"+end+"\nE   ·   W / S"
 		&"bypass_entries":return "КАБЕЛЬНАЯ ТРАССА\nПРЫЖОК   ·   СТЕНА   ·   ХВАТ"
 		&"courier_spans":
@@ -101,7 +101,7 @@ static func toggle(streamer: Node3D,facade_only:=false) -> void:
 		var hint:String=label.text.replace("\n","   ·   ")
 		var settings:=streamer.get_node_or_null("/root/GameSettings")
 		if best.kind==&"climb_bays":
-			hint="Вверх — W. Вдоль карниза и за угол — A / D. Боковой прыжок — A / D + пробел."
+			hint="W — вверх. По перемычке — A или D. У разрыва — направление и пробел."
 		elif settings and best.kind==&"courier_spans" and best.cut==Span.Cut.SHAFT and best.forward:
 			hint="Шахта   ·   %s + %s, затем %s у каждой стены   ·   Сбоку обход" % [
 				settings.binding_label("parkour_turn_180"),settings.binding_label("jump"),settings.binding_label("jump")]

@@ -50,6 +50,9 @@ static func routes(k:Vector2i) -> Array:
 				var wing:=minf(room,6.0+float((salt>>9)%7)) if room>=3.1 else 0.0
 				var q:={"wing":wing,"dir":sign_u,"base":base,"side":side,"a":a,"n":n,"u":u,"h":h,"t":t,
 					"top":top if tall else t,"tall":tall,"salt":salt}
+				# Wide low equipment halls use this whole reservation as
+				# a long transverse approach instead of a separate roof.
+				q.apron=minf(8.6,wing) if not tall and wing>=5 and salt%3!=2 else 0.0
 				q.runs=profile(q)
 				q.entry=base+n*(FRONT+1.9)+a*q.runs[0].x
 				result.append(q)
@@ -159,18 +162,19 @@ static func profile(q:Dictionary) -> Array[Dictionary]:
 	var runs:Array[Dictionary]=[]
 	var rows:=ceili((q.h-2.42)/1.36)
 	var first:=0
-	var lane:float=-q.dir*2.74
+	var lane:float=q.dir*(2.74+q.apron) if q.apron>0 else -q.dir*2.74
 	var style:=rng.randi_range(0,2)
 	var jump:=rng.randi_range(1,2)
+	if q.apron>0 and q.salt%3==1:jump=0
 	var depth:=FRONT
 	while first<rows:
 		var end:=first+(rng.randi_range(3,6) if first==0 else rng.randi_range(4,8))
-		if first==0:end=mini(end,rows-3)
+		if first==0:end=mini(end,mini(4,rows-3) if q.apron>0 else rows-3)
 		elif rows-end<3:end=rows
 		var idx:=runs.size()
 		var gap:=end<rows and idx==jump
 		if gap:jump+=rng.randi_range(3,5)
-		var target:float=q.dir*rng.randf_range(2.1,2.76)
+		var target:float=-signf(lane)*rng.randf_range(2.1,2.76)
 		if idx>0:
 			target=-signf(lane)*rng.randf_range(1.7,2.74)
 			# Cross above the lower plant room into a projecting upper bay.
@@ -208,8 +212,10 @@ func build(tint:Color) -> void:
 		# A recessed wall, a single load-bearing pier and a shadow reveal.
 		# Stop the wall short of the exposed return at the bottom corner.
 		var outer:=maxf(HALF,absf(run.x)+width*0.5+0.15)
+		if first:outer=HALF+site.apron
 		var back:=outer-0.52
 		var inner:float=0.9 if first else absf(run.x)-width*0.5-0.39
+		if not first and run.style==WINDOWS:inner-=minf(2.16,absf(run.x)+0.15)
 		var height_here:=ceiling-bottom
 		var depth:float=minf(run.edges[0].y,span.y)-0.59
 		var reach_back:=1.24 if first else depth
@@ -217,13 +223,15 @@ func build(tint:Color) -> void:
 		var pier:=0.78+0.19*(int(run.salt)%5)
 		piece(-side*(HALF-pier*0.5-0.12),ceiling,depth+0.26,pier,height_here,depth+0.26-reach_back,stone,Parts.CONCRETE,-1)
 		if first:
-			piece(side*2.42,ceiling,depth,2.94,height_here,depth-reach_back,tint,Parts.CONCRETE,-1)
-		if close:
+			piece(side*(2.42+site.apron),ceiling,depth,2.94,height_here,depth-reach_back,tint,Parts.CONCRETE,-1)
+			if site.apron>0:shutter(side,ceiling,reach_back,stone)
+		if close and (not first or site.apron==0):
 			var slot:=minf(1.45,inner+HALF-pier-0.6)
 			var u:float=side*(inner-slot*0.5-0.12)
 			piece(u,ceiling,reach_back+0.09,slot,height_here,0.09,IRON,Parts.DARK)
-			for i in 2:
-				piece(u+slot*(i-0.5)*0.48,ceiling,reach_back+0.23,0.095,height_here,0.14,IRON,Parts.METAL)
+			if slot>0.4:
+				for i in 2:
+					piece(u+slot*(i-0.5)*0.48,ceiling,reach_back+0.23,0.095,height_here,0.14,IRON,Parts.METAL)
 		for j in run.edges.size():
 			var edge:Vector2=run.edges[j]
 			if not last and j==run.edges.size()-1:
@@ -231,7 +239,7 @@ func build(tint:Color) -> void:
 			else:
 				sill(run,j,edge,bottom,first,tint,depth)
 			bottom=edge.x
-		if first and site.wing>0:house(span.x+0.16,site.wing,stone)
+		if first and site.wing>0 and site.apron==0:house(span.x+0.16,site.wing,stone)
 	# The final header replaces the inner strip of the gallery.
 	piece(0,height,FRONT,2*HALF,0.42,FRONT,stone,Parts.DECK,2)
 	if site.tall:
@@ -256,16 +264,22 @@ func sill(run:Dictionary,j:int,edge:Vector2,below:float,first:bool,tint:Color,ba
 			w+=0.12 if j%2 else -0.15
 			h=0.41
 		WINDOWS:
-			w+=0.38 if j==0 else 0.03
-			col=tint.lightened(0.09)
-			h=0.32
+			# Paired panes open towards the centre of the wall. The
+			# jamb on the outside remains aligned all the way up.
+			var extra:=0.45 if first else minf(2.16,absf(x)+0.15)
+			var wide:bool=((j+int(run.salt))%5)<3
+			if not wide:extra*=0.18
+			w+=extra
+			x-=side*extra*0.5
+			col=tint.lightened(0.06) if wide else tint.darkened(0.18)
+			h=0.33 if wide else 0.25
 		INTAKE:
 			w-=0.32 if j%3 else 0.0
 			col=IRON
 			finish=Parts.METAL
 	if first:
 		w=maxf(w,2.46) # Both palms fit even on an off-centre approach.
-		x=side*(HALF-w*0.5)
+		x=side*(HALF+site.apron-w*0.5)
 		start=0.93
 	var inset:=z-0.23
 	if run.style==JOINTS:
@@ -273,10 +287,10 @@ func sill(run:Dictionary,j:int,edge:Vector2,below:float,first:bool,tint:Color,ba
 	elif close:
 		var face:=z-0.34
 		piece(x,y-h,face,w-0.31,pitch-h,face-back,IRON,Parts.DARK)
-		var count:=3 if run.style==INTAKE else 1
+		var count:=3 if run.style==INTAKE else (2 if w>3.52 else 1)
 		for i in count:
-			var u:=x+(i-(count-1)*0.5)*0.47
-			piece(u,y-h,face+0.13,0.18 if count>1 else 0.068,pitch-h,0.13,IRON,Parts.METAL)
+			var u:=x+(i-(count-1)*0.5)*(w*0.32 if count==2 else 0.47)
+			piece(u,y-h,face+0.13,0.18 if count==3 else 0.068,pitch-h,0.13,IRON,Parts.METAL)
 	piece(x,y,z,w,h,z-start,col,finish,CORNICE)
 	if close and first and j==0:
 		piece(x,y-0.05,z+0.045,0.84,0.065,0.045,RIM,Parts.ROUTE_PAINT)
@@ -285,8 +299,8 @@ func crossing(run:Dictionary,edge:Vector2,first:bool,stone:Color) -> void:
 	var lo:float=minf(run.x,run.to)-1.05
 	var hi:float=maxf(run.x,run.to)+1.05
 	if first:
-		lo=-HALF
-		hi=HALF
+		lo=-HALF+minf(0,site.dir*site.apron)
+		hi=HALF+maxf(0,site.dir*site.apron)
 	var ranges:=[Vector2(lo,hi)]
 	if run.gap:ranges=[Vector2(lo,-0.81),Vector2(0.81,hi)]
 	for span:Vector2 in ranges:
@@ -296,7 +310,27 @@ func crossing(run:Dictionary,edge:Vector2,first:bool,stone:Color) -> void:
 		if close:
 			piece(mid,edge.x-0.32,edge.y+0.052,width-0.18,0.08,0.052,IRON,Parts.METAL)
 			var tip:=clampf(run.to,span.x+0.39,span.y-0.39)
+			if run.gap:tip=signf(mid)*1.20
 			piece(tip,edge.x-0.09,edge.y+0.035,0.56,0.064,0.035,RIM,Parts.ROUTE_PAINT)
+
+# A set-back machine screen with a continuous cap, or two heads
+# separated by a shear joint. Its jambs sit behind the hanging capsule.
+func shutter(side:float,y:float,z:float,stone:Color) -> void:
+	var width:float=site.apron+2.44
+	var x:=side*(width*0.5-2.28)
+	piece(x,y,z+0.17,width,y,0.17,IRON,Parts.PANEL,-1)
+	piece(x,0.57,z+0.55,width,0.57,0.38,stone,Parts.CONCRETE,-1)
+	var count:=ceili(width/2.7)
+	var step:=width/count
+	for j in count+1:
+		var u:=x+j*step-width*0.5
+		piece(u,y,z+0.88,0.24,y-0.57,0.71,stone,Parts.CONCRETE,-1)
+		if not close or j==count:continue
+		var center:=u+step*0.5
+		piece(center,y-0.51,z+0.24,step-0.34,y-1.27,0.07,IRON,Parts.DARK)
+		for i in 4:
+			piece(center,y-0.68-i*0.31,z+0.47,step-0.34,0.14,0.23,IRON,Parts.METAL)
+		if j==0:piece(center,y-0.22,z+0.27,step*0.68,0.079,0.10,LIGHT,Parts.LAMP)
 
 func house(y:float,w:float,col:Color) -> void:
 	var x:float=site.dir*(5.55+w*0.5)

@@ -31,7 +31,7 @@ func strafe(dx:float) -> String:
 func across(x:float) -> bool:
 	var side:=strafe(x-local_pos().x)
 	Input.action_press(side)
-	for frame in 470:
+	for frame in 530:
 		if motor.state!=S.LEDGE_HANG:break
 		if not motor.walls.shimmy_active and absf(local_pos().x-x)<0.32:
 			release()
@@ -158,6 +158,21 @@ func canopy() -> void:
 	print("CANOPY ",local_pos()," grip=",caught)
 	check(caught and local_pos().y>3.0,"Thin unmarked canopy")
 
+func service_column(k:Vector2i) -> void:
+	var g:=Build.FacadeGrips.at(k,0,Build.P.deck(k,0))
+	if g.is_empty():return
+	q={"origin":g.base,"x":g.along,"z":g.normal,"rise":3.90+0.06*g.variant}
+	await reset_route(0,0,2.78)
+	face(-g.normal)
+	Input.action_press("move_forward")
+	await tap("jump")
+	for i in 290:
+		await ticks(1)
+		if i>30 and player.is_on_floor():break
+	release()
+	print("Service ",k," ",local_pos())
+	check(player.is_on_floor() and absf(local_pos().y-q.rise)<0.10,"Missed service column")
+
 func run() -> void:
 	root.add_child(world)
 	player=load("res://player/PlayerCourier.tscn").instantiate()
@@ -172,6 +187,7 @@ func run() -> void:
 	var tall:=0
 	var towers:={}
 	var wings:=0
+	var halls:=0
 	for x in range(-2,3):
 		for z in range(-2,3):
 			var k:=Vector2i(x,z)
@@ -179,13 +195,15 @@ func run() -> void:
 				if site.t!=0:continue
 				towers[k]=true
 				total+=1
-				if site.wing>0:wings+=1
-				if site.tall:
-					tall+=1
-					if "all" in OS.get_cmdline_user_args() and k not in keys:keys.append(k)
-	print("Central towers=",towers.size()," climbs=",total," tall=",tall," wings=",wings)
+				if site.apron>0:halls+=1
+				elif site.wing>0:wings+=1
+				if site.tall:tall+=1
+				if "all" in OS.get_cmdline_user_args() and k not in keys:keys.append(k)
+	print("Central towers=",towers.size()," climbs=",total," tall=",tall," wings=",wings," halls=",halls)
+	check(tall>0 and halls>0 and wings>0,"Missing route family")
 	for key:Vector2i in keys:
 		await install_city(key)
+		await service_column(key)
 		for site:Dictionary in A.routes(key):
 			if site.t!=0:continue
 			if site.tall:
@@ -194,7 +212,7 @@ func run() -> void:
 				var guide:=preload("res://world/parkour/RouteWayfinding.gd").nearest(site.entry,chunks,true)
 				check(guide.get("kind")==&"climb_bays" and guide.tall and absf(guide.rise-site.h)<0.1,"Wrong ascent guide")
 				await around(site)
-			if site.wing>0:await branch(site)
+			if site.wing>0 and site.apron==0:await branch(site)
 			await ascent(site,0.0)
 			if site.tall:await ascent(site,site.dir*0.39)
 	release()
