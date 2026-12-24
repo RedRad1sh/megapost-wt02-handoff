@@ -4,6 +4,7 @@ const STANDOFF := 0.44
 const HANG_HEIGHT := 1.75
 const NO_GRIP := -1
 const GRIP_ONLY := 1
+const LANDING := 2
 const CORNICE := 3
 const CORNICE_STANDOFF := 0.61 # Leave space for panel setbacks and the previous lip.
 const CLEARANCE := 0.12
@@ -36,7 +37,8 @@ static func edge_from_hit(m, wall: Dictionary, lo: float, hi: float) -> Dictiona
 	if kind > 0:
 		# Don't start a two-handed hang with one palm outside the profile.
 		var tangent := Vector3.UP.cross(n)
-		for side: float in [-0.24, 0.24]:
+		var margin := 0.28 if kind == LANDING else 0.24 # Allow room for both feet on a landing.
+		for side: float in [-margin, margin]:
 			var palm := lip + tangent * side - Vector3.UP * 0.087
 			var face: Dictionary = m.raycast(palm + n * 0.13, palm - n * 0.06)
 			if face.is_empty() or face.rid != wall.rid or face.shape != wall.shape: return {}

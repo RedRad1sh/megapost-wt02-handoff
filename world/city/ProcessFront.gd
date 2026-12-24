@@ -107,6 +107,18 @@ func grille(x:float,y:float,z:float,w:float,h:float,glass:bool,lit:=false) -> vo
 	elif lit:
 		block(x-w*0.5+step*0.5,y-0.17,z+0.055,step*0.61,0.068,0.055,LIGHT,Parts.LAMP)
 
+# The clerestory turns the outer corner. Butt the glass against the
+# concrete return, leaving the opening recessed on both elevations.
+func ribbon(x:float,y:float,z:float,w:float,h:float,side:float,lit:bool) -> void:
+	var inset:=0.24
+	var end:=x+side*(w*0.5-inset)
+	block(x-side*(inset+0.12)*0.5,y,z-0.12,w-inset-0.12,h,z-0.12,stone,CON,-1)
+	grille(x-side*inset*0.5,y,z,w-inset,h,true,lit)
+	block(end-side*0.06,y,z-0.12,0.12,h,z-0.12,PANE,OPAQUE)
+	if not close:return
+	for u in [0.18,z*0.51,z-0.08]:
+		block(end+side*0.052,y,u,0.104,h,0.09,IRON,METAL)
+
 # Full-scale service halls on the ordinary facade. No relation to player
 # position, route metadata or reachable floors.
 func hall(w:float,h:float,d:float,variant:float,freight:bool) -> void:
@@ -122,19 +134,82 @@ func hall(w:float,h:float,d:float,variant:float,freight:bool) -> void:
 	var apron:=minf(h*0.11,1.85)
 	var crown:=head+panes+apron
 	block(0,boot,d,w,boot,d,stone,CON,-1)
-	block(0,h,back,w,h-boot,back,stone.darkened(0.16),CON,-1)
-	block(0,h,d*0.93,w,h-crown,d*0.93-back,stone,CON,-1)
+	block(0,crown,back,w,crown-boot,back,stone.darkened(0.16),CON,-1)
+	_upper(w,crown,h,d,hand,variant,freight)
 	block(x,head,d,bay,apron,d-back,stone,CON,-1)
 	grille(x,crown-apron,back+0.13,bay,panes,true)
 	block(x,crown,d*0.96,bay,apron,d*0.96-back,stone,CON,-1)
-	grille(x,head-apron,back+0.13,bay,head-apron-boot,false)
-	if freight and close:
-		block(x,head-apron-0.12,back+0.61,bay*0.36,0.103,0.14,LIGHT,Parts.LAMP)
+	var mouth:=head-apron
+	if bay>12 and variant>0.24 and variant<0.5:
+		# A shared pressure wall separates two unequal air handlers.
+		var pier:=clampf(bay*0.11,1.28,3.35)
+		var mid:float=x+hand*bay*0.105
+		for side:float in [-1,1]:
+			var start:=mid+side*pier*0.5
+			var end:=x+side*bay*0.5
+			grille((start+end)*0.5,mouth,back+0.13,absf(end-start),mouth-boot,false)
+		block(mid,mouth,d*0.67,pier,mouth-boot,d*0.67-back,stone,CON,-1)
+		rake(mid,boot-0.24,mouth+0.11,d*0.89,d*0.54,pier*0.94,d*0.24,stone)
+	else:
+		grille(x,mouth,back+0.13,bay,mouth-boot,false)
+		if freight and close:
+			block(x,mouth,back+0.61,bay*0.36,0.103,0.14,LIGHT,Parts.LAMP)
 	var u:float=-hand*(w-jamb)*0.5
-	block(u,crown,d*0.74,jamb,crown-boot,d*0.74-back,stone,CON,-1)
-	rake(u,boot-0.31,crown+0.42,d*0.92,d*0.59,jamb*0.87,d*0.39,stone)
+	block(u,crown,d*0.70,jamb,crown-boot,d*0.70-back,stone,CON,-1)
+	rake(u,boot-0.31,crown+0.42,d*0.93,d*0.46,jamb*0.90,d*0.33,stone)
 	rake(x,boot*0.64,boot+0.34,d*0.99,d*0.72,bay-0.12,0.22,stone,false)
 	var rad:=minf(0.63,minf(d*0.145,chase*0.136))
 	var pipe_x:float=hand*(w-chase)*0.5
-	riser(pipe_x-hand*rad*1.61,boot,crown-1.05,d-rad*1.2,back,rad)
-	if close:riser(pipe_x+hand*rad*1.61,boot,head-0.42,d-rad*1.55,back,rad*0.72)
+	if not freight and variant>0.30:
+		# One deep collector buried in its own cast support.
+		var plinth:=minf(head*0.5,boot+3.2)
+		block(pipe_x,plinth,d*0.95,chase-0.07,plinth-boot,d*0.95-back,stone,CON,-1)
+		riser(pipe_x,plinth,crown-0.93,d-rad*1.65,back,rad*1.21)
+	else:
+		riser(pipe_x-hand*rad*1.61,boot,crown-1.05,d-rad*1.2,back,rad)
+		if close:riser(pipe_x+hand*rad*1.61,boot,head-0.42,d-rad*1.55,back,rad*0.72)
+
+# Projecting concrete head over a recessed machinery door. The wall above
+# has a continuous side return, including the far silhouette of each step.
+func _upper(w:float,y:float,h:float,d:float,hand:float,variant:float,freight:bool) -> void:
+	var rise:=h-y
+	if rise<6.6:
+		block(0,h,d*0.83,w,rise,d*0.83,stone,CON,-1)
+		return
+	var door_h:=minf(rise*0.64,5.1+variant*4.0)
+	var rear:=d*0.41
+	var depth:=d*0.83
+	var bay:=minf(w*0.52,door_h*1.75)
+	var offset:float=hand*(w-bay)*0.23
+	var soffit:=y+door_h
+	block(0,soffit,rear,w,door_h,rear,stone.darkened(0.14),CON,-1)
+	for side:float in [-1.0,1.0]:
+		var free:float=(w-bay)*0.5-offset*side
+		var centre:float=side*(w-free)*0.5
+		var z:=depth if side==hand else d*0.66
+		block(centre,soffit,z,free,door_h,z-rear,stone,CON,-1)
+		if side!=hand:
+			rake(offset+side*(bay*0.5+free*0.35),y-0.18,soffit+0.16,d*0.91,d*0.54,free*0.67,d*0.25,stone)
+	if freight:
+		# A sealed freight shutter with two leaves and a recessed work light.
+		block(offset,soffit,rear+0.16,bay,door_h,0.16,DARK,OPAQUE)
+		if close:
+			for side:float in [-1.0,1.0]:
+				block(offset+side*bay*0.24,soffit-0.34,rear+0.23,bay*0.47,door_h-0.34,0.07,IRON,METAL)
+			block(offset,soffit,rear+0.58,bay*0.35,0.13,0.22,LIGHT,Parts.LAMP)
+	else:
+		grille(offset,soffit,rear+0.12,bay,door_h,true)
+	if h-soffit>12:
+		# Stagger the observation level on tall shafts. Keep a quieter solid
+		# core between it and the much lower loading dock.
+		var sill:=lerpf(soffit,h,0.33+variant*0.50)
+		var band:=minf(3.25,(h-soffit)*0.16)
+		var foot:=minf(sill-soffit-0.2,1.7)
+		block(0,sill-foot,depth,w,sill-foot-soffit,depth,stone,CON,-1)
+		block(0,sill,d,w,foot,d,stone,CON,-1)
+		ribbon(0,sill+band,depth-0.34,w,band,hand,freight)
+		var finish:=sill+band+1.12
+		block(0,finish,d*0.95,w,1.12,d*0.95,stone,CON,-1)
+		block(0,h,d*0.72,w,h-finish,d*0.72,stone,CON,-1)
+	else:
+		block(0,h,d*0.93,w,h-soffit,d*0.93,stone,CON,-1)

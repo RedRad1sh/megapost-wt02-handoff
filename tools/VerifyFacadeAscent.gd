@@ -173,6 +173,35 @@ func service_column(k:Vector2i) -> void:
 	print("Service ",k," ",local_pos())
 	check(player.is_on_floor() and absf(local_pos().y-q.rise)<0.10,"Missed service column")
 
+# The climbable shapes must belong to the architecture and must not
+# disappear from its far mesh. No extra hitboxes or painted rungs.
+func check_envelope(key:Vector2i,site:Dictionary) -> void:
+	var bodies:=[]
+	var outline:={}
+	for close in [false,true]:
+		var mesh:=Build.Parts.new()
+		var t:=A.Front.new(mesh,site.base,site.a,site.n,Build.P.lot(key).tint,close)
+		t.bodies=bodies
+		t.structural=true
+		A.Shell.build(t,site.elevation,site.wing if site.apron==0 else 0.0,site.dir)
+		for box:Array in mesh.boxes:
+			var xf:=Build.Parts.draw_transform(box)
+			outline[xf]=int(outline.get(xf,0))+1
+			check(box[2].r!=Build.Parts.ROUTE_PAINT,"Training paint on plant")
+		if not close:check(bodies.is_empty(),"Far mesh created climb solids")
+	var found:=0
+	for spec:Array in bodies:
+		if spec[3]<=0:continue
+		var xf:Transform3D=spec[1]
+		xf.basis=Basis.from_scale(spec[0])
+		check(outline.get(xf,0)==2,"Grip without matching near and far concrete "+str(key))
+		found+=1
+	var expected:=1 # crown
+	if site.wing>0 and site.apron==0:expected+=1
+	for run:Dictionary in site.runs:
+		expected+=run.edges.size()+(1 if run.gap else 0)
+	check(found==expected,"Unexpected solid count for "+str(key))
+
 func run() -> void:
 	root.add_child(world)
 	player=load("res://player/PlayerCourier.tscn").instantiate()
@@ -193,6 +222,7 @@ func run() -> void:
 			var k:=Vector2i(x,z)
 			for site:Dictionary in A.routes(k):
 				if site.t!=0:continue
+				check_envelope(k,site)
 				towers[k]=true
 				total+=1
 				if site.apron>0:halls+=1

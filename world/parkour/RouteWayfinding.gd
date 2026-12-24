@@ -40,7 +40,7 @@ static func legend(opt:Dictionary) -> String:
 	var climb:=roundi(opt.rise)
 	var end:="   %+d м" % climb if climb!=0 else ""
 	match opt.kind:
-		&"climb_bays":return ("ВЕРХНЯЯ ГАЛЕРЕЯ" if opt.tall else "КРЫША КОНСОЛИ")+end+"\nW ВВЕРХ   ·   A / D ВБОК   ·   + ПРОБЕЛ ЧЕРЕЗ РАЗРЫВ"
+		&"climb_bays":return ("ВЕРХНЯЯ ГАЛЕРЕЯ" if opt.tall else "КРЫША МАШЗАЛА")+end+"\nW ВВЕРХ   ·   A / D ВБОК   ·   + ПРОБЕЛ ЧЕРЕЗ РАЗРЫВ"
 		&"pipe_landings":return "СТОЯК"+end+"\nE   ·   W / S"
 		&"bypass_entries":return "КАБЕЛЬНАЯ ТРАССА\nПРЫЖОК   ·   СТЕНА   ·   ХВАТ"
 		&"courier_spans":
