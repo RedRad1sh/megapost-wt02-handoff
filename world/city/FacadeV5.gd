@@ -2,6 +2,7 @@ extends RefCounted
 ## Стены, внешние залы и входы. Крупные тела и их проёмы одинаковы для обоих LOD.
 const P := preload("res://world/city/CityPlan.gd")
 const C := preload("res://world/city/CityConfig.gd")
+const Front := preload("res://world/city/ProcessFront.gd")
 const Ascent := preload("res://world/parkour/FacadeAscent.gd")
 const Street := preload("res://world/city/StreetV6.gd")
 const A := preload("res://world/city/FacadePlanV5.gd")
@@ -146,6 +147,11 @@ static func _panel(t: Wall,u: float,y: float,w: float,h: float,d: float,kind: in
 	var lip := minf(d*0.7,3.0)
 	if w<7.0:
 		kind = 5
+	if w>=12.0 and h>=10.0 and d>=3.1 and ((kind in [1,4] and r<0.66) or (kind==3 and r<0.27)):
+		var plant:=Front.new(t.parts,t.pt(u,base,0.0),t.a,t.n,c,fine)
+		plant.physics=t.near
+		plant.hall(w,h,d,r,kind==1)
+		return
 	match kind:
 		0: # Утопленные галереи квартир с глухими простенками и частичными экранами.
 			t.skin(u,y,0.24,w,h,0.6,BLACK,DARK,Vector3(.38,.36,0))
