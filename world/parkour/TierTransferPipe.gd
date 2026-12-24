@@ -49,26 +49,16 @@ static func _landing(parts:Parts,solids:Array,parent:Node3D,s:Dictionary,upper:b
 		_rail(k,Vector3(left,0,-.03),Vector3(left,0,maxf(.24,depth-.56)))
 	else:
 		_rail(k,Vector3(left,0,-.03),Vector3(left,0,front))
-	for i in 3:
-		k._ink(1.86+i*.22,.018 + .001*i,depth*.52,.12,.024,.57,Kit.PIPE)
 	if not upper: return
 	var bottom:Vector3=s.axis+Vector3.DOWN*46.0+Vector3.UP*.055
 	var top:Vector3=s.axis+Vector3.UP*2.04
-	k._round(0,depth,-45.945,2.04,Kit.PIPE_RADIUS,Kit.PIPE,Parts.ROUTE_PAINT,true)
+	k._round(0,depth,-45.945,2.04,Kit.PIPE_RADIUS,Kit.GIRDER,Parts.METAL,true)
 	# Парные муфты читаются по силуэту и сверху; мелкие хомуты не цепляют игрока.
 	for h:float in [-45.45,-38.0,-30.0,-22.0,-14.0,-6.0,.66]:
-		k._round(0,depth,h,h+.12,.172,Kit.CHALK,Parts.ROUTE_PAINT)
-		k._round(0,depth,h+.21,h+.28,.172,Kit.CHALK,Parts.ROUTE_PAINT)
+		k._round(0,depth,h,h+.12,.172,Kit.STEEL,Parts.METAL)
+		k._round(0,depth,h+.21,h+.28,.172,Kit.STEEL,Parts.METAL)
 	for h:float in [-45.68,-.32]:
 		k._box(Vector3(0,h,(depth-.60)*.5),Vector3(.18,.18,depth+.60),Kit.STEEL,Parts.METAL,true)
-	# Табличка за боковым ограждением, вне входа и спуска; белая стрелка, а не ещё одна полоса хвата.
-	k._ink(right-.15,1.32,front-.055,.66,.93,.055,Kit.PIPE)
-	var mid:=k._p(right-.15,1.04,front-.094)
-	k._stripe(k._p(right-.34,1.26,front-.094),mid,.096,Kit.CHALK)
-	k._stripe(mid,k._p(right+.04,1.26,front-.094),.096,Kit.CHALK)
-	var up:=k._p(right-.15,1.61,front-.094)
-	k._stripe(k._p(right-.34,1.39,front-.094),up,.096,Kit.CHALK)
-	k._stripe(up,k._p(right+.04,1.39,front-.094),.096,Kit.CHALK)
 	var grip:=Grip.new(); var id:Vector3i=s.id
 	grip.name="TierDownpipe_%d_%d_%d"%[id.x,id.y,id.z]
 	grip.position=bottom-parent.position

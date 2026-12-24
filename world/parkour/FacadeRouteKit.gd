@@ -19,16 +19,18 @@ var base: Vector3
 var along: Vector3
 var normal: Vector3
 var back := 0.55
+var training := false
 
-static func emit(batch: Parts, shapes: Array, site: Dictionary) -> Dictionary:
+static func emit(batch: Parts, shapes: Array, site: Dictionary, tutorial:=false) -> Dictionary:
 	var kit = new()
 	kit.parts = batch
+	kit.training = tutorial
 	kit.solids = shapes
 	kit.base = site.base
 	kit.along = site.tangent
 	kit.normal = site.normal
 	kit.back = maxf(0.55, float(site.get("anchor_depth", 0.55)))
-	return kit._build(int(site.variant), site.id == Vector3i.ZERO)
+	return kit._build(int(site.variant))
 
 func _p(x: float, y: float, z: float) -> Vector3:
 	return base + along * x + Vector3.UP * y + normal * z
@@ -73,24 +75,34 @@ func _shelf(x0: float, x1: float, z0: float, z1: float, height: float, paint_bac
 	# 0.82 м фартука: грудной луч цепляет переднюю грань, а луч сверху попадает на настоящий настил.
 	var x := (x0+x1)*0.5; var z := (z0+z1)*0.5; var w := x1-x0
 	_box(Vector3(x,height-0.41,z),Vector3(w,0.82,z1-z0),TREAD,Parts.DECK,true)
-	var front := z0-0.018 if paint_back else z1+0.018
-	var rim := z0-0.012 if paint_back else z1+0.012
-	_ink(x,height-0.22,rim,w-0.035,0.44,0.018,INK_BACK)
-	_ink(x,height-0.155,front,w-0.10,0.27,0.045,GRAB)
-	_ink(x,height+0.013,front+(0.12 if paint_back else -0.12),w-0.10,0.026,0.22,GRAB)
-	# Тёмная подложка и две белые засечки: хват читается даже без различения цвета.
-	for edge in [x0+0.32,x1-0.32]:
-		_ink(edge,height-0.15,front+(-0.027 if paint_back else 0.027),0.085,0.24,0.024,CHALK)
-	if paint_end:
-		_ink(x0-0.018,height-0.155,z,0.045,0.27,z1-z0-0.06,GRAB)
-		_ink(x0+0.10,height+0.013,z,0.21,0.026,z1-z0-0.06,GRAB)
+	if training:
+		var front := z0-0.018 if paint_back else z1+0.018
+		var rim := z0-0.012 if paint_back else z1+0.012
+		_ink(x,height-0.22,rim,w-0.035,0.44,0.018,INK_BACK)
+		_ink(x,height-0.155,front,w-0.10,0.27,0.045,GRAB)
+		_ink(x,height+0.013,front+(0.12 if paint_back else -0.12),w-0.10,0.026,0.22,GRAB)
+		# Тёмная подложка и две белые засечки: хват читается даже без различения цвета.
+		for edge in [x0+0.32,x1-0.32]:
+			_ink(edge,height-0.15,front+(-0.027 if paint_back else 0.027),0.085,0.24,0.024,CHALK)
+		if paint_end:
+			_ink(x0-0.018,height-0.155,z,0.045,0.27,z1-z0-0.06,GRAB)
+			_ink(x0+0.10,height+0.013,z,0.21,0.026,z1-z0-0.06,GRAB)
 	# Анкерные консоли входят в стену. Боковая полка оставляет перед стеной место для волрана.
 	for ax in [x0+0.58,x1-0.58]:
 		var front_bolt := z1-0.32
 		_box(Vector3(ax,height-0.66,(front_bolt-back)*0.5),Vector3(0.26,0.29,front_bolt+back),GIRDER,Parts.METAL,true)
 		_beam(Vector3(ax,height-1.78,-back+0.10),Vector3(ax,height-0.74,front_bolt),0.23,0.23,STEEL,Parts.METAL,true)
+	if not training and not paint_back:
+		# The wall-side slabs cap the intake and a suspended valve housing.
+		# Keep the central landing open for the lower gallery.
+		var bottom:=0.075 if height<3 else height-3.45
+		var h:=height-0.85-bottom
+		var d:=z1-0.58
+		_box(Vector3(x,bottom+h*0.5,(d-back)*0.5),Vector3(w-1.66,h,d+back),RECESS,Parts.DARK,true)
+		for i in 7:
+			_box(Vector3(x,bottom+h*(i+0.5)/7,d+0.07),Vector3(w-1.8,h*0.057,0.14),GIRDER,Parts.METAL)
 
-func _build(variant: int, starter: bool) -> Dictionary:
+func _build(variant: int) -> Dictionary:
 	var v := posmod(variant,3)
 	var first_y := 2.70 + 0.08*v
 	var catch_y := first_y + 1.18 + 0.06*v
@@ -102,49 +114,51 @@ func _build(variant: int, starter: bool) -> Dictionary:
 	# Три разных решения: перелезть входную полку, бежать ВДОЛЬ гладкой панели,
 	# оттолкнуться на вынесенную консоль; с неё — второй хват и быстрый спуск.
 	_shelf(-11.4,-2.65,0.02,1.90,first_y,false,true)
-	if starter:
+	if training:
 		_ink(-8.60, first_y-0.68, 1.929, 5.40, 0.65, 0.040, INK_BACK)
 	_shelf(catch_x,6.95,catch_z,4.35,catch_y,true,true)
 	_shelf(7.15,11.55,0.04,3.43,exit_y,false,true)
 	var top := 8.42
 	var depth := maxf(0.62,back)
 	_box(Vector3(-0.95,(top+1.34)*0.5,-depth*0.5),Vector3(11.5,top-1.34,depth),RECESS,Parts.PANEL,true)
-	# Защитная планка ровная и не добавляет рёбер коллизии на побеге ладони.
-	_ink(-0.98,first_y+1.42,0.022,10.94,0.23,0.043,RUN)
-	for x: float in [-5.70,-3.42,-1.14,1.14,3.42]:
-		_front_arrow(x,first_y+2.10,0.03,0.66,0.33,RUN)
-	# Направляющая из эмалированной тонкой трубы: цвет + двойные светлые муфты.
-	# Keep a last shoulder-high grip beside the deck during the lateral exit.
+	if training:
+		# Защитная планка ровная и не добавляет рёбер коллизии на побеге ладони.
+		_ink(-0.98,first_y+1.42,0.022,10.94,0.23,0.043,RUN)
+		for x: float in [-5.70,-3.42,-1.14,1.14,3.42]:
+			_front_arrow(x,first_y+2.10,0.03,0.66,0.33,RUN)
 	var bottom := 0.055; var tip := exit_y+2.04
-	_round(px,pz,bottom,tip,PIPE_RADIUS,PIPE,Parts.ROUTE_PAINT,true)
+	_round(px,pz,bottom,tip,PIPE_RADIUS,PIPE if training else GIRDER,Parts.ROUTE_PAINT if training else Parts.METAL,true)
 	for y in [0.42,exit_y*0.47,exit_y+0.56]:
-		_round(px,pz,y,y+0.12,0.171,CHALK,Parts.ROUTE_PAINT)
-		_round(px,pz,y+0.21,y+0.28,0.172,CHALK,Parts.ROUTE_PAINT)
-	# Два шеврона на одной табличке: путь работает в обе стороны.
-	var sign_x := px+0.56; var sign_y := exit_y+0.56; var sign_z := pz-0.20
-	_box(Vector3(px+0.27,sign_y,sign_z-0.08),Vector3(0.74,0.14,0.18),GIRDER,Parts.METAL,true)
-	_ink(sign_x,sign_y,sign_z,0.79,0.88,0.066,PIPE)
-	var tip_mark := _p(sign_x,sign_y-0.23,sign_z+0.048)
-	_stripe(_p(sign_x-0.23,sign_y+0.015,sign_z+0.048),tip_mark,0.10,CHALK)
-	_stripe(tip_mark,_p(sign_x+0.23,sign_y+0.015,sign_z+0.048),0.10,CHALK)
-	var up_mark := _p(sign_x,sign_y+0.26,sign_z+0.048)
-	_stripe(_p(sign_x-.23,sign_y+.06,sign_z+.048),up_mark,.10,CHALK)
-	_stripe(up_mark,_p(sign_x+.23,sign_y+.06,sign_z+.048),.10,CHALK)
+		_round(px,pz,y,y+0.12,0.171,CHALK if training else STEEL,Parts.ROUTE_PAINT if training else Parts.METAL)
+		_round(px,pz,y+0.21,y+0.28,0.172,CHALK if training else STEEL,Parts.ROUTE_PAINT if training else Parts.METAL)
+	if training:
+		# Два шеврона на одной табличке: путь работает в обе стороны.
+		var sign_x := px+0.56; var sign_y := exit_y+0.56; var sign_z := pz-0.20
+		_box(Vector3(px+0.27,sign_y,sign_z-0.08),Vector3(0.74,0.14,0.18),GIRDER,Parts.METAL,true)
+		_ink(sign_x,sign_y,sign_z,0.79,0.88,0.066,PIPE)
+		var tip_mark := _p(sign_x,sign_y-0.23,sign_z+0.048)
+		_stripe(_p(sign_x-0.23,sign_y+0.015,sign_z+0.048),tip_mark,0.10,CHALK)
+		_stripe(tip_mark,_p(sign_x+0.23,sign_y+0.015,sign_z+0.048),0.10,CHALK)
+		var up_mark := _p(sign_x,sign_y+0.26,sign_z+0.048)
+		_stripe(_p(sign_x-.23,sign_y+.06,sign_z+.048),up_mark,.10,CHALK)
+		_stripe(up_mark,_p(sign_x+.23,sign_y+.06,sign_z+.048),.10,CHALK)
 	# Узкий борт ВДОЛЬ трубы, не поперёк линии спуска: с верхней полки на неё можно
 	# выйти сбоку без прыжка вслепую и без протаскивания капсулы сквозь цилиндр.
 	_box(Vector3(px-1.24,exit_y-0.18,3.94),Vector3(1.34,0.36,1.03),TREAD,Parts.DECK,true)
-	_ink(px-0.69,exit_y+0.013,4.16,0.21,0.026,0.49,PIPE)
-	_ink(px-1.27,exit_y+0.013,3.87,0.56,0.026,0.11,PIPE)
+	if training:
+		_ink(px-0.69,exit_y+0.013,4.16,0.21,0.026,0.49,PIPE)
+		_ink(px-1.27,exit_y+0.013,3.87,0.56,0.026,0.11,PIPE)
 	# Крепления со стороны здания; наружная линия рук и траектория ног свободны.
 	for y in [0.51,exit_y-0.26]:
 		_box(Vector3(px, y,(pz-back)*0.5), Vector3(0.15,0.14,pz+back),GIRDER,Parts.METAL,true)
 	_box(Vector3(px,bottom+0.08,pz),Vector3(0.39,0.16,0.39),STEEL,Parts.METAL,true)
-	# Короткая пунктирная дорожка ДО первого зацепа, а не на каждой стене города.
-	for i in 3:
-		_ink(-8.60,0.019,2.35+0.78*i,0.85-0.15*i,0.028,0.16,GRAB)
+	if training:
+		# Короткая пунктирная дорожка ДО первого зацепа, а не на каждой стене города.
+		for i in 3:
+			_ink(-8.60,0.019,2.35+0.78*i,0.85-0.15*i,0.028,0.16,GRAB)
 
 	return {"entry": _p(-8.60,0.05,3.5), "grab": _p(-8.6,first_y,1.90),
 		"launch":_p(-3.15,first_y,0.58),"catch":_p(catch_x+2.0,catch_y,catch_z+0.50),
 		"upper":_p(px,exit_y,3.0),"pipe_bottom":_p(px,bottom,pz),"pipe_top":_p(px,tip,pz),
-		"pipe_facing":normal,"pipe_landing":_p(px-1.24,exit_y,3.94),"legend_at":_p(-8.6,first_y-0.68,1.966),"starter":starter,
+		"pipe_facing":normal,"pipe_landing":_p(px-1.24,exit_y,3.94),
 		"normal":normal,"tangent":along,"base":base,"variant":v}

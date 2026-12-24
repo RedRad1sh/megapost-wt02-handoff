@@ -81,7 +81,7 @@ func _chain() -> void:
 	for i in 65:
 		if m.state==m.S.LEDGE_HANG: break
 		await _ticks(1)
-	if not _need(m.state==m.S.LEDGE_HANG,"first yellow lip not grabbed"): return
+	if not _need(m.state==m.S.LEDGE_HANG,"first intake lip not grabbed"): return
 	Input.action_release("jump"); Input.action_press("move_forward"); step_name="pull1"
 	var pull_ticks:=ceili((m.tuning.ledge_catch_duration + m.tuning.ledge_pullup_duration + .50)*Engine.physics_ticks_per_second)
 	for i in pull_ticks:

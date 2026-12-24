@@ -1,5 +1,5 @@
 extends RefCounted
-## Sparse maintenance grips on safe gallery walls. The WALK batch owns both the paint
+## Sparse maintenance grips on safe gallery walls. The WALK batch owns both the cladding
 ## and the solid profiles; no extra nodes, activation radius or iteration from the player.
 const P := preload("res://world/city/CityPlan.gd")
 const Parts := preload("res://world/city/CityParts.gd")
@@ -15,7 +15,6 @@ const HEADROOM := 7.65
 const HALF_WIDTH := 2.25
 const FRONT := 3.08
 const LIP_DEPTH := 1.24
-const PAINT := Color("#c0aa73")
 static var _cached: Dictionary = {}
 
 static func at(key: Vector2i, tier: int, deck: Dictionary) -> Dictionary:
@@ -130,8 +129,6 @@ static func _piece(parts: Parts, solids: Array, s: Dictionary,x: float,y: float,
 		parts.box(_point(s,x,height*0.55,recess+0.025),axis*0.98+Vector3.UP*1.32+face*0.05,Color("#314048"),Parts.PANEL)
 		for i in 4:
 			parts.box(_point(s,x,height*0.55+0.41-i*0.16,recess+0.098),axis*0.76+Vector3.UP*0.064+face*0.096,Color("#465256"),Parts.METAL)
-	if kind==1:
-		parts.box(_point(s,x,y-0.065,depth+0.018),axis*0.49+Vector3.UP*0.07+face*0.036,PAINT,Parts.ROUTE_PAINT)
 
 static func _xz(box: AABB) -> Rect2:
 	return Rect2(box.position.x,box.position.z,box.size.x,box.size.z)

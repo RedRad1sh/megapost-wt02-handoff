@@ -4,23 +4,6 @@ const City := preload("res://world/city/CityPlan.gd")
 const Span := preload("res://world/city/CourierSpan.gd")
 const KIT := preload("res://world/parkour/FacadeRouteKit.gd")
 
-static func place_legend(parent: Node3D, route: Dictionary, origin: Vector3) -> void:
-	if not route.starter: return
-	var normal: Vector3 = route.normal
-	var basis := Basis.looking_at(normal,Vector3.UP,true)
-	var label := Label3D.new()
-	label.name = "DepotRouteKey"
-	label.text = "КУРЬЕРСКИЙ ХОД   /   01\n▬ ХВАТ     » ОТСКОК     ↕ ТРУБА [E]"
-	label.font_size = 46
-	label.pixel_size = 0.00525
-	label.outline_size = 4
-	label.modulate = Color("#f7f6e9")
-	label.double_sided = false
-	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	label.visibility_range_end = 28.0
-	label.transform = Transform3D(basis,(route.legend_at as Vector3)-origin)
-	parent.add_child(label)
-
 # Query only on L. Prefer entrances on the player's gallery. Keep a small
 # margin at lot boundaries for players approaching from a bridge.
 static func nearest(at:Vector3,chunks:Array,facade_only:=false) -> Dictionary:
@@ -108,5 +91,5 @@ static func toggle(streamer: Node3D,facade_only:=false) -> void:
 		elif best.kind==&"facade_grip_routes":
 			hint="Прыгни к нижней кромке. W или пробел — выше, Ctrl — отпустить."
 		elif best.kind==&"parkour_routes":
-			hint="Жёлтая кромка — хват, бирюзовые шевроны — отскок. Синяя труба — держать E, W — вверх, S — вниз."
+			hint="Зацепись за край воздухозаборника. Пробеги вдоль стены и оттолкнись. На стояке держи E, W — вверх, S — вниз."
 		gm.emit_signal(&"status_message","%d м   ·   %s" % [roundi(best.distance),hint])

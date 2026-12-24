@@ -42,7 +42,7 @@ func build(host: Node3D) -> void:
 	_landing(-12.2,-6.30,1.64,5.80,0.0)
 	_landing(8.52,14.0,2.96,6.66,0.0)
 	facade = Facade.emit(batch,solids,{"base": O,"tangent": Vector3.RIGHT,"normal": Vector3.BACK,
-		"id":Vector3i.ZERO,"variant":0,"anchor_depth":0.88})
+		"id":Vector3i.ZERO,"variant":0,"anchor_depth":0.88},true)
 	var pipe := Pipe.new()
 	pipe.name = "TrainingDownpipe"
 	pipe.position = facade.pipe_bottom

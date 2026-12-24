@@ -3,7 +3,6 @@ extends RefCounted
 const Sites := preload("res://world/parkour/FacadeRouteSites.gd")
 const Kit := preload("res://world/parkour/FacadeRouteKit.gd")
 const Grip := preload("res://world/parkour/DownpipeGrip.gd")
-const Wayfinding := preload("res://world/parkour/RouteWayfinding.gd")
 const Parts := preload("res://world/city/CityParts.gd")
 
 static func build_for_tier(parts: Parts, solids: Array, parent: Node3D, lot: Vector2i, tier: int) -> void:
@@ -20,4 +19,3 @@ static func build_for_tier(parts: Parts, solids: Array, parent: Node3D, lot: Vec
 	var routes: Array = parent.get_meta(&"parkour_routes",[])
 	routes.append(route)
 	parent.set_meta(&"parkour_routes",routes)
-	Wayfinding.place_legend(parent,route,parent.position)
