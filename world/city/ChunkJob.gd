@@ -192,18 +192,22 @@ func _step_facades(deadline: int) -> bool:
 		while _draw_i < entries.size():
 			if (_draw_i & 127) == 0 and Time.get_ticks_usec() >= deadline: return false
 			var entry: Array = entries[_draw_i]
-			var cell := Parts.facade_cell(entry[0], _origin)
+			var cell := Parts.facade_cell(Parts.draw_transform(entry), _origin)
+			# The second set of lot columns holds only small plant fixtures.
+			if entry.size() > 4 and entry[4] is StringName and entry[4] == Parts.PLANT_TRIM:
+				cell.x += C.CHUNK_LOTS
 			if not _draw_bins.has(cell): _draw_bins[cell] = []
 			(_draw_bins[cell] as Array).append(entry)
 			_draw_i += 1
 		if _draw_keys.is_empty(): _draw_keys = _draw_bins.keys()
 		while _draw_key < _draw_keys.size():
 			if Time.get_ticks_usec() >= deadline: return false
-			var group: Array = _draw_bins[_draw_keys[_draw_key]]
+			var cell: Vector3i = _draw_keys[_draw_key]
+			var group: Array = _draw_bins[cell]
 			# Bound the indivisible RenderingServer upload even for a very dense lot.
 			var end := mini(_draw_offset + 2048, group.size())
 			var piece := group if _draw_offset == 0 and end == group.size() else group.slice(_draw_offset, end)
-			Parts.add_facade_batch(node, piece, _draw_kind, _origin)
+			Parts.add_facade_batch(node, piece, _draw_kind, _origin, cell.x >= C.CHUNK_LOTS)
 			_draw_offset = end
 			if end == group.size():
 				_draw_key += 1

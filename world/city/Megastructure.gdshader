@@ -155,23 +155,47 @@ void fragment() {
 	vec2 tuv2 = vec2(tuv.y, -tuv.x) * 0.43 + 0.31;
 	vec2 dx = dFdx(tuv), dy = dFdy(tuv);
 	vec2 dx2 = dFdx(tuv2), dy2 = dFdy(tuv2);
-	vec3 a1; vec3 a2; vec3 n1; vec3 n2;
-	if (set == 0) {
-		a1 = textureGrad(tex_concrete, tuv, dx, dy).rgb; a2 = textureGrad(tex_concrete, tuv2, dx2, dy2).rgb; n1 = textureGrad(nrm_concrete, tuv, dx, dy).rgb;
-		n2 = textureGrad(nrm_concrete, tuv2, dx2, dy2).rgb;
-	} else if (set == 1) {
-		a1 = textureGrad(tex_panel, tuv, dx, dy).rgb; a2 = textureGrad(tex_panel, tuv2, dx2, dy2).rgb; n1 = textureGrad(nrm_panel, tuv, dx, dy).rgb;
-		n2 = textureGrad(nrm_panel, tuv2, dx2, dy2).rgb;
-	} else if (set == 2) {
-		a1 = textureGrad(tex_metal, tuv, dx, dy).rgb; a2 = textureGrad(tex_metal, tuv2, dx2, dy2).rgb; n1 = textureGrad(nrm_metal, tuv, dx, dy).rgb;
-		n2 = textureGrad(nrm_metal, tuv2, dx2, dy2).rgb;
-	} else {
-		a1 = textureGrad(tex_deck, tuv, dx, dy).rgb; a2 = textureGrad(tex_deck, tuv2, dx2, dy2).rgb; n1 = textureGrad(nrm_deck, tuv, dx, dy).rgb;
-		n2 = textureGrad(nrm_deck, tuv2, dx2, dy2).rgb;
-	}
+	float texel = length(max(abs(dx), abs(dy)));
+	float pixel_m = max(length(dFdx(uv)), length(dFdy(uv))) * distance_softness;
+	float tex_fade = 1.0 - smoothstep(0.019, 0.16, texel*distance_softness);
+	float normal_fade = 1.0 - smoothstep(0.004, 0.051, texel*distance_softness);
 	float macro = texture(aggregate, uv * 0.006 + info.a).r;
 	float blend_uv = set == 3 ? 0.0 : smoothstep(0.35, 0.65, macro);
 	if (coated_v6) { blend_uv = 0.0; }
+	// Derivatives above are unconditional. Once a contribution has faded
+	// to zero, skip those anisotropic fetches entirely. Coated surfaces
+	// and decks never blend in the rotated texture.
+	vec3 a1 = vec3(1.0), a2 = vec3(1.0);
+	vec3 n1 = vec3(0.5, 0.5, 1.0), n2 = vec3(0.5, 0.5, 1.0);
+	if (tex_fade > 0.0) {
+		if (set == 0) {
+			a1 = textureGrad(tex_concrete, tuv, dx, dy).rgb;
+			if (blend_uv > 0.0) { a2 = textureGrad(tex_concrete, tuv2, dx2, dy2).rgb; }
+			if (normal_fade > 0.0) {
+				n1 = textureGrad(nrm_concrete, tuv, dx, dy).rgb;
+				if (blend_uv > 0.0) { n2 = textureGrad(nrm_concrete, tuv2, dx2, dy2).rgb; }
+			}
+		} else if (set == 1) {
+			a1 = textureGrad(tex_panel, tuv, dx, dy).rgb;
+			if (blend_uv > 0.0) { a2 = textureGrad(tex_panel, tuv2, dx2, dy2).rgb; }
+			if (normal_fade > 0.0) {
+				n1 = textureGrad(nrm_panel, tuv, dx, dy).rgb;
+				if (blend_uv > 0.0) { n2 = textureGrad(nrm_panel, tuv2, dx2, dy2).rgb; }
+			}
+		} else if (set == 2) {
+			a1 = textureGrad(tex_metal, tuv, dx, dy).rgb;
+			if (blend_uv > 0.0) { a2 = textureGrad(tex_metal, tuv2, dx2, dy2).rgb; }
+			if (normal_fade > 0.0) {
+				n1 = textureGrad(nrm_metal, tuv, dx, dy).rgb;
+				if (blend_uv > 0.0) { n2 = textureGrad(nrm_metal, tuv2, dx2, dy2).rgb; }
+			}
+		} else {
+			a1 = textureGrad(tex_deck, tuv, dx, dy).rgb;
+			if (normal_fade > 0.0) {
+				n1 = textureGrad(nrm_deck, tuv, dx, dy).rgb;
+			}
+		}
+	}
 	// В Compatibility выборка альбедо и средняя яркость должны быть в одном пространстве.
 	float norm_mean = OUTPUT_IS_SRGB ? 1.055*pow(max(mean,0.0032),1.0/2.4)-0.055 : mean;
 	vec3 alb = mix(a1, a2, blend_uv) / max(norm_mean,0.001);
@@ -180,12 +204,6 @@ void fragment() {
 	}
 	// Обратный поворот второй пары касательных перед смешиванием.
 	n1 = mix(n1, vec3(1.0 - n2.y, n2.x, n2.z), blend_uv);
-	// Фото-текстура даёт только мягкую фактуру: контраст сжат, вдали (мелкий тексель) гаснет совсем —
-	// иначе мелкие пятна/«соль-перец» превращаются в грязь и муар.
-	float texel = length(max(abs(dx), abs(dy)));
-	float pixel_m = max(length(dFdx(uv)), length(dFdy(uv))) * distance_softness;
-	float tex_fade = 1.0 - smoothstep(0.019, 0.16, texel*distance_softness);
-	float normal_fade = 1.0 - smoothstep(0.004, 0.051, texel*distance_softness);
 	// Материал с низкими значениями шероховатости получает более широкий блик вдали.
 	alb = vec3(1.0) + (clamp(alb, vec3(0.35), vec3(2.0)) - vec3(1.0)) * (facade_contrast * tex_fade);
 

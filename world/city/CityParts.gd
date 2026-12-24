@@ -9,6 +9,9 @@ const TEXTURE := preload("res://assets/materials/postal/aggregate.png")
 const C := preload("res://world/city/CityConfig.gd")
 const FACADE_BOX_MIN := 4096
 const FACADE_TUBE_MIN := 1536
+# Slot 4 is either a draw transform or a tag for untrimmed primitives.
+const PLANT_TRIM := &"plant_trim"
+const TRIM_RANGE := 210.0
 
 const CONCRETE := 0.0
 const METAL := 1.0
@@ -359,9 +362,16 @@ static func facade_cell(xf: Transform3D, origin: Vector3) -> Vector3i:
 		clampi(floori((p.y + C.TIER_STEP * 3) / (C.TIER_STEP * 9)), -2, 4),
 		clampi(floori(p.z / C.LOT + 0.5), 0, C.CHUNK_LOTS - 1))
 
-static func add_facade_batch(parent: Node3D, entries: Array, shape_kind: int, origin: Vector3) -> void:
+static func add_facade_batch(parent: Node3D, entries: Array, shape_kind: int, origin: Vector3, trim := false) -> void:
 	var mat := material()
-	parent.add_child(_instance(entries, _box_mesh if shape_kind == 0 else _tube_mesh, mat, origin))
+	var batch := _instance(entries, _box_mesh if shape_kind == 0 else _tube_mesh, mat, origin)
+	if trim:
+		# Godot measures range from the batch centre. Include the whole
+		# bounding sphere so even the nearest edge stays detailed.
+		batch.visibility_range_end = TRIM_RANGE + batch.multimesh.custom_aabb.size.length() * 0.5
+		batch.visibility_range_end_margin = 12.0
+		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(batch)
 
 ## У коллизионного короба и облицовки может быть разный габарит.
 ## Трансформ 0 всегда остаётся физическим. Оба способа упаковки MultiMesh проходят здесь.

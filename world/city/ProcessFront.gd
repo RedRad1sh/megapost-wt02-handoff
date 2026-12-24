@@ -76,6 +76,7 @@ func coupling(pos:Vector3,axis:Vector3,r:float) -> void:
 # Return from a vertical riser to an inlet in the wall. Straight ends
 # terminate inside their sockets; curved spans are tangent at both ends.
 func riser(x:float,lo:float,top:float,z:float,inlet:float,r:float) -> void:
+	var first:=p.tubes.size()
 	var bend:=minf(r*1.96,(z-inlet)*0.76)
 	var end:=at(x,top-bend,z)
 	tube(at(x,lo,z),end,r,IRON,true)
@@ -92,10 +93,15 @@ func riser(x:float,lo:float,top:float,z:float,inlet:float,r:float) -> void:
 		coupling(end-Vector3.UP*r*1.1,Vector3.UP,r)
 		coupling(at(x,lo+r*0.46,z),Vector3.UP,r)
 		coupling(at(x,top,inlet+r*0.32),n,r)
+	# Keep the entire riser together, including its sockets and elbows.
+	# This tag affects the draw batch only, not the physical pipe.
+	for i in range(first,p.tubes.size()):
+		p.tubes[i].append(Parts.PLANT_TRIM)
 
 func grille(x:float,y:float,z:float,w:float,h:float,glass:bool,lit:=false) -> void:
 	block(x,y,z,w,h,0.12,PANE if glass else DARK,OPAQUE)
 	if not close:return
+	var first:=p.boxes.size()
 	var bays:=clampi(ceili(w/(1.55 if glass else 3.0)),1,9)
 	var step:=w/bays
 	for i in range(1,bays):
@@ -104,7 +110,9 @@ func grille(x:float,y:float,z:float,w:float,h:float,glass:bool,lit:=false) -> vo
 		var count:=clampi(roundi(h/0.23),2,13)
 		for i in count:
 			block(x,y-h*(i+0.18)/count,z+0.105,w-0.08,h/count*0.42,0.105,STEEL,METAL)
-	elif lit:
+	for i in range(first,p.boxes.size()):
+		p.boxes[i].append(Parts.PLANT_TRIM)
+	if glass and lit:
 		block(x-w*0.5+step*0.5,y-0.17,z+0.055,step*0.61,0.068,0.055,LIGHT,Parts.LAMP)
 
 # The clerestory turns the outer corner. Butt the glass against the
