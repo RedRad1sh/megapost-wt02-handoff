@@ -47,19 +47,52 @@ const DECK_TINT := Color("#77776f")
 
 # ---------------------------------------------------------------- масса
 
+# Resume between the shell, ascent and individual storeys. The immediate
+# builder used by tools and the streamer emit parts in the same order.
+class MassCursor:
+	var tiers: Array[int]
+	var next := -2  # -2 core, -1 vertical routes, then indices into tiers
+
+
 static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void:
+	mass_until(parts, solids, key, near, MassCursor.new(), 0x7FFFFFFFFFFFFFFF)
+
+
+static func mass_until(parts: Parts, solids: Array, key: Vector2i, near: bool, cursor: MassCursor, deadline: int) -> bool:
+	if cursor.next == -2:
+		if not _mass_core(parts, solids, key, near):
+			return true
+		cursor.tiers = P.deck_tiers(key)
+		cursor.next = -1
+	if cursor.next == -1:
+		if Time.get_ticks_usec() >= deadline: return false
+		var l := P.lot(key)
+		Ascent.mass(key, parts, solids, near)
+		_high_links(parts, key, l.tint, near)
+		_beacons(parts, key, l)
+		cursor.next = 0
+	while cursor.next < cursor.tiers.size():
+		if Time.get_ticks_usec() >= deadline: return false
+		_mass_deck(parts, solids, key, near, cursor.tiers[cursor.next])
+		cursor.next += 1
+	if Time.get_ticks_usec() >= deadline: return false
+	_mass_frame(parts, solids, key, near)
+	return true
+
+
+static func _mass_core(parts: Parts, solids: Array, key: Vector2i, near: bool) -> bool:
 	Overcity.build(parts,key,near)
 	ceiling(parts, key, near)
 	vault(parts, key)
 	Slums.ground(parts, solids, key, near)
 	var l := P.lot(key)
 	if l.is_empty():
-		return
+		return false
 	if Giga.is_site(key):
 		# Визуал — ориентир WorldStreamer (виден отовсюду); здесь только коллизия.
 		if near:
 			Giga.solids(key, solids)
-		return
+		return false
 	var tint: Color = l.tint
 	var phase := P.r(key.x, key.y, 0, 30)
 	var windows := lerpf(0.04, 0.22, P.r(key.x, key.y, 0, 31))
@@ -95,26 +128,31 @@ static func mass(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void
 			for nest in Res.nests(key, t):
 				ResBuild.build(parts, solids, nest)
 		parts.collide = true
-	Ascent.mass(key,parts,solids,near)
-	_high_links(parts, key, tint, near)
-	_beacons(parts, key, l)
-	# Рельеф граней строится отдельными шагами (faces()), чтобы не было пиков кадра.
-	for t in P.deck_tiers(key):
-		_gallery_slab(parts, key, t)
-		Bypass.mass(parts,key,t,near)
-		var link:=Links.at(key,t)
-		if not link.is_empty():
-			Links.Span.new(parts,solids,link,near).build()
-		var p := P.platform(key, t)
-		if not p.is_empty():
-			_platform_slab(parts, p, near)
-		for s: Vector2i in [P.PX, P.PZ]:
-			var b := P.bridge(key, s, t)
-			if not b.is_empty():
-				_bridge_slab(parts, b, near)
-				var roof:=Viaduct.plan(b)
-				if not roof.is_empty():
-					Viaduct.new(parts,solids,roof,near).build()
+	return true
+
+
+static func _mass_deck(parts: Parts, solids: Array, key: Vector2i, near: bool, t: int) -> void:
+	_gallery_slab(parts, key, t)
+	Bypass.mass(parts,key,t,near)
+	var link:=Links.at(key,t)
+	if not link.is_empty():
+		Links.Span.new(parts,solids,link,near).build()
+	var p := P.platform(key, t)
+	if not p.is_empty():
+		_platform_slab(parts, p, near)
+	for s: Vector2i in [P.PX, P.PZ]:
+		var b := P.bridge(key, s, t)
+		if not b.is_empty():
+			_bridge_slab(parts, b, near)
+			var roof:=Viaduct.plan(b)
+			if not roof.is_empty():
+				Viaduct.new(parts,solids,roof,near).build()
+
+
+static func _mass_frame(parts: Parts, solids: Array, key: Vector2i, near: bool) -> void:
+	var l := P.lot(key)
+	var tint: Color = l.tint
+	var phase := P.r(key.x, key.y, 0, 30)
 	for t in range(C.TIER_MIN - 1, C.TIER_MAX + 1):
 		for s: Vector2i in [P.PX, P.PZ]:
 			var st := P.strut(key, s, t)

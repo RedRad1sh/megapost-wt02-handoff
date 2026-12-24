@@ -33,7 +33,7 @@ var _cells: Dictionary = {}
 var _cells_aabb := AABB()
 var _bin_set := 0
 var _bin_i := 0
-var _bin_ready := false
+var _skip_cursor := 0
 var _skip: Dictionary = {}
 ## Large near facades used to share one box/tube bound for up to 3 km of height.
 ## Build smaller draw batches off-tree, in the SAME job budget as collision.
@@ -46,7 +46,10 @@ var _draw_offset := 0
 var _prepared_facades := 0
 var _envelope: Envelope
 var _lot_start := 0
+var _mass_cursor: B.MassCursor
 var _skin_faces := 0
+var _assembly: Array[Callable] = []
+var _assembly_cursor := 0
 
 static var prof: Dictionary = {}  # детали, уже покрытые боксами _solids
 
@@ -73,7 +76,7 @@ func _init(k: int, chunk: Vector3i, dock: Dictionary = {}) -> void:
 					if t >= C.TIER_MIN and t <= C.TIER_MAX:
 						_todo.append([lot, t])
 			else:
-				# Грани — отдельными шагами (самая тяжёлая часть), масса участка — одним.
+				# Сначала масса по ярусам, затем каждая грань отдельно.
 				var l := P.lot(lot)
 				if not l.is_empty():
 					# LIFO. Run after mass and every face of this lot, before the next mass.
@@ -101,10 +104,16 @@ func step(deadline: int) -> bool:
 				var part: int = item[1]
 				if part < 0:
 					var tp := Time.get_ticks_usec()
-					_lot_start = _parts.boxes.size()
-					B.mass(_parts, _solids, item[0], kind == Kind.MASS_NEAR)
+					if _mass_cursor == null:
+						_lot_start = _parts.boxes.size()
+						_mass_cursor = B.MassCursor.new()
+					var done := B.mass_until(_parts, _solids, item[0], kind == Kind.MASS_NEAR, _mass_cursor, deadline)
 					var kk := "mass_near" if kind == Kind.MASS_NEAR else "mass_far"
 					prof[kk] = float(prof.get(kk, 0.0)) + float(Time.get_ticks_usec() - tp) / 1000.0
+					if not done:
+						_todo.append(item)
+						return false
+					_mass_cursor = null
 				elif part == 0:
 					if _envelope == null:
 						_envelope = Envelope.new(_parts, _lot_start)
@@ -119,7 +128,7 @@ func step(deadline: int) -> bool:
 			break
 	if not _todo.is_empty():
 		return false
-	return _step_physics(deadline) and _step_facades(deadline) and _step_solids(deadline)
+	return _step_physics(deadline) and _step_facades(deadline) and _step_solids(deadline) and _step_assembly(deadline)
 
 
 # A heavy chunk can have over 1,800 shapes. Assemble within the frame budget
@@ -141,10 +150,14 @@ func _step_solids(deadline: int) -> bool:
 func _step_physics(deadline: int) -> bool:
 	if kind != Kind.MASS_NEAR:
 		return true
-	if not _bin_ready:
-		_bin_ready = true
-		for s: Array in _solids:
+	# Freeze the input length before binning appends any oversized details.
+	if _bin_set == 0 and _bin_i == 0:
+		while _skip_cursor < _solids.size():
+			if (_skip_cursor & 127) == 0 and Time.get_ticks_usec() >= deadline:
+				return false
+			var s: Array = _solids[_skip_cursor]
 			_skip[_key_of((s[1] as Transform3D).origin, s[0])] = true
+			_skip_cursor += 1
 	var sets: Array = [_parts.boxes, _parts.tubes, _parts.drums]
 	var unit := AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
 	while _bin_set < 3:
@@ -182,13 +195,16 @@ func _step_physics(deadline: int) -> bool:
 
 
 func _step_facades(deadline: int) -> bool:
-	if kind != Kind.MASS_NEAR: return true
+	if kind == Kind.WALK: return true
 	while _draw_kind < 2:
 		var entries := _parts.boxes if _draw_kind == 0 else _parts.tubes
 		var threshold := Parts.FACADE_BOX_MIN if _draw_kind == 0 else Parts.FACADE_TUBE_MIN
-		if entries.size() < threshold:
-			_draw_kind += 1
-			continue
+		if kind == Kind.MASS_FAR or entries.size() < threshold:
+			# Keep sparse chunks compact. Upload them here too, before
+			# finish() and the scene swap, under the same deadline.
+			if not entries.is_empty():
+				_draw_bins[Vector3i.ZERO] = entries
+			_draw_i = entries.size()
 		while _draw_i < entries.size():
 			if (_draw_i & 127) == 0 and Time.get_ticks_usec() >= deadline: return false
 			var entry: Array = entries[_draw_i]
@@ -205,7 +221,8 @@ func _step_facades(deadline: int) -> bool:
 			var cell: Vector3i = _draw_keys[_draw_key]
 			var group: Array = _draw_bins[cell]
 			# Bound the indivisible RenderingServer upload even for a very dense lot.
-			var end := mini(_draw_offset + 2048, group.size())
+			var limit := 4096 if kind == Kind.MASS_FAR else 2048
+			var end := mini(_draw_offset + limit, group.size())
 			var piece := group if _draw_offset == 0 and end == group.size() else group.slice(_draw_offset, end)
 			Parts.add_facade_batch(node, piece, _draw_kind, _origin, cell.x >= C.CHUNK_LOTS)
 			_draw_offset = end
@@ -224,28 +241,48 @@ static func _key_of(origin: Vector3, size: Vector3) -> Vector3i:
 	return Vector3i((origin * 10.0 + size * 1000.0).round())
 
 
-## Собирает узлы. Вызывается один раз, после step() == true.
-func finish() -> Node3D:
-	var tf := Time.get_ticks_usec()
-	_parts.commit(node, _origin, false, _prepared_facades)
-	for site:Dictionary in _parts.human_traces:
-		Trace.attach(node,_origin,site)
-	Exhaust.attach(node,_origin,_parts.exhausts)
+# Street meshes, fans and switching gear have cold creation costs. Build
+# them off-tree, yielding between independent items. Preserve child order.
+func _queue_assembly() -> void:
+	for id: String in _parts.street:
+		_assembly.append(Parts.StreetMeshes.mesh.bind(id))
+	_assembly.append(_parts.commit.bind(node, _origin, false, _prepared_facades))
+	for site: Dictionary in _parts.human_traces:
+		_assembly.append(Trace.attach.bind(node, _origin, site))
+	if not _parts.exhausts.is_empty():
+		_assembly.append(Exhaust.attach.bind(node, _origin, _parts.exhausts))
 	for track in _parts.ring_tracks:
-		RingHoist.attach(node,_origin,track,kind==Kind.MASS_NEAR)
-	for site:Dictionary in _parts.failed_hoists:
-		FaultHoist.attach(node,_origin,site)
-	for link:Dictionary in node.get_meta(&"fan_links",[]):
-		Rotor.attach(node,_origin,link)
-	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - tf) / 1000.0
+		_assembly.append(RingHoist.attach.bind(node, _origin, track, kind == Kind.MASS_NEAR))
+	for site: Dictionary in _parts.failed_hoists:
+		_assembly.append(FaultHoist.attach.bind(node, _origin, site))
+	for link: Dictionary in node.get_meta(&"fan_links", []):
+		_assembly.append(Rotor.attach.bind(node, _origin, link))
 	if _support != null:
-		node.move_child(_support, node.get_child_count() - 1)
-	for site:Dictionary in node.get_meta(&"exchange_sites",[]):
-		ExchangeDrive.attach(node,_origin,site)
-	for route:Dictionary in node.get_meta(&"dispatch_routes",[]):
-		var shuttle:=Shuttle.new()
-		shuttle.configure(route,_origin)
-		node.add_child(shuttle)
+		_assembly.append(node.move_child.bind(_support, -1))
+	for site: Dictionary in node.get_meta(&"exchange_sites", []):
+		_assembly.append(ExchangeDrive.attach.bind(node, _origin, site))
+	for route: Dictionary in node.get_meta(&"dispatch_routes", []):
+		_assembly.append(_add_shuttle.bind(node, _origin, route))
+
+
+static func _add_shuttle(parent: Node3D, origin: Vector3, route: Dictionary) -> void:
+	var shuttle := Shuttle.new()
+	shuttle.configure(route, origin)
+	parent.add_child(shuttle)
+
+
+func _step_assembly(deadline: int) -> bool:
+	var start := Time.get_ticks_usec()
+	if _assembly.is_empty(): _queue_assembly()
+	while _assembly_cursor < _assembly.size() and Time.get_ticks_usec() < deadline:
+		_assembly[_assembly_cursor].call()
+		_assembly_cursor += 1
+	prof["commit"] = float(prof.get("commit", 0.0)) + float(Time.get_ticks_usec() - start) / 1000.0
+	return _assembly_cursor == _assembly.size() and Time.get_ticks_usec() < deadline
+
+
+## All nodes are built. Publish metadata once, immediately before installation.
+func finish() -> Node3D:
 	# Лифты строятся в мировых координатах под node — перевести в локальные.
 	for child in node.get_children():
 		if child is Node3D and (String(child.name).begins_with("Lift_") or String(child.name).begins_with("Interior_") or String(child.name).begins_with("Postal_") or String(child.name).begins_with("HomeDoor_")):
