@@ -83,7 +83,7 @@ static func build(t:Front,storeys:Array,wing:float,hand:int) -> void:
 		# A shared ribbon of glazing serves both chambers above the
 		# equipment. Its steel mullions stop at the concrete floor edge.
 		var ribbon:bool=(cells>=3 and kind!=INTAKE) or (cells>=2 and i==0)
-		if ribbon:
+		if ribbon and t.close:
 			ceiling=cuts[cells-2]
 			var w:=panel.y-panel.x
 			var x:float=(panel.x+panel.y)*0.5
@@ -107,12 +107,13 @@ static func build(t:Front,storeys:Array,wing:float,hand:int) -> void:
 			if floor_data.shaft:
 				spans=[Vector2(floor_data.face.x,-JOINT),Vector2(JOINT,floor_data.face.y)]
 				t.block(0,floor_data.top,0.72,JOINT*2,floor_data.top-low,0.72,IRON,Parts.DARK,-1)
-				t.tube(t.at(0,low,1.15),t.at(0,floor_data.top,1.15),0.34,IRON,true)
+				if t.close:t.tube(t.at(0,low,1.15),t.at(0,floor_data.top,1.15),0.34,IRON,true)
 			for span:Vector2 in spans:
 				var x:float=(span.x+span.y)*0.5
 				var w:float=span.y-span.x
 				var h:float=floor_data.top-low
 				t.block(x,floor_data.top,front,w,h-0.07,front,t.stone,CON,3)
+				if not t.close:continue
 				t.block(x,low+0.07,front-0.18,w,0.07,front-0.18,IRON,METAL)
 				t.rake(x,low+0.11,low+h*0.58,front+0.065,front-0.13,w-0.06,0.18,t.stone,false)
 	if wing>0:plant_room(t,hand,wing,storeys[0].top+0.16)
@@ -128,6 +129,7 @@ static func cassette(t:Front,span:Vector2,lo:float,hi:float,z:float,kind:int,cor
 		# the plinth itself. No additional collision-only ledge.
 		t.block(x,hi,z,w,h*0.57,z,stone,CON,3)
 		t.block(x,lo+h*0.43,z-0.31,w-2*inset,h*0.43,z-0.31,stone.darkened(0.09),CON,-1)
+		if not t.close:return
 		t.rake(x,lo+0.15,lo+h*0.57,z-0.055,z-0.43,w-2*inset,0.20,stone,false)
 		return
 	var steel:=kind!=LIGHTS
@@ -135,8 +137,13 @@ static func cassette(t:Front,span:Vector2,lo:float,hi:float,z:float,kind:int,cor
 	var opening:=h-cap
 	var back:=z-0.54
 	var width:=w-2*inset
-	t.block(x,hi-cap,back,width,opening,back,t.stone,CON,-1)
-	t.grille(x,hi-cap,back+0.12,width,opening,not steel,service and kind==LIGHTS)
+	# At distance the opaque grille can be the backing itself. The
+	# castings above it keep the exact same transform at both LODs.
+	if t.close:
+		t.block(x,hi-cap,back,width,opening,back,t.stone,CON,-1)
+		t.grille(x,hi-cap,back+0.12,width,opening,not steel,service and kind==LIGHTS)
+	else:
+		t.block(x,hi-cap,back+0.12,width,opening,back+0.12,Front.DARK if steel else Front.PANE,Parts.DARK)
 	t.block(x,hi,z,w,cap,z,IRON if kind==INTAKE else stone,METAL if kind==INTAKE else CON,3)
 	if kind==SHUTTER and t.close:
 		t.block(x,hi-cap,z-0.065,0.19,opening,0.16,IRON,METAL)
@@ -148,6 +155,9 @@ static func shear(t:Front,span:Vector2,lo:float,hi:float,z:float,index:int,floor
 	var apron:=w>6.0
 	var service:bool=floor_data.riser and not apron
 	var depth:=z-(1.64 if service else 0.85)
+	if not t.close:
+		t.block(x,hi,depth,w,h,depth,t.stone.darkened(0.23) if service else t.stone)
+		return
 	if index==0 and apron:
 		# Bank of recessed shutters spanning a sorting hall.
 		t.block(x,hi,depth,w,h,depth,t.stone,CON,-1)
@@ -179,6 +189,9 @@ static func plant_room(t:Front,hand:int,w:float,y:float) -> void:
 	var jamb:=clampf(w*0.17,0.48,1.4)
 	var boot:=minf(1.35,y*0.2)
 	t.block(x,y,FACE,w,0.64,FACE,t.stone,CON,2)
+	if not t.close:
+		t.block(x,y-0.64,FACE-0.52,w,y-0.64,FACE-0.52,t.stone.darkened(0.20))
+		return
 	t.block(x,boot,FACE-0.16,w,boot,FACE-0.16,t.stone,CON,-1)
 	t.rake(x,boot-0.26,boot+0.21,FACE-0.18,FACE-0.62,w-0.12,0.16,t.stone,false)
 	var soffit:=y-0.64

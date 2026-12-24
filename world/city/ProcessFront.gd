@@ -134,6 +134,23 @@ func hall(w:float,h:float,d:float,variant:float,freight:bool) -> void:
 	var apron:=minf(h*0.11,1.85)
 	var crown:=head+panes+apron
 	block(0,boot,d,w,boot,d,stone,CON,-1)
+	# Only MASS_FAR. A near wall outside the fine height band still
+	# needs its full solid profile. Keep the sill, lintel and setback,
+	# with the pipes and intake recessed into one dark opening.
+	if not physics and not close:
+		var u:float=-hand*(w-jamb)*0.5
+		block(0,head-apron,back+0.13,w,head-apron-boot,back+0.13,DARK,OPAQUE)
+		block(u,head-apron,d*0.78,jamb,head-apron-boot,d*0.78-back-0.13,stone)
+		block(0,head,d,w,apron,d,stone)
+		block(0,crown-apron,back+0.13,w,panes,back+0.13,PANE,OPAQUE)
+		block(0,crown,d*0.96,w,apron,d*0.96,stone)
+		var upper:=h-crown
+		var band:=minf(upper*0.18,7.0)
+		if upper>10.0:
+			block(0,crown+band,d*0.54,w,band,d*0.54,DARK if freight else PANE,OPAQUE)
+			upper-=band
+		block(0,h,d*0.83,w,upper,d*0.83,stone)
+		return
 	block(0,crown,back,w,crown-boot,back,stone.darkened(0.16),CON,-1)
 	_upper(w,crown,h,d,hand,variant,freight)
 	block(x,head,d,bay,apron,d-back,stone,CON,-1)
